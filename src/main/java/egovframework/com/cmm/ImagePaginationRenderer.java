@@ -3,10 +3,9 @@ package egovframework.com.cmm;
 import org.egovframe.rte.ptl.mvc.tags.ui.pagination.AbstractPaginationRenderer;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.web.context.ServletContextAware;
 
 import javax.servlet.ServletContext;
-
-import org.springframework.web.context.ServletContextAware;
 /**
  * ImagePaginationRenderer.java 클래스
  *

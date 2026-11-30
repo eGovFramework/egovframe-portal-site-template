@@ -2,15 +2,14 @@ package egovframework.let.sec.ram.service.impl;
 
 import java.util.List;
 
+import org.egovframe.rte.fdl.cmmn.EgovAbstractServiceImpl;
+import org.egovframe.rte.fdl.cmmn.exception.BaseRuntimeException;
+import org.springframework.stereotype.Service;
+
 import egovframework.let.sec.ram.service.AuthorManage;
 import egovframework.let.sec.ram.service.AuthorManageVO;
 import egovframework.let.sec.ram.service.EgovAuthorManageService;
-
-import org.egovframe.rte.fdl.cmmn.EgovAbstractServiceImpl;
-
 import javax.annotation.Resource;
-
-import org.springframework.stereotype.Service;
 
 /**
  * 권한관리에 관한 ServiceImpl 클래스를 정의한다.
@@ -40,36 +39,32 @@ public class EgovAuthorManageServiceImpl extends EgovAbstractServiceImpl impleme
 	 * 권한 목록을 조회한다.
 	 * @param authorManageVO AuthorManageVO
 	 * @return List<AuthorManageVO>
-	 * @exception Exception
 	 */
-    public List<AuthorManageVO> selectAuthorList(AuthorManageVO authorManageVO) throws Exception {
+    public List<AuthorManageVO> selectAuthorList(AuthorManageVO authorManageVO) {
         return authorManageDAO.selectAuthorList(authorManageVO);
     }
     
 	/**
 	 * 권한을 등록한다.
 	 * @param authorManage AuthorManage
-	 * @exception Exception
 	 */
-    public void insertAuthor(AuthorManage authorManage) throws Exception {
+    public void insertAuthor(AuthorManage authorManage) {
     	authorManageDAO.insertAuthor(authorManage);
     }
 
     /**
 	 * 권한을 수정한다.
 	 * @param authorManage AuthorManage
-	 * @exception Exception
 	 */
-    public void updateAuthor(AuthorManage authorManage) throws Exception {
+    public void updateAuthor(AuthorManage authorManage) {
     	authorManageDAO.updateAuthor(authorManage);
     }
 
     /**
 	 * 권한을 삭제한다.
 	 * @param authorManage AuthorManage
-	 * @exception Exception
 	 */
-    public void deleteAuthor(AuthorManage authorManage) throws Exception {
+    public void deleteAuthor(AuthorManage authorManage) {
     	authorManageDAO.deleteAuthor(authorManage);
     }
 
@@ -77,12 +72,12 @@ public class EgovAuthorManageServiceImpl extends EgovAbstractServiceImpl impleme
 	 * 권한을 조회한다.
 	 * @param authorManageVO AuthorManageVO
 	 * @return AuthorManageVO
-	 * @exception Exception
 	 */
-    public AuthorManageVO selectAuthor(AuthorManageVO authorManageVO) throws Exception {
+    public AuthorManageVO selectAuthor(AuthorManageVO authorManageVO) {
     	AuthorManageVO resultVO = authorManageDAO.selectAuthor(authorManageVO);
-        if (resultVO == null)
-            throw processException("info.nodata.msg");
+        if (resultVO == null) {
+            throw new BaseRuntimeException(processException("info.nodata.msg"));
+        }
         return resultVO;
     }
 
@@ -90,9 +85,8 @@ public class EgovAuthorManageServiceImpl extends EgovAbstractServiceImpl impleme
 	 * 권한 목록 카운트를 조회한다.
 	 * @param authorManageVO AuthorManageVO
 	 * @return int
-	 * @exception Exception
 	 */
-    public int selectAuthorListTotCnt(AuthorManageVO authorManageVO) throws Exception {
+    public int selectAuthorListTotCnt(AuthorManageVO authorManageVO) {
         return authorManageDAO.selectAuthorListTotCnt(authorManageVO);
     }    
     
@@ -100,9 +94,8 @@ public class EgovAuthorManageServiceImpl extends EgovAbstractServiceImpl impleme
 	 * 모든 권한목록을 조회한다.
 	 * @param authorManageVO AuthorManageVO
 	 * @return List<AuthorManageVO>
-	 * @exception Exception
 	 */
-	public List<AuthorManageVO> selectAuthorAllList(AuthorManageVO authorManageVO) throws Exception {
+	public List<AuthorManageVO> selectAuthorAllList(AuthorManageVO authorManageVO) {
     	return authorManageDAO.selectAuthorAllList(authorManageVO);
     }      
 }

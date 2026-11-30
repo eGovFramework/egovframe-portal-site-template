@@ -26,94 +26,82 @@ public interface EgovQnaManageService {
 	 * Q&A 글을 조회한다.
 	 * @param vo
 	 * @return 조회한 글
-	 * @exception Exception
 	 */
-	QnaManageVO selectQnaListDetail(QnaManageVO vo) throws Exception;
+	QnaManageVO selectQnaListDetail(QnaManageVO vo);
 
 	/**
 	 * Q&A 조회수를 수정한다.
 	 * @param vo
-	 * @exception Exception
 	 */
-    void updateQnaInqireCo(QnaManageVO vo) throws Exception;
+    void updateQnaInqireCo(QnaManageVO vo);
 
     /**
 	 * Q&A 글 목록을 조회한다.
 	 * @param searchVO
 	 * @return 글 목록
-	 * @exception Exception
 	 */
-	List<?> selectQnaList(QnaManageDefaultVO searchVO) throws Exception;
+	List<?> selectQnaList(QnaManageDefaultVO searchVO);
 
     /**
 	 * Q&A 글 총 갯수를 조회한다.
 	 * @param searchVO
 	 * @return 글 총 갯수
-	 * @exception
 	 */
     int selectQnaListTotCnt(QnaManageDefaultVO searchVO);
 
 	/**
 	 * Q&A 글을 등록한다.
 	 * @param vo
-	 * @exception Exception
 	 */
-    void insertQnaCn(QnaManageVO vo) throws Exception;
+    void insertQnaCn(QnaManageVO vo);
 
     /**
 	 * Q&A  작성비밀번호를 확인한다.
 	 * @param vo
-	 * @return 확인결과
-	 * @exception
+	 * @return 일치 여부
 	 */
-    int selectQnaPasswordConfirmCnt(QnaManageVO vo);
+    boolean checkQnaPassword(QnaManageVO vo);
 
 	/**
 	 * Q&A 글을 수정한다.
 	 * @param vo
-	 * @exception Exception
 	 */
-    void updateQnaCn(QnaManageVO vo) throws Exception;
+    void updateQnaCn(QnaManageVO vo);
 
 	/**
 	 * Q&A 글을 삭제한다.
 	 * @param vo
-	 * @exception Exception
 	 */
-    void deleteQnaCn(QnaManageVO vo) throws Exception;
+    void deleteQnaCn(QnaManageVO vo);
 
 
     /**
 	 * Q&A 답변 글을 조회한다.
 	 * @param vo
 	 * @return 조회한 글
-	 * @exception Exception
 	 */
-	QnaManageVO selectQnaAnswerListDetail(QnaManageVO vo) throws Exception;
+	QnaManageVO selectQnaAnswerListDetail(QnaManageVO vo);
 
 
     /**
 	 * Q&A 답변 글 목록을 조회한다.
 	 * @param searchVO
 	 * @return 글 목록
-	 * @exception Exception
 	 */
-	List<?> selectQnaAnswerList(QnaManageDefaultVO searchVO) throws Exception;
+	List<?> selectQnaAnswerList(QnaManageDefaultVO searchVO);
 
     /**
 	 * Q&A 답변 글 총 갯수를 조회한다.
 	 * @param searchVO
 	 * @return 글 총 갯수
-	 * @exception
 	 */
     int selectQnaAnswerListTotCnt(QnaManageDefaultVO searchVO);
 
 	/**
 	 * Q&A 답변 글을 수정한다.
 	 * @param vo
-	 * @exception Exception
 	 */
-    void updateQnaCnAnswer(QnaManageVO vo) throws Exception;
+    void updateQnaCnAnswer(QnaManageVO vo);
 
 
 }

@@ -1,25 +1,7 @@
 @charset "utf-8";
 
 /* Web Font */
-@font-face {font-family: 'Noto Sans KR';font-style: normal;font-weight: 300;
-    src: url(https://fonts.gstatic.com/ea/notosanskr/v2/NotoSansKR-Light.woff2) format('woff2'),
-    url(https://fonts.gstatic.com/ea/notosanskr/v2/NotoSansKR-Light.woff) format('woff'),
-    url(https://fonts.gstatic.com/ea/notosanskr/v2/NotoSansKR-Light.otf) format('opentype');} 
-    
-@font-face {font-family: 'Noto Sans KR';font-style: normal;font-weight: 400;src: 
-    url(https://fonts.gstatic.com/ea/notosanskr/v2/NotoSansKR-Regular.woff2) format('woff2'),
-    url(https://fonts.gstatic.com/ea/notosanskr/v2/NotoSansKR-Regular.woff) format('woff'),
-    url(https://fonts.gstatic.com/ea/notosanskr/v2/NotoSansKR-Regular.otf) format('opentype');} 
-    
-@font-face {font-family: 'Noto Sans KR';font-style: normal;font-weight: 500;
-    src: url(https://fonts.gstatic.com/ea/notosanskr/v2/NotoSansKR-Medium.woff2) format('woff2'),
-    url(https://fonts.gstatic.com/ea/notosanskr/v2/NotoSansKR-Medium.woff) format('woff'),
-    url(https://fonts.gstatic.com/ea/notosanskr/v2/NotoSansKR-Medium.otf) format('opentype');} 
-    
-@font-face {font-family: 'Noto Sans KR';font-style: normal;font-weight: 700;
-    src: url(https://fonts.gstatic.com/ea/notosanskr/v2/NotoSansKR-Bold.woff2) format('woff2'),
-    url(https://fonts.gstatic.com/ea/notosanskr/v2/NotoSansKR-Bold.woff) format('woff'),
-    url(https://fonts.gstatic.com/ea/notosanskr/v2/NotoSansKR-Bold.otf) format('opentype');}
+@import url('https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700&display=swap');
 
 /* Reset style */
 * {word-break: keep-all; word-wrap: break-word; box-sizing: border-box; -webkit-box-sizing: border-box;}
@@ -48,8 +30,9 @@ button {cursor: pointer;}
 
 
 /* 정렬 */
-.al_c {text-align: center;}
-.al_r {text-align: right;}
+.al_c {text-align: center !important;}
+.al_r {text-align: right !important;}
+.al_l {text-align: left !important;}
 
 .vat {vertical-align: top;}
 .vam {vertical-align: middle;}
@@ -61,7 +44,9 @@ button {cursor: pointer;}
 .w_quarter {width: 25% !important;}
 .w_20 {width: 20px !important;}
 .w_50 {width: 50px !important;}
+.w_70 {width: 70px !important;}
 .w_80 {width: 80px !important;}
+.w_90 {width: 90px !important;}
 .w_100 {width: 100px !important;}
 .w_130 {width: 130px !important;}
 .w_150 {width: 150px !important;}

@@ -1,18 +1,19 @@
 package egovframework.let.utl.fcc.service;
 
 import java.io.File;
+import java.io.IOException;
 import java.io.InputStream;
 import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.List;
 
-import javax.servlet.http.HttpServletRequest;
-
+import org.egovframe.rte.fdl.cmmn.exception.BaseRuntimeException;
 import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.multipart.MultipartHttpServletRequest;
 import org.springframework.web.util.WebUtils;
 
 import egovframework.com.cmm.EgovWebUtil;
+import javax.servlet.http.HttpServletRequest;
 
 /**
  * @Class Name  : EgovFileUploadUtil.java
@@ -40,16 +41,13 @@ public class EgovFileUploadUtil extends EgovFormBasedFileUtil {
 	 * @param where
 	 * @param maxFileSize
 	 * @return
-	 * @throws Exception
 	 */
-	public static List<EgovFormBasedFileVo> uploadFiles(HttpServletRequest request, String where, long maxFileSize)
-		throws Exception {
+	public static List<EgovFormBasedFileVo> uploadFiles(HttpServletRequest request, String where, long maxFileSize) {
 		List<EgovFormBasedFileVo> list = new ArrayList<EgovFormBasedFileVo>();
 
-		//MultipartHttpServletRequest mptRequest = (MultipartHttpServletRequest) request;
 		MultipartHttpServletRequest mptRequest = WebUtils.getNativeRequest(request, MultipartHttpServletRequest.class);
 
-		if (mptRequest != null) {//2022.01 Possible null pointer dereference due to return value of called method 조치
+		if (mptRequest != null) {
 			Iterator<?> fileIter = mptRequest.getFileNames();
 
 			while (fileIter.hasNext()) {
@@ -70,7 +68,7 @@ public class EgovFileUploadUtil extends EgovFormBasedFileUtil {
 					vo.setSize(mFile.getSize());
 
 					if (tmp.lastIndexOf(".") >= 0) {
-						vo.setPhysicalName(vo.getPhysicalName()); // 2012.11 KISA 보안조치
+						vo.setPhysicalName(vo.getPhysicalName());
 					}
 
 					if (mFile.getSize() > 0) {
@@ -80,9 +78,15 @@ public class EgovFileUploadUtil extends EgovFormBasedFileUtil {
 							is = mFile.getInputStream();
 							saveFile(is, new File(EgovWebUtil.filePathBlackList(
 								where + SEPERATOR + vo.getServerSubPath() + SEPERATOR + vo.getPhysicalName())));
+						} catch (IOException e) {
+							throw new BaseRuntimeException(e);
 						} finally {
 							if (is != null) {
-								is.close();
+								try {
+									is.close();
+								} catch (IOException e) {
+									throw new BaseRuntimeException(e);
+								}
 							}
 						}
 						list.add(vo);
@@ -101,10 +105,9 @@ public class EgovFileUploadUtil extends EgovFormBasedFileUtil {
 	 * @param where
 	 * @param maxFileSize
 	 * @return
-	 * @throws Exception
 	 */
 	public static List<EgovFormBasedFileVo> uploadFilesExt(MultipartHttpServletRequest mptRequest, String where,
-		long maxFileSize, String extensionWhiteList) throws Exception {
+		long maxFileSize, String extensionWhiteList) {
 		List<EgovFormBasedFileVo> list = new ArrayList<EgovFormBasedFileVo>();
 
 		if (mptRequest != null) {
@@ -138,7 +141,7 @@ public class EgovFileUploadUtil extends EgovFormBasedFileUtil {
 					vo.setSize(mFile.getSize());
 
 					if (tmp.lastIndexOf(".") >= 0) {
-						vo.setPhysicalName(vo.getPhysicalName()); // 2012.11 KISA 보안조치
+						vo.setPhysicalName(vo.getPhysicalName());
 					}
 
 					if (mFile.getSize() > 0) {
@@ -148,9 +151,15 @@ public class EgovFileUploadUtil extends EgovFormBasedFileUtil {
 							is = mFile.getInputStream();
 							saveFile(is, new File(EgovWebUtil.filePathBlackList(
 								where + SEPERATOR + vo.getServerSubPath() + SEPERATOR + vo.getPhysicalName())));
+						} catch (IOException e) {
+							throw new BaseRuntimeException(e);
 						} finally {
 							if (is != null) {
-								is.close();
+								try {
+									is.close();
+								} catch (IOException e) {
+									throw new BaseRuntimeException(e);
+								}
 							}
 						}
 						list.add(vo);

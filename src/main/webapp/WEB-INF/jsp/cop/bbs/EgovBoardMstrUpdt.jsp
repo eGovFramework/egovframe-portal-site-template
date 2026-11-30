@@ -18,26 +18,24 @@
 <%@ taglib uri="http://java.sun.com/jsp/jstl/functions" prefix="fn" %>
 <%@ taglib prefix="spring" uri="http://www.springframework.org/tags"%>
 <%@ taglib prefix="form" uri="http://www.springframework.org/tags/form" %>
-<%@ taglib prefix="validator" uri="http://www.springmodules.org/tags/commons-validator" %>
+
 <!DOCTYPE html PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN" "http://www.w3.org/TR/html4/loose.dtd">
 <html>
 <head>
 	<meta charset="UTF-8">
 	<meta http-equiv="X-UA-Compatible" content="IE=edge">
 	<meta name="viewport" content="width=device-width, initial-scale=1.0">
-	<link rel="stylesheet" href="<c:url value='/'/>css/base.css">
-	<link rel="stylesheet" href="<c:url value='/'/>css/layout.css">
-	<link rel="stylesheet" href="<c:url value='/'/>css/component.css">
-	<link rel="stylesheet" href="<c:url value='/'/>css/page.css">
-	<script src="<c:url value='/'/>js/jquery-1.11.2.min.js"></script>
-	<script src="<c:url value='/'/>js/ui.js"></script>
-	<script src="<c:url value='/'/>js/jquery.js"></script>
-	<script src="<c:url value='/'/>js/jqueryui.js"></script>
-	<link rel="stylesheet" href="<c:url value='/'/>css/jqueryui.css">
+	<link rel="stylesheet" href="<c:url value='/css/base.css'/>">
+	<link rel="stylesheet" href="<c:url value='/css/layout.css'/>">
+	<link rel="stylesheet" href="<c:url value='/css/component.css'/>">
+	<link rel="stylesheet" href="<c:url value='/css/page.css'/>">
+	<script src="<c:url value='/js/jquery-3.7.1.min.js'/>"></script>
+	<script src="<c:url value='/js/ui.js'/>"></script>
+	<script src="<c:url value='/js/jquery-ui-1.14.1.min.js'/>"></script>
+	<link rel="stylesheet" href="<c:url value='/css/jqueryui.css'/>">
 
 <script type="text/javascript" src="<c:url value="/js/EgovBBSMng.js" />" ></script>
-<script type="text/javascript" src="<c:url value="/validator.do"/>"></script>
-<validator:javascript formName="boardMaster" staticJavascript="false" xhtml="true" cdata="false"/>
+<script type="text/javascript" src="<c:url value="/js/EgovValidation.js"/>"></script>
 <script type="text/javascript">
 	function fn_egov_validateForm(obj){
 		return true;
@@ -280,11 +278,16 @@
 								<!-- 목록/저장버튼  시작-->
                                 <div class="board_view_bot">
                                     <div class="left_col btn3">
+                                    	<%-- 저장/삭제 버튼은 등록자 본인에게만 노출 --%>
+                                    	<c:if test="${ownerAt == 'Y'}">
                                     	<a href="#LINK" class="btn btn_skyblue_h46 w_100" onclick="fn_egov_delete_brdMstr(); return false;"><spring:message code="button.delete" /></a><!-- 삭제 -->
+                                    	</c:if>
                                     </div>
 
                                     <div class="right_col btn1">
+                                    	<c:if test="${ownerAt == 'Y'}">
                                     	<a href="#LINK" class="btn btn_blue_46 w_100" onclick="javascript:fn_egov_update_brdMstr(); return false;"><spring:message code="button.save" /></a><!-- 저장 -->
+                                    	</c:if>
                                         <a href="#LINK" class="btn btn_blue_46 w_100" onclick="fn_egov_select_brdMstrList(); return false;"><spring:message code="button.list" /></a><!-- 목록 -->
                                     </div>
                                 </div>

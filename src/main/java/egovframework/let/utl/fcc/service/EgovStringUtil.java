@@ -54,7 +54,6 @@ public class EgovStringUtil {
     /**
      * <p>Padding을 할 수 있는 최대 수치</p>
      */
-    // private static final int PAD_LIMIT = 8192;
     /**
      * <p>An array of <code>String</code>s used for padding.</p>
      * <p>Used for efficient space padding. The length of each String expands as needed.</p>
@@ -253,6 +252,7 @@ public class EgovStringUtil {
             if (srcStr.indexOf(chA) >= 0) {
                 preStr = srcStr.substring(0, srcStr.indexOf(chA));
                 nextStr = srcStr.substring(srcStr.indexOf(chA) + 1, srcStr.length());
+                rtnStr.setLength(0); // 반복 시 버퍼 누적 방지 (반복문 내 초기화)
                 srcStr = rtnStr.append(preStr).append(object).append(nextStr).toString();
             }
         }
@@ -374,7 +374,6 @@ public class EgovStringUtil {
      *</pre>
      */
     public static String nullConvert(Object src) {
-	//if (src != null && src.getClass().getName().equals("java.math.BigDecimal")) {
 	if (src != null && src instanceof java.math.BigDecimal) {
 	    return ((BigDecimal)src).toString();
 	}
@@ -500,15 +499,14 @@ public class EgovStringUtil {
 				case ' ':
 					strTxt.append("&nbsp;");
 					break;
-				//case '&' :
-				//strTxt.append("&amp;");
-				//break;
+				// '&' 는 치환하지 않음
 				default:
 					strTxt.append(chrBuff);
 			}
 		}
 
 		strNew = strTxt.toString();
+
 		return strNew;
 	}
 
@@ -827,7 +825,7 @@ public class EgovStringUtil {
 
 	    rtnStr = strTxt.toString();
 
-	} catch (RuntimeException e) {
+	} catch (IllegalArgumentException e) {
 		LOGGER.debug("{}", e);
 	}
 
@@ -844,17 +842,17 @@ public class EgovStringUtil {
      */
     public static String getTimeStamp() {
 
-		String rtnStr = null;
+	String rtnStr = null;
 
-		// 문자열로 변환하기 위한 패턴 설정(년도-월-일 시:분:초:초(자정이후 초))
-		String pattern = "yyyyMMddhhmmssSSS";
+	// 문자열로 변환하기 위한 패턴 설정(년도-월-일 시:분:초:초(자정이후 초))
+	String pattern = "yyyyMMddhhmmssSSS";
 
-		SimpleDateFormat sdfCurrent = new SimpleDateFormat(pattern, Locale.KOREA);
-		Timestamp ts = new Timestamp(System.currentTimeMillis());
+	SimpleDateFormat sdfCurrent = new SimpleDateFormat(pattern, Locale.KOREA);
+    Timestamp ts = new Timestamp(System.currentTimeMillis());
 
-		rtnStr = sdfCurrent.format(ts.getTime());
+    rtnStr = sdfCurrent.format(ts.getTime());
 
-		return rtnStr;
+	return rtnStr;
     }
 
     /**
@@ -862,7 +860,6 @@ public class EgovStringUtil {
      *
      * @param srcString
      * @return String
-     * @exception Exception
      * @see
      */
     public static String getHtmlStrCnvr(String srcString) {

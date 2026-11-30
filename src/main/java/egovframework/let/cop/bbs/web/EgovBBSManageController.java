@@ -4,6 +4,23 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
+import org.egovframe.rte.fdl.property.EgovPropertyService;
+import org.egovframe.rte.fdl.security.userdetails.util.EgovUserDetailsHelper;
+import org.egovframe.rte.ptl.mvc.tags.ui.pagination.PaginationInfo;
+import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.stereotype.Controller;
+import org.springframework.ui.ModelMap;
+import org.springframework.validation.BindingResult;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.ModelAttribute;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestMethod;
+import org.springframework.web.bind.support.SessionStatus;
+import org.springframework.web.multipart.MultipartFile;
+import org.springframework.web.multipart.MultipartHttpServletRequest;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
+
 import egovframework.com.cmm.EgovMessageSource;
 import egovframework.com.cmm.LoginVO;
 import egovframework.com.cmm.service.EgovFileMngService;
@@ -16,27 +33,9 @@ import egovframework.let.cop.bbs.service.BoardMasterVO;
 import egovframework.let.cop.bbs.service.BoardVO;
 import egovframework.let.cop.bbs.service.EgovBBSAttributeManageService;
 import egovframework.let.cop.bbs.service.EgovBBSManageService;
-import egovframework.let.utl.sim.service.EgovFileScrty;
-
-import org.egovframe.rte.fdl.property.EgovPropertyService;
-import org.egovframe.rte.fdl.security.userdetails.util.EgovUserDetailsHelper;
-import org.egovframe.rte.ptl.mvc.tags.ui.pagination.PaginationInfo;
-
 import javax.annotation.Resource;
 import javax.servlet.http.HttpServletRequest;
-
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.stereotype.Controller;
-import org.springframework.ui.ModelMap;
-import org.springframework.validation.BindingResult;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.ModelAttribute;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.support.SessionStatus;
-import org.springframework.web.multipart.MultipartFile;
-import org.springframework.web.multipart.MultipartHttpServletRequest;
-import org.springmodules.validation.commons.DefaultBeanValidator;
+import javax.validation.Valid;
 
 
 /**
@@ -54,6 +53,7 @@ import org.springmodules.validation.commons.DefaultBeanValidator;
  *  2009.03.19  이삼섭          최초 생성
  *  2009.06.29  한성곤	       2단계 기능 추가 (댓글관리, 만족도조사)
  *  2011.08.31  JJY            경량환경 템플릿 커스터마이징버전 생성
+ *  2026.10.27  유지보수          게시물 등록/수정/삭제 관리자 전용 (ROLE_USER 는 본인 답글만 수정/삭제)
  *
  *  </pre>
  */
@@ -78,8 +78,30 @@ public class EgovBBSManageController {
 	@Resource(name = "egovMessageSource")
 	EgovMessageSource egovMessageSource;
 
-	@Autowired
-	private DefaultBeanValidator beanValidator;
+	@Resource(name = "egovPasswordEncoder")
+	private PasswordEncoder passwordEncoder;
+
+	/** 익명게시물 비밀번호를 BCrypt 로 해시한다. */
+	private String encodePassword(String rawPassword) {
+		return (rawPassword == null || rawPassword.isEmpty()) ? null : passwordEncoder.encode(rawPassword);
+	}
+
+	/** DB 에 등록된 게시판 유형이 익명게시판(BBST02)인지 여부 (요청 파라미터의 bbsTyCode 는 신뢰하지 않는다) */
+	private boolean isAnonymousBoard(String bbsId) {
+		if (bbsId == null || bbsId.isEmpty()) {
+			return false;
+		}
+		BoardMaster master = new BoardMaster();
+		master.setBbsId(bbsId);
+		master.setUniqId("ANONYMOUS");
+		BoardMasterVO masterVo = bbsAttrbService.selectBBSMasterInf(master);
+		return masterVo != null && "BBST02".equals(masterVo.getBbsTyCode());
+	}
+
+	/** 입력 비밀번호와 저장된 BCrypt 해시의 일치 여부 */
+	private boolean matchesPassword(String rawPassword, String encodedPassword) {
+		return rawPassword != null && encodedPassword != null && passwordEncoder.matches(rawPassword, encodedPassword);
+	}
 
 	/**
 	 * XSS 방지 처리.
@@ -119,12 +141,10 @@ public class EgovBBSManageController {
 	 * @param sessionVO
 	 * @param model
 	 * @return
-	 * @throws Exception
 	 */
 	@GetMapping("/cop/bbs/selectBoardList.do")
 	public String selectBoardArticles(@ModelAttribute("searchVO") BoardVO boardVO, ModelMap model,
-			HttpServletRequest request) throws Exception {
-		System.out.println(boardVO.getBbsId());
+			HttpServletRequest request) {
 		// 메인화면에서 넘어온 경우 메뉴 갱신을 위해 추가
 		request.getSession().setAttribute("menuNo", "3000000");
 		
@@ -146,9 +166,7 @@ public class EgovBBSManageController {
 		
 		BoardMasterVO master = bbsAttrbService.selectBBSMasterInf(vo);
 		
-		//-------------------------------
 		// 방명록이면 방명록 URL로 forward
-		//-------------------------------
 		if (master.getBbsTyCode().equals("BBST04")) {
 			return "forward:/cop/bbs/selectGuestList.do";
 		}
@@ -172,20 +190,23 @@ public class EgovBBSManageController {
 
 		paginationInfo.setTotalRecordCount(totCnt);
 
-		//-------------------------------
 		// 기본 BBS template 지정
-		//-------------------------------
 		if (master.getTmplatCours() == null || master.getTmplatCours().equals("")) {
 			master.setTmplatCours("/css/egovframework/cop/bbs/egovBaseTemplate.css");
 		}
 		////-----------------------------
+
+		// 등록 버튼은 관리자에게만 노출
+		if (!EgovBBSAuthUtil.isAdminUser()) {
+			master.setAuthFlag("N");
+		}
 
 		model.addAttribute("resultList", map.get("resultList"));
 		model.addAttribute("resultCnt", map.get("resultCnt"));
 		model.addAttribute("boardVO", boardVO);
 		model.addAttribute("brdMstrVO", master);
 		model.addAttribute("paginationInfo", paginationInfo);
-		
+
 		return "cop/bbs/EgovNoticeList";
 	}
 
@@ -196,10 +217,9 @@ public class EgovBBSManageController {
 	 * @param sessionVO
 	 * @param model
 	 * @return
-	 * @throws Exception
 	 */
 	@GetMapping("/cop/bbs/selectBoardArticle.do")
-	public String selectBoardArticle(@ModelAttribute("searchVO") BoardVO boardVO, ModelMap model) throws Exception {
+	public String selectBoardArticle(@ModelAttribute("searchVO") BoardVO boardVO, ModelMap model) {
 		LoginVO user = new LoginVO();
 		if (EgovUserDetailsHelper.isAuthenticated()) {
 			user = (LoginVO) EgovUserDetailsHelper.getAuthenticatedUser();
@@ -217,11 +237,9 @@ public class EgovBBSManageController {
 		model.addAttribute("result", vo);
 
 		model.addAttribute("sessionUniqId", user.getUniqId());
-		// 26.08.20 조치 : 수정/삭제 버튼 노출 조건. 작성자 한정이던 것을 관리자도 포함하도록 한다.
+		// 관리자는 무조건 수정/삭제 버튼 노출
 		model.addAttribute("modifyAt", EgovBBSAuthUtil.canShowModifyButtons(vo, user) ? "Y" : "N");
-		//----------------------------
 		// template 처리 (기본 BBS template 지정  포함)
-		//----------------------------
 		BoardMasterVO master = new BoardMasterVO();
 
 		master.setBbsId(boardVO.getBbsId());
@@ -245,15 +263,16 @@ public class EgovBBSManageController {
 	 * @param sessionVO
 	 * @param model
 	 * @return
-	 * @throws Exception
 	 */
 	@GetMapping("/cop/bbs/addBoardArticle.do")
-	public String addBoardArticle(@ModelAttribute("searchVO") BoardVO boardVO, ModelMap model) throws Exception {
+	public String addBoardArticle(@ModelAttribute("searchVO") BoardVO boardVO, ModelMap model) {
 		Boolean isAuthenticated = EgovUserDetailsHelper.isAuthenticated();
 		if (!isAuthenticated) {
 			model.addAttribute("message", egovMessageSource.getMessage("fail.common.login"));
 			return "uat/uia/EgovLoginUsr";
 		}
+		// 게시물 등록은 관리자 전용
+		EgovBBSAuthUtil.assertAdminUser();
 		LoginVO user = (LoginVO) EgovUserDetailsHelper.getAuthenticatedUser();
 		BoardMasterVO bdMstr = new BoardMasterVO();
 
@@ -266,9 +285,7 @@ public class EgovBBSManageController {
 			model.addAttribute("bdMstr", bdMstr);
 		}
 
-		//----------------------------
 		// 기본 BBS template 지정
-		//----------------------------
 		if (bdMstr.getTmplatCours() == null || bdMstr.getTmplatCours().equals("")) {
 			bdMstr.setTmplatCours("/css/egovframework/cop/bbs/egovBaseTemplate.css");
 		}
@@ -287,18 +304,19 @@ public class EgovBBSManageController {
 	 * @param sessionVO
 	 * @param model
 	 * @return
-	 * @throws Exception
 	 */
 	@PostMapping("/cop/bbs/insertBoardArticle.do")
 	public String insertBoardArticle(final MultipartHttpServletRequest multiRequest,
 			@ModelAttribute("searchVO") BoardVO boardVO, @ModelAttribute("bdMstr") BoardMaster bdMstr,
-			@ModelAttribute("board") Board board, BindingResult bindingResult, SessionStatus status, ModelMap model)
-			throws Exception {
+			@Valid @ModelAttribute("board") Board board, BindingResult bindingResult, SessionStatus status, ModelMap model,
+			RedirectAttributes redirectAttributes) {
+
+		// 게시물 등록은 관리자 전용
+		EgovBBSAuthUtil.assertAdminUser();
 
 		LoginVO user = (LoginVO) EgovUserDetailsHelper.getAuthenticatedUser();
 		Boolean isAuthenticated = EgovUserDetailsHelper.isAuthenticated();
 
-		beanValidator.validate(board, bindingResult);
 		if (bindingResult.hasErrors()) {
 
 			BoardMasterVO master = new BoardMasterVO();
@@ -311,9 +329,7 @@ public class EgovBBSManageController {
 
 			model.addAttribute("bdMstr", master);
 
-			//----------------------------
 			// 기본 BBS template 지정
-			//----------------------------
 			if (master.getTmplatCours() == null || master.getTmplatCours().equals("")) {
 				master.setTmplatCours("/css/egovframework/cop/bbs/egovBaseTemplate.css");
 			}
@@ -345,10 +361,10 @@ public class EgovBBSManageController {
 			bbsMngService.insertBoardArticle(board);
 		}
 
-		model.addAttribute("bbsId", boardVO.getBbsId());
-		model.addAttribute("searchCnd", boardVO.getSearchCnd());
-		model.addAttribute("searchWrd", boardVO.getSearchWrd());
-		model.addAttribute("pageIndex", boardVO.getPageIndex());
+		redirectAttributes.addAttribute("bbsId", boardVO.getBbsId());
+		redirectAttributes.addAttribute("searchCnd", boardVO.getSearchCnd());
+		redirectAttributes.addAttribute("searchWrd", boardVO.getSearchWrd());
+		redirectAttributes.addAttribute("pageIndex", boardVO.getPageIndex());
 
 		return "redirect:/cop/bbs/selectBoardList.do";
 	}
@@ -360,10 +376,9 @@ public class EgovBBSManageController {
 	 * @param sessionVO
 	 * @param model
 	 * @return
-	 * @throws Exception
 	 */
 	@GetMapping("/cop/bbs/addReplyBoardArticle.do")
-	public String addReplyBoardArticle(@ModelAttribute("searchVO") BoardVO boardVO, ModelMap model) throws Exception {
+	public String addReplyBoardArticle(@ModelAttribute("searchVO") BoardVO boardVO, ModelMap model) {
 		Boolean isAuthenticated = EgovUserDetailsHelper.isAuthenticated();
 		if (!isAuthenticated) {
 			model.addAttribute("message", egovMessageSource.getMessage("fail.common.login"));
@@ -382,9 +397,7 @@ public class EgovBBSManageController {
 		model.addAttribute("bdMstr", master);
 		model.addAttribute("result", boardVO);
 
-		//----------------------------
 		// 기본 BBS template 지정
-		//----------------------------
 		if (master.getTmplatCours() == null || master.getTmplatCours().equals("")) {
 			master.setTmplatCours("/css/egovframework/cop/bbs/egovBaseTemplate.css");
 		}
@@ -403,18 +416,16 @@ public class EgovBBSManageController {
 	 * @param sessionVO
 	 * @param model
 	 * @return
-	 * @throws Exception
 	 */
 	@PostMapping("/cop/bbs/replyBoardArticle.do")
 	public String replyBoardArticle(final MultipartHttpServletRequest multiRequest,
 			@ModelAttribute("searchVO") BoardVO boardVO, @ModelAttribute("bdMstr") BoardMaster bdMstr,
-			@ModelAttribute("board") Board board, BindingResult bindingResult, ModelMap model, SessionStatus status)
-			throws Exception {
+			@Valid @ModelAttribute("board") Board board, BindingResult bindingResult, ModelMap model, SessionStatus status,
+			RedirectAttributes redirectAttributes) {
 
 		LoginVO user = (LoginVO) EgovUserDetailsHelper.getAuthenticatedUser();
 		Boolean isAuthenticated = EgovUserDetailsHelper.isAuthenticated();
 
-		beanValidator.validate(board, bindingResult);
 		if (bindingResult.hasErrors()) {
 			BoardMasterVO master = new BoardMasterVO();
 			BoardMasterVO vo = new BoardMasterVO();
@@ -427,9 +438,7 @@ public class EgovBBSManageController {
 			model.addAttribute("bdMstr", master);
 			model.addAttribute("result", boardVO);
 
-			//----------------------------
 			// 기본 BBS template 지정
-			//----------------------------
 			if (master.getTmplatCours() == null || master.getTmplatCours().equals("")) {
 				master.setTmplatCours("/css/egovframework/cop/bbs/egovBaseTemplate.css");
 			}
@@ -465,10 +474,10 @@ public class EgovBBSManageController {
 			bbsMngService.insertBoardArticle(board);
 		}
 
-		model.addAttribute("bbsId", boardVO.getBbsId());
-		model.addAttribute("searchCnd", boardVO.getSearchCnd());
-		model.addAttribute("searchWrd", boardVO.getSearchWrd());
-		model.addAttribute("pageIndex", boardVO.getPageIndex());
+		redirectAttributes.addAttribute("bbsId", boardVO.getBbsId());
+		redirectAttributes.addAttribute("searchCnd", boardVO.getSearchCnd());
+		redirectAttributes.addAttribute("searchWrd", boardVO.getSearchWrd());
+		redirectAttributes.addAttribute("pageIndex", boardVO.getPageIndex());
 
 		return "redirect:/cop/bbs/selectBoardList.do";
 	}
@@ -481,11 +490,10 @@ public class EgovBBSManageController {
 	 * @param sessionVO
 	 * @param model
 	 * @return
-	 * @throws Exception
 	 */
 	@GetMapping("/cop/bbs/forUpdateBoardArticle.do")
 	public String selectBoardArticleForUpdt(@ModelAttribute("searchVO") BoardVO boardVO,
-			@ModelAttribute("board") BoardVO vo, ModelMap model) throws Exception {
+			@ModelAttribute("board") BoardVO vo, ModelMap model) {
 
 		LoginVO user = (LoginVO) EgovUserDetailsHelper.getAuthenticatedUser();
 		Boolean isAuthenticated = EgovUserDetailsHelper.isAuthenticated();
@@ -510,9 +518,7 @@ public class EgovBBSManageController {
 		model.addAttribute("result", bdvo);
 		model.addAttribute("bdMstr", bmvo);
 
-		//----------------------------
 		// 기본 BBS template 지정
-		//----------------------------
 		if (bmvo.getTmplatCours() == null || bmvo.getTmplatCours().equals("")) {
 			bmvo.setTmplatCours("/css/egovframework/cop/bbs/egovBaseTemplate.css");
 		}
@@ -531,23 +537,25 @@ public class EgovBBSManageController {
 	 * @param sessionVO
 	 * @param model
 	 * @return
-	 * @throws Exception
 	 */
 	@PostMapping("/cop/bbs/updateBoardArticle.do")
 	public String updateBoardArticle(final MultipartHttpServletRequest multiRequest,
 			@ModelAttribute("searchVO") BoardVO boardVO, @ModelAttribute("bdMstr") BoardMaster bdMstr,
-			@ModelAttribute("board") Board board, BindingResult bindingResult, ModelMap model, SessionStatus status)
-			throws Exception {
+			@Valid @ModelAttribute("board") Board board, BindingResult bindingResult, ModelMap model, SessionStatus status,
+			RedirectAttributes redirectAttributes) {
 
 		LoginVO user = (LoginVO) EgovUserDetailsHelper.getAuthenticatedUser();
 		Boolean isAuthenticated = EgovUserDetailsHelper.isAuthenticated();
 
-		// 26.08.18 보안취약점 조치 : 기존 게시글을 조회해 소유자 검증에 사용한다.
-		// 요청 파라미터의 atchFileId 를 그대로 신뢰하지 않고 DB 값을 쓴다.
+		// 기존 게시글의 첨부파일 ID를 조회
 		BoardVO existingBoard = bbsMngService.selectBoardArticle(boardVO);
 		String atchFileId = existingBoard.getAtchFileId();
 
-		beanValidator.validate(board, bindingResult);
+		// null 처리
+		if (atchFileId == null) {
+			atchFileId = "";
+		}
+
 		if (bindingResult.hasErrors()) {
 
 			boardVO.setFrstRegisterId(user.getUniqId());
@@ -574,16 +582,21 @@ public class EgovBBSManageController {
 			if (!files.isEmpty()) {
 				if ("".equals(atchFileId)) {
 					List<FileVO> result = fileUtil.parseFileInf(files, "BBS_", 0, atchFileId, "");
-					atchFileId = fileMngService.insertFileInfs(result);
-					board.setAtchFileId(atchFileId);
+					if (result != null && !result.isEmpty()) {
+						atchFileId = fileMngService.insertFileInfs(result);
+					}
 				} else {
 					FileVO fvo = new FileVO();
 					fvo.setAtchFileId(atchFileId);
 					int cnt = fileMngService.getMaxFileSN(fvo);
 					List<FileVO> _result = fileUtil.parseFileInf(files, "BBS_", cnt, atchFileId, "");
-					fileMngService.updateFileInfs(_result);
+					if (_result != null && !_result.isEmpty()) {
+						fileMngService.updateFileInfs(_result);
+					}
 				}
 			}
+			// 새 파일을 업로드하지 않더라도 기존 첨부파일 ID를 유지 (DB 조회 값 사용)
+			board.setAtchFileId(atchFileId);
 
 			board.setLastUpdusrId(user.getUniqId());
 
@@ -595,10 +608,11 @@ public class EgovBBSManageController {
 			bbsMngService.updateBoardArticle(board);
 		}
 
-		model.addAttribute("bbsId", boardVO.getBbsId());
-		model.addAttribute("searchCnd", boardVO.getSearchCnd());
-		model.addAttribute("searchWrd", boardVO.getSearchWrd());
-		model.addAttribute("pageIndex", boardVO.getPageIndex());
+		// redirect 시 파라미터 전달
+		redirectAttributes.addAttribute("bbsId", boardVO.getBbsId());
+		redirectAttributes.addAttribute("searchCnd", boardVO.getSearchCnd());
+		redirectAttributes.addAttribute("searchWrd", boardVO.getSearchWrd());
+		redirectAttributes.addAttribute("pageIndex", boardVO.getPageIndex());
 
 		return "redirect:/cop/bbs/selectBoardList.do";
 	}
@@ -611,11 +625,11 @@ public class EgovBBSManageController {
 	 * @param sessionVO
 	 * @param model
 	 * @return
-	 * @throws Exception
 	 */
 	@PostMapping("/cop/bbs/deleteBoardArticle.do")
 	public String deleteBoardArticle(@ModelAttribute("searchVO") BoardVO boardVO, @ModelAttribute("board") Board board,
-			@ModelAttribute("bdMstr") BoardMaster bdMstr, ModelMap model) throws Exception {
+			@ModelAttribute("bdMstr") BoardMaster bdMstr, ModelMap model,
+			RedirectAttributes redirectAttributes) {
 
 		LoginVO user = (LoginVO) EgovUserDetailsHelper.getAuthenticatedUser();
 		Boolean isAuthenticated = EgovUserDetailsHelper.isAuthenticated();
@@ -628,10 +642,10 @@ public class EgovBBSManageController {
 			bbsMngService.deleteBoardArticle(board);
 		}
 
-		model.addAttribute("bbsId", boardVO.getBbsId());
-		model.addAttribute("searchCnd", boardVO.getSearchCnd());
-		model.addAttribute("searchWrd", boardVO.getSearchWrd());
-		model.addAttribute("pageIndex", boardVO.getPageIndex());
+		redirectAttributes.addAttribute("bbsId", boardVO.getBbsId());
+		redirectAttributes.addAttribute("searchCnd", boardVO.getSearchCnd());
+		redirectAttributes.addAttribute("searchWrd", boardVO.getSearchWrd());
+		redirectAttributes.addAttribute("pageIndex", boardVO.getPageIndex());
 
 		return "redirect:/cop/bbs/selectBoardList.do";
 	}
@@ -643,10 +657,9 @@ public class EgovBBSManageController {
 	 * @param sessionVO
 	 * @param model
 	 * @return
-	 * @throws Exception
 	 */
 	@RequestMapping("/cop/bbs/selectGuestList.do")
-	public String selectGuestList(@ModelAttribute("searchVO") BoardVO boardVO, ModelMap model) throws Exception {
+	public String selectGuestList(@ModelAttribute("searchVO") BoardVO boardVO, ModelMap model) {
 
 		LoginVO user = (LoginVO) EgovUserDetailsHelper.getAuthenticatedUser();
 		@SuppressWarnings("unused")
@@ -702,11 +715,10 @@ public class EgovBBSManageController {
 	 * @param sessionVO
 	 * @param model
 	 * @return
-	 * @throws Exception
 	 */
 	@RequestMapping("/cop/bbs/selectSingleGuestList.do")
 	public String selectSingleGuestList(@ModelAttribute("searchVO") BoardVO boardVO,
-			@ModelAttribute("brdMstrVO") BoardMasterVO brdMstrVO, ModelMap model) throws Exception {
+			@ModelAttribute("brdMstrVO") BoardMasterVO brdMstrVO, ModelMap model) {
 
 		LoginVO user = (LoginVO) EgovUserDetailsHelper.getAuthenticatedUser();
 		@SuppressWarnings("unused")
@@ -751,11 +763,10 @@ public class EgovBBSManageController {
 	 * @param sessionVO
 	 * @param model
 	 * @return
-	 * @throws Exception
 	 */
-	@RequestMapping("/cop/bbs/deleteGuestList.do")
+	@RequestMapping(value = "/cop/bbs/deleteGuestList.do", method = RequestMethod.POST)
 	public String deleteGuestList(@ModelAttribute("searchVO") BoardVO boardVO, @ModelAttribute("board") Board board,
-			ModelMap model) throws Exception {
+			ModelMap model) {
 		@SuppressWarnings("unused")
 		LoginVO user = (LoginVO) EgovUserDetailsHelper.getAuthenticatedUser();
 		Boolean isAuthenticated = EgovUserDetailsHelper.isAuthenticated();
@@ -774,17 +785,15 @@ public class EgovBBSManageController {
 	 * @param sessionVO
 	 * @param model
 	 * @return
-	 * @throws Exception
 	 */
-	@RequestMapping("/cop/bbs/updateGuestList.do")
-	public String updateGuestList(@ModelAttribute("searchVO") BoardVO boardVO, @ModelAttribute("board") Board board,
-			BindingResult bindingResult, ModelMap model) throws Exception {
+	@RequestMapping(value = "/cop/bbs/updateGuestList.do", method = RequestMethod.POST)
+	public String updateGuestList(@ModelAttribute("searchVO") BoardVO boardVO, @Valid @ModelAttribute("board") Board board,
+			BindingResult bindingResult, ModelMap model) {
 
 		//BBST02, BBST04
 		LoginVO user = (LoginVO) EgovUserDetailsHelper.getAuthenticatedUser();
 		Boolean isAuthenticated = EgovUserDetailsHelper.isAuthenticated();
 
-		beanValidator.validate(board, bindingResult);
 		if (bindingResult.hasErrors()) {
 
 			BoardVO vo = new BoardVO();
@@ -846,11 +855,10 @@ public class EgovBBSManageController {
 	 * @param sessionVO
 	 * @param model
 	 * @return
-	 * @throws Exception
 	 */
-	@RequestMapping("/cop/bbs/insertGuestList.do")
-	public String insertGuestList(@ModelAttribute("searchVO") BoardVO boardVO, @ModelAttribute("board") Board board,
-			BindingResult bindingResult, ModelMap model) throws Exception {
+	@RequestMapping(value = "/cop/bbs/insertGuestList.do", method = RequestMethod.POST)
+	public String insertGuestList(@ModelAttribute("searchVO") BoardVO boardVO, @Valid @ModelAttribute("board") Board board,
+			BindingResult bindingResult, ModelMap model) {
 
 		// 익명으로 등록이 가능한 부분임
 		// 무인증이 되려면 별도의 컨트롤러를 하나 더 등록해야함
@@ -858,7 +866,6 @@ public class EgovBBSManageController {
 		LoginVO user = (LoginVO) EgovUserDetailsHelper.getAuthenticatedUser();
 		Boolean isAuthenticated = EgovUserDetailsHelper.isAuthenticated();
 
-		beanValidator.validate(board, bindingResult);
 		if (bindingResult.hasErrors()) {
 
 			BoardVO vo = new BoardVO();
@@ -923,11 +930,9 @@ public class EgovBBSManageController {
 	 * @param sessionVO
 	 * @param model
 	 * @return
-	 * @throws Exception
 	 */
 	@RequestMapping("/cop/bbs/anonymous/selectBoardList.do")
-	public String selectAnonymousBoardArticles(@ModelAttribute("searchVO") BoardVO boardVO, ModelMap model)
-			throws Exception {
+	public String selectAnonymousBoardArticles(@ModelAttribute("searchVO") BoardVO boardVO, ModelMap model) {
 
 		boardVO.setBbsId(boardVO.getBbsId());
 		boardVO.setBbsNm(boardVO.getBbsNm());
@@ -939,9 +944,7 @@ public class EgovBBSManageController {
 
 		BoardMasterVO master = bbsAttrbService.selectBBSMasterInf(vo);
 
-		//-------------------------------
 		// 익명게시판이 아니면.. 원래 게시판 URL로 forward
-		//-------------------------------
 		if (!master.getBbsTyCode().equals("BBST02")) {
 			return "forward:/cop/bbs/selectBoardList.do";
 		}
@@ -965,9 +968,7 @@ public class EgovBBSManageController {
 
 		paginationInfo.setTotalRecordCount(totCnt);
 
-		//-------------------------------
 		// 기본 BBS template 지정
-		//-------------------------------
 		if (master.getTmplatCours() == null || master.getTmplatCours().equals("")) {
 			master.setTmplatCours("/css/egovframework/cop/bbs/egovBaseTemplate.css");
 		}
@@ -991,11 +992,9 @@ public class EgovBBSManageController {
 	 * @param sessionVO
 	 * @param model
 	 * @return
-	 * @throws Exception
 	 */
 	@RequestMapping("/cop/bbs/anonymous/addBoardArticle.do")
-	public String addAnonymousBoardArticle(@ModelAttribute("searchVO") BoardVO boardVO, ModelMap model)
-			throws Exception {
+	public String addAnonymousBoardArticle(@ModelAttribute("searchVO") BoardVO boardVO, ModelMap model) {
 
 		Boolean isAuthenticated = true;
 
@@ -1010,17 +1009,13 @@ public class EgovBBSManageController {
 			model.addAttribute("bdMstr", bdMstr);
 		}
 
-		//-------------------------------
 		// 익명게시판이 아니면.. 원래 게시판 URL로 forward
-		//-------------------------------
 		if (!bdMstr.getBbsTyCode().equals("BBST02")) {
 			return "forward:/cop/bbs/addBoardArticle.do";
 		}
 		////-----------------------------
 
-		//----------------------------
 		// 기본 BBS template 지정
-		//----------------------------
 		if (bdMstr.getTmplatCours() == null || bdMstr.getTmplatCours().equals("")) {
 			bdMstr.setTmplatCours("/css/egovframework/cop/bbs/egovBaseTemplate.css");
 		}
@@ -1041,17 +1036,19 @@ public class EgovBBSManageController {
 	 * @param sessionVO
 	 * @param model
 	 * @return
-	 * @throws Exception
 	 */
-	@RequestMapping("/cop/bbs/anonymous/insertBoardArticle.do")
+	@RequestMapping(value = "/cop/bbs/anonymous/insertBoardArticle.do", method = RequestMethod.POST)
 	public String insertAnonymousBoardArticle(final MultipartHttpServletRequest multiRequest,
 			@ModelAttribute("searchVO") BoardVO boardVO, @ModelAttribute("bdMstr") BoardMaster bdMstr,
-			@ModelAttribute("board") Board board, BindingResult bindingResult, SessionStatus status, ModelMap model)
-			throws Exception {
+			@Valid @ModelAttribute("board") Board board, BindingResult bindingResult, SessionStatus status, ModelMap model) {
+
+		// 익명게시판이 아니면 일반 등록 URL(관리자 권한 검증)로 forward : 유형은 요청값이 아닌 DB 기준
+		if (!isAnonymousBoard(boardVO.getBbsId()) || !isAnonymousBoard(board.getBbsId())) {
+			return "forward:/cop/bbs/insertBoardArticle.do";
+		}
 
 		Boolean isAuthenticated = true;
 
-		beanValidator.validate(board, bindingResult);
 		if (bindingResult.hasErrors()) {
 
 			BoardMasterVO master = new BoardMasterVO();
@@ -1064,17 +1061,13 @@ public class EgovBBSManageController {
 
 			model.addAttribute("bdMstr", master);
 
-			//-------------------------------
 			// 익명게시판이 아니면.. 원래 게시판 URL로 forward
-			//-------------------------------
 			if (!bdMstr.getBbsTyCode().equals("BBST02")) {
 				return "forward:/cop/bbs/insertBoardArticle.do";
 			}
 			////-----------------------------
 
-			//----------------------------
 			// 기본 BBS template 지정
-			//----------------------------
 			if (master.getTmplatCours() == null || master.getTmplatCours().equals("")) {
 				master.setTmplatCours("/css/egovframework/cop/bbs/egovBaseTemplate.css");
 			}
@@ -1102,7 +1095,7 @@ public class EgovBBSManageController {
 
 			// 익명게시판 관련
 			board.setNtcrNm(board.getNtcrNm());
-			board.setPassword(EgovFileScrty.encryptPassword(board.getPassword(), board.getBbsId()));
+			board.setPassword(encodePassword(board.getPassword()));
 
 			board.setNttCn(unscript(board.getNttCn())); // XSS 방지
 
@@ -1119,11 +1112,9 @@ public class EgovBBSManageController {
 	 * @param sessionVO
 	 * @param model
 	 * @return
-	 * @throws Exception
 	 */
 	@RequestMapping("/cop/bbs/anonymous/selectBoardArticle.do")
-	public String selectAnonymousBoardArticle(@ModelAttribute("searchVO") BoardVO boardVO, ModelMap model)
-			throws Exception {
+	public String selectAnonymousBoardArticle(@ModelAttribute("searchVO") BoardVO boardVO, ModelMap model) {
 
 		// 조회수 증가 여부 지정
 		boardVO.setPlusCount(true);
@@ -1137,12 +1128,10 @@ public class EgovBBSManageController {
 
 		model.addAttribute("result", vo);
 		model.addAttribute("sessionUniqId", "ANONYMOUS");
-		// 26.08.20 조치 : 익명게시판은 작성자가 모두 "ANONYMOUS"이므로 기존 노출 조건을 그대로 옮긴다.
+		// 익명게시판은 작성자가 모두 "ANONYMOUS"이므로 기존 노출 조건을 그대로 옮긴다.
 		model.addAttribute("modifyAt", "ANONYMOUS".equals(vo.getFrstRegisterId()) ? "Y" : "N");
 
-		//----------------------------
 		// template 처리 (기본 BBS template 지정  포함)
-		//----------------------------
 		BoardMasterVO master = new BoardMasterVO();
 
 		master.setBbsId(boardVO.getBbsId());
@@ -1150,9 +1139,7 @@ public class EgovBBSManageController {
 
 		BoardMasterVO masterVo = bbsAttrbService.selectBBSMasterInf(master);
 
-		//-------------------------------
 		// 익명게시판이 아니면.. 원래 게시판 URL로 forward
-		//-------------------------------
 		if (!masterVo.getBbsTyCode().equals("BBST02")) {
 			return "forward:/cop/bbs/selectBoardArticle.do";
 		}
@@ -1178,18 +1165,14 @@ public class EgovBBSManageController {
 	 * @param sessionVO
 	 * @param model
 	 * @return
-	 * @throws Exception
 	 */
-	@RequestMapping("/cop/bbs/anonymous/deleteBoardArticle.do")
+	@RequestMapping(value = "/cop/bbs/anonymous/deleteBoardArticle.do", method = RequestMethod.POST)
 	public String deleteAnonymousBoardArticle(@ModelAttribute("searchVO") BoardVO boardVO,
-			@ModelAttribute("board") Board board, @ModelAttribute("bdMstr") BoardMaster bdMstr, ModelMap model)
-			throws Exception {
+			@ModelAttribute("board") Board board, @ModelAttribute("bdMstr") BoardMaster bdMstr, ModelMap model) {
 
 		Boolean isAuthenticated = true;
 
-		//--------------------------------------------------
 		// 마스터 정보 얻기
-		//--------------------------------------------------
 		BoardMasterVO master = new BoardMasterVO();
 
 		master.setBbsId(boardVO.getBbsId());
@@ -1197,21 +1180,14 @@ public class EgovBBSManageController {
 
 		BoardMasterVO masterVo = bbsAttrbService.selectBBSMasterInf(master);
 
-		//-------------------------------
 		// 익명게시판이 아니면.. 원래 게시판 URL로 forward
-		//-------------------------------
 		if (!masterVo.getBbsTyCode().equals("BBST02")) {
 			return "forward:/cop/bbs/deleteBoardArticle.do";
 		}
 		////-----------------------------
 
-		//-------------------------------
 		// 패스워드 비교
-		//-------------------------------
-		String dbpassword = bbsMngService.getPasswordInf(board);
-		String enpassword = EgovFileScrty.encryptPassword(board.getPassword(), board.getBbsId());
-
-		if (!dbpassword.equals(enpassword)) {
+		if (!matchesPassword(board.getPassword(), bbsMngService.getPasswordInf(board))) {
 
 			model.addAttribute("msg", egovMessageSource.getMessage("cop.password.not.same.msg"));
 
@@ -1236,11 +1212,10 @@ public class EgovBBSManageController {
 	 * @param sessionVO
 	 * @param model
 	 * @return
-	 * @throws Exception
 	 */
 	@RequestMapping("/cop/bbs/anonymous/forUpdateBoardArticle.do")
 	public String selectAnonymousBoardArticleForUpdt(@ModelAttribute("searchVO") BoardVO boardVO,
-			@ModelAttribute("board") BoardVO vo, ModelMap model) throws Exception {
+			@ModelAttribute("board") BoardVO vo, ModelMap model) {
 
 		Boolean isAuthenticated = true;
 
@@ -1258,21 +1233,14 @@ public class EgovBBSManageController {
 		if (isAuthenticated) {
 			bmvo = bbsAttrbService.selectBBSMasterInf(master);
 
-			//-------------------------------
 			// 익명게시판이 아니면.. 원래 게시판 URL로 forward
-			//-------------------------------
 			if (!bmvo.getBbsTyCode().equals("BBST02")) {
 				return "forward:/cop/bbs/forUpdateBoardArticle.do";
 			}
 			////-----------------------------
 
-			//-------------------------------
 			// 패스워드 비교
-			//-------------------------------
-			String dbpassword = bbsMngService.getPasswordInf(boardVO);
-			String enpassword = EgovFileScrty.encryptPassword(boardVO.getPassword(), boardVO.getBbsId());
-
-			if (!dbpassword.equals(enpassword)) {
+			if (!matchesPassword(boardVO.getPassword(), bbsMngService.getPasswordInf(boardVO))) {
 
 				model.addAttribute("msg", egovMessageSource.getMessage("cop.password.not.same.msg"));
 
@@ -1286,9 +1254,7 @@ public class EgovBBSManageController {
 		model.addAttribute("result", bdvo);
 		model.addAttribute("bdMstr", bmvo);
 
-		//----------------------------
 		// 기본 BBS template 지정
-		//----------------------------
 		if (bmvo.getTmplatCours() == null || bmvo.getTmplatCours().equals("")) {
 			bmvo.setTmplatCours("/css/egovframework/cop/bbs/egovBaseTemplate.css");
 		}
@@ -1309,19 +1275,16 @@ public class EgovBBSManageController {
 	 * @param sessionVO
 	 * @param model
 	 * @return
-	 * @throws Exception
 	 */
-	@RequestMapping("/cop/bbs/anonymous/updateBoardArticle.do")
+	@RequestMapping(value = "/cop/bbs/anonymous/updateBoardArticle.do", method = RequestMethod.POST)
 	public String updateAnonymousBoardArticle(final MultipartHttpServletRequest multiRequest,
 			@ModelAttribute("searchVO") BoardVO boardVO, @ModelAttribute("bdMstr") BoardMaster bdMstr,
-			@ModelAttribute("board") Board board, BindingResult bindingResult, ModelMap model, SessionStatus status)
-			throws Exception {
+			@Valid @ModelAttribute("board") Board board, BindingResult bindingResult, ModelMap model, SessionStatus status) {
 
 		Boolean isAuthenticated = true;
 
 		String atchFileId = boardVO.getAtchFileId();
 
-		beanValidator.validate(board, bindingResult);
 		if (bindingResult.hasErrors()) {
 
 			boardVO.setFrstRegisterId("ANONYMOUS");
@@ -1335,9 +1298,7 @@ public class EgovBBSManageController {
 
 			bmvo = bbsAttrbService.selectBBSMasterInf(master);
 
-			//-------------------------------
 			// 익명게시판이 아니면.. 원래 게시판 URL로 forward
-			//-------------------------------
 			if (!bdMstr.getBbsTyCode().equals("BBST02")) {
 				return "forward:/cop/bbs/updateBoardArticle.do";
 			}
@@ -1351,6 +1312,21 @@ public class EgovBBSManageController {
 			model.addAttribute("anonymous", "true");
 
 			return "cop/bbs/EgovNoticeUpdt";
+		}
+
+		// 게시판 유형은 요청값이 아닌 DB 기준으로 확인
+		BoardMaster master = new BoardMaster();
+		master.setBbsId(board.getBbsId());
+		master.setUniqId("ANONYMOUS");
+		BoardMasterVO masterVo = bbsAttrbService.selectBBSMasterInf(master);
+		if (masterVo == null || !"BBST02".equals(masterVo.getBbsTyCode())) {
+			return "forward:/cop/bbs/updateBoardArticle.do";
+		}
+
+		// 작성 비밀번호 확인 후 수정 허용
+		if (!matchesPassword(board.getPassword(), bbsMngService.getPasswordInf(board))) {
+			model.addAttribute("msg", egovMessageSource.getMessage("cop.password.not.same.msg"));
+			return "forward:/cop/bbs/anonymous/selectBoardArticle.do";
 		}
 
 		if (isAuthenticated) {
@@ -1373,7 +1349,7 @@ public class EgovBBSManageController {
 
 			// 익명게시판 관련
 			board.setNtcrNm(board.getNtcrNm());
-			board.setPassword(EgovFileScrty.encryptPassword(board.getPassword(), board.getBbsId()));
+			board.setPassword(encodePassword(board.getPassword()));
 
 			board.setNttCn(unscript(board.getNttCn())); // XSS 방지
 
@@ -1390,11 +1366,9 @@ public class EgovBBSManageController {
 	 * @param sessionVO
 	 * @param model
 	 * @return
-	 * @throws Exception
 	 */
 	@RequestMapping("/cop/bbs/anonymous/addReplyBoardArticle.do")
-	public String addAnonymousReplyBoardArticle(@ModelAttribute("searchVO") BoardVO boardVO, ModelMap model)
-			throws Exception {
+	public String addAnonymousReplyBoardArticle(@ModelAttribute("searchVO") BoardVO boardVO, ModelMap model) {
 
 		BoardMasterVO master = new BoardMasterVO();
 		BoardMasterVO vo = new BoardMasterVO();
@@ -1404,9 +1378,7 @@ public class EgovBBSManageController {
 
 		master = bbsAttrbService.selectBBSMasterInf(vo);
 
-		//-------------------------------
 		// 익명게시판이 아니면.. 원래 게시판 URL로 forward
-		//-------------------------------
 		if (!master.getBbsTyCode().equals("BBST02")) {
 			return "forward:/cop/bbs/addReplyBoardArticle.do";
 		}
@@ -1415,9 +1387,7 @@ public class EgovBBSManageController {
 		model.addAttribute("bdMstr", master);
 		model.addAttribute("result", boardVO);
 
-		//----------------------------
 		// 기본 BBS template 지정
-		//----------------------------
 		if (master.getTmplatCours() == null || master.getTmplatCours().equals("")) {
 			master.setTmplatCours("/css/egovframework/cop/bbs/egovBaseTemplate.css");
 		}
@@ -1438,17 +1408,19 @@ public class EgovBBSManageController {
 	 * @param sessionVO
 	 * @param model
 	 * @return
-	 * @throws Exception
 	 */
-	@RequestMapping("/cop/bbs/anonymous/replyBoardArticle.do")
+	@RequestMapping(value = "/cop/bbs/anonymous/replyBoardArticle.do", method = RequestMethod.POST)
 	public String replyAnonymousBoardArticle(final MultipartHttpServletRequest multiRequest,
 			@ModelAttribute("searchVO") BoardVO boardVO, @ModelAttribute("bdMstr") BoardMaster bdMstr,
-			@ModelAttribute("board") Board board, BindingResult bindingResult, ModelMap model, SessionStatus status)
-			throws Exception {
+			@Valid @ModelAttribute("board") Board board, BindingResult bindingResult, ModelMap model, SessionStatus status) {
+
+		// 익명게시판이 아니면 일반 답글 URL(로그인 사용자 기준)로 forward : 유형은 요청값이 아닌 DB 기준
+		if (!isAnonymousBoard(boardVO.getBbsId()) || !isAnonymousBoard(board.getBbsId())) {
+			return "forward:/cop/bbs/replyBoardArticle.do";
+		}
 
 		Boolean isAuthenticated = true;
 
-		beanValidator.validate(board, bindingResult);
 		if (bindingResult.hasErrors()) {
 			BoardMasterVO master = new BoardMasterVO();
 			BoardMasterVO vo = new BoardMasterVO();
@@ -1458,9 +1430,7 @@ public class EgovBBSManageController {
 
 			master = bbsAttrbService.selectBBSMasterInf(vo);
 
-			//-------------------------------
 			// 익명게시판이 아니면.. 원래 게시판 URL로 forward
-			//-------------------------------
 			if (!master.getBbsTyCode().equals("BBST02")) {
 				return "forward:/cop/bbs/replyBoardArticle.do";
 			}
@@ -1469,9 +1439,7 @@ public class EgovBBSManageController {
 			model.addAttribute("bdMstr", master);
 			model.addAttribute("result", boardVO);
 
-			//----------------------------
 			// 기본 BBS template 지정
-			//----------------------------
 			if (master.getTmplatCours() == null || master.getTmplatCours().equals("")) {
 				master.setTmplatCours("/css/egovframework/cop/bbs/egovBaseTemplate.css");
 			}
@@ -1503,7 +1471,7 @@ public class EgovBBSManageController {
 
 			// 익명게시판 관련
 			board.setNtcrNm(board.getNtcrNm());
-			board.setPassword(EgovFileScrty.encryptPassword(board.getPassword(), board.getBbsId()));
+			board.setPassword(encodePassword(board.getPassword()));
 
 			board.setNttCn(unscript(board.getNttCn())); // XSS 방지
 
@@ -1520,10 +1488,9 @@ public class EgovBBSManageController {
 	 * @param sessionVO
 	 * @param model
 	 * @return
-	 * @throws Exception
 	 */
 	@RequestMapping("/cop/bbs/previewBoardList.do")
-	public String previewBoardArticles(@ModelAttribute("searchVO") BoardVO boardVO, ModelMap model) throws Exception {
+	public String previewBoardArticles(@ModelAttribute("searchVO") BoardVO boardVO, ModelMap model) {
 
 		String template = boardVO.getSearchWrd(); // 템플릿 URL
 

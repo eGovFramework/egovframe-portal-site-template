@@ -22,13 +22,12 @@
 	<meta charset="UTF-8">
 	<meta http-equiv="X-UA-Compatible" content="IE=edge">
 	<meta name="viewport" content="width=device-width, initial-scale=1.0">
-	<link rel="stylesheet" href="<c:url value='/'/>css/base.css">
-	<link rel="stylesheet" href="<c:url value='/'/>css/layout.css">
-	<link rel="stylesheet" href="<c:url value='/'/>css/component.css">
-	<link rel="stylesheet" href="<c:url value='/'/>css/page.css">
-	<script src="<c:url value='/'/>js/jquery-1.11.2.min.js"></script>
-	<script src="<c:url value='/'/>js/ui.js"></script>
-<%-- <link href="<c:url value='/'/>css_old/default.css" rel="stylesheet" type="text/css" > --%>
+	<link rel="stylesheet" href="<c:url value='/css/base.css'/>">
+	<link rel="stylesheet" href="<c:url value='/css/layout.css'/>">
+	<link rel="stylesheet" href="<c:url value='/css/component.css'/>">
+	<link rel="stylesheet" href="<c:url value='/css/page.css'/>">
+	<script src="<c:url value='/js/jquery-3.7.1.min.js'/>"></script>
+	<script src="<c:url value='/js/ui.js'/>"></script>
 
 <title>로그인</title>
 <script type="text/javascript">
@@ -40,9 +39,7 @@ function actionLogin() {
     } else if (document.loginForm.password.value =="") {
         alert("비밀번호를 입력하세요");
     } else {
-        document.loginForm.action="<c:url value='/uat/uia/actionSecurityLogin.do'/>";
-        //document.loginForm.j_username.value = document.loginForm.userSe.value + document.loginForm.username.value;
-        //document.loginForm.action="<c:url value='/j_spring_security_check'/>";
+        document.loginForm.action="<c:url value='/uat/uia/actionLogin.do'/>";
         document.loginForm.submit();
     }
 }
@@ -122,7 +119,8 @@ function fnInit() {
                     로그인을 하시면 모든 서비스를 제한없이 이용하실 수 있습니다.</p>
                 <div class="loginbox">
                 
-                    <form name="loginForm" action ="<c:url value='/uat/uia/actionSecurityLogin.do'/>" method="post">
+                    <form name="loginForm" action ="<c:url value='/uat/uia/actionLogin.do'/>" method="post">
+                    <c:if test="${not empty _csrf}"><input type="hidden" name="${_csrf.parameterName}" value="${_csrf.token}"/></c:if>
                     <div style="visibility:hidden;display:none;">
 		                <input name="iptSubmit1" type="submit" value="전송" title="전송" />
 		            </div> 

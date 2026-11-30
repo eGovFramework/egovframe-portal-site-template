@@ -2,12 +2,11 @@ package egovframework.let.uss.olh.qna.service.impl;
 
 import java.util.List;
 
+import org.egovframe.rte.psl.dataaccess.EgovAbstractMapper;
+import org.springframework.stereotype.Repository;
+
 import egovframework.let.uss.olh.qna.service.QnaManageDefaultVO;
 import egovframework.let.uss.olh.qna.service.QnaManageVO;
-
-import org.egovframe.rte.psl.dataaccess.EgovAbstractMapper;
-
-import org.springframework.stereotype.Repository;
 /**
  *
  * Q&A정보를 처리하는 DAO 클래스
@@ -34,9 +33,8 @@ public class QnaManageDAO extends EgovAbstractMapper {
 	 * Q&A 글 목록에 대한 상세내용을 조회한다.
 	 * @param vo
 	 * @return 조회한 글
-	 * @exception Exception
 	 */
-    public QnaManageVO selectQnaListDetail(QnaManageVO vo) throws Exception {
+    public QnaManageVO selectQnaListDetail(QnaManageVO vo) {
 
         return (QnaManageVO) selectOne("QnaManageDAO.selectQnaListDetail", vo);
 
@@ -45,9 +43,8 @@ public class QnaManageDAO extends EgovAbstractMapper {
 	/**
 	 * Q&A 글을 수정한다.(조회수를 수정)
 	 * @param vo
-	 * @exception Exception
 	 */
-    public void updateQnaInqireCo(QnaManageVO vo) throws Exception {
+    public void updateQnaInqireCo(QnaManageVO vo) {
 
         update("QnaManageDAO.updateQnaInqireCo", vo);
 
@@ -57,9 +54,8 @@ public class QnaManageDAO extends EgovAbstractMapper {
 	 * Q&A 글 목록을 조회한다.
 	 * @param searchVO
 	 * @return 글 목록
-	 * @exception Exception
 	 */
-	public List<?> selectQnaList(QnaManageDefaultVO searchVO) throws Exception {
+	public List<?> selectQnaList(QnaManageDefaultVO searchVO) {
 
         return selectList("QnaManageDAO.selectQnaList", searchVO);
 
@@ -79,31 +75,18 @@ public class QnaManageDAO extends EgovAbstractMapper {
 	/**
 	 * Q&A 글을 등록한다.
 	 * @param vo
-	 * @exception Exception
 	 */
-    public void insertQnaCn(QnaManageVO vo) throws Exception {
+    public void insertQnaCn(QnaManageVO vo) {
 
         insert("QnaManageDAO.insertQnaCn", vo);
-
-    }
-
-    /**
-	 * 작성비밀번호를 확인한다.
-	 * @param vo
-	 * @return 글 총 갯수
-	 */
-    public int selectQnaPasswordConfirmCnt(QnaManageVO vo) {
-
-        return (Integer)selectOne("QnaManageDAO.selectQnaPasswordConfirmCnt", vo);
 
     }
 
 	/**
 	 * Q&A 글을 수정한다.
 	 * @param vo
-	 * @exception Exception
 	 */
-    public void updateQnaCn(QnaManageVO vo) throws Exception {
+    public void updateQnaCn(QnaManageVO vo) {
 
         update("QnaManageDAO.updateQnaCn", vo);
 
@@ -112,9 +95,8 @@ public class QnaManageDAO extends EgovAbstractMapper {
 	/**
 	 * Q&A 글을 삭제한다.
 	 * @param vo
-	 * @exception Exception
 	 */
-    public void deleteQnaCn(QnaManageVO vo) throws Exception {
+    public void deleteQnaCn(QnaManageVO vo) {
 
         delete("QnaManageDAO.deleteQnaCn", vo);
 
@@ -125,9 +107,8 @@ public class QnaManageDAO extends EgovAbstractMapper {
 	 * Q&A 답변 글 목록에 대한 상세내용을 조회한다.
 	 * @param vo
 	 * @return 조회한 글
-	 * @exception Exception
 	 */
-    public QnaManageVO selectQnaAnswerListDetail(QnaManageVO vo) throws Exception {
+    public QnaManageVO selectQnaAnswerListDetail(QnaManageVO vo) {
 
         return (QnaManageVO) selectOne("QnaManageDAO.selectQnaAnswerListDetail", vo);
 
@@ -138,9 +119,8 @@ public class QnaManageDAO extends EgovAbstractMapper {
 	 * Q&A 답변 글 목록을 조회한다.
 	 * @param searchVO
 	 * @return 글 목록
-	 * @exception Exception
 	 */
-	public List<?> selectQnaAnswerList(QnaManageDefaultVO searchVO) throws Exception {
+	public List<?> selectQnaAnswerList(QnaManageDefaultVO searchVO) {
 
         return selectList("QnaManageDAO.selectQnaAnswerList", searchVO);
 
@@ -160,9 +140,8 @@ public class QnaManageDAO extends EgovAbstractMapper {
 	/**
 	 * Q&A 답변 글을 수정한다.
 	 * @param vo
-	 * @exception Exception
 	 */
-    public void updateQnaCnAnswer(QnaManageVO vo) throws Exception {
+    public void updateQnaCnAnswer(QnaManageVO vo) {
 
         update("QnaManageDAO.updateQnaCnAnswer", vo);
 

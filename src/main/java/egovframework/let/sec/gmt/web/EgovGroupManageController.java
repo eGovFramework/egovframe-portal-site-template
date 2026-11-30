@@ -1,26 +1,27 @@
 package egovframework.let.sec.gmt.web;
 
-import egovframework.com.cmm.EgovMessageSource;
-import egovframework.let.sec.gmt.service.EgovGroupManageService;
-import egovframework.let.sec.gmt.service.GroupManage;
-import egovframework.let.sec.gmt.service.GroupManageVO;
-
+import org.egovframe.rte.fdl.cmmn.exception.BaseRuntimeException;
+import org.egovframe.rte.fdl.cmmn.exception.FdlException;
 import org.egovframe.rte.fdl.idgnr.EgovIdGnrService;
 import org.egovframe.rte.fdl.property.EgovPropertyService;
 import org.egovframe.rte.ptl.mvc.tags.ui.pagination.PaginationInfo;
-
-import javax.annotation.Resource;
-
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.ui.ModelMap;
 import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.support.SessionStatus;
-import org.springmodules.validation.commons.DefaultBeanValidator;
+
+import egovframework.com.cmm.util.EgovOwnerAuthUtil;
+import egovframework.com.cmm.EgovMessageSource;
+import egovframework.let.sec.gmt.service.EgovGroupManageService;
+import egovframework.let.sec.gmt.service.GroupManage;
+import egovframework.let.sec.gmt.service.GroupManageVO;
+import javax.annotation.Resource;
+import javax.validation.Valid;
 
 /**
  * 그룹관리에 관한 controller 클래스를 정의한다.
@@ -57,17 +58,12 @@ public class EgovGroupManageController {
     @Resource(name="egovGroupIdGnrService")    
     private EgovIdGnrService egovGroupIdGnrService;
     
-    @Autowired
-	private DefaultBeanValidator beanValidator;
-    
     /**
 	 * 그룹 목록화면 이동
 	 * @return String
-	 * @exception Exception
 	 */
     @RequestMapping("/sec/gmt/EgovGroupListView.do")
-    public String selectGroupListView()
-            throws Exception {
+    public String selectGroupListView() {
         return "/sec/gmt/EgovGroupManage";
     }   
 
@@ -75,11 +71,9 @@ public class EgovGroupManageController {
 	 * 시스템사용 목적별 그룹 목록 조회
 	 * @param groupManageVO GroupManageVO
 	 * @return String
-	 * @exception Exception
 	 */
     @RequestMapping(value="/sec/gmt/EgovGroupList.do")
-	public String selectGroupList(@ModelAttribute("groupManageVO") GroupManageVO groupManageVO, 
-                                   ModelMap model) throws Exception {
+	public String selectGroupList(@ModelAttribute("groupManageVO") GroupManageVO groupManageVO, ModelMap model) {
     	/** paging */
     	PaginationInfo paginationInfo = new PaginationInfo();
 		paginationInfo.setCurrentPageNo(groupManageVO.getPageIndex());
@@ -105,24 +99,22 @@ public class EgovGroupManageController {
 	 * 검색조건에 따른 그룹정보를 조회
 	 * @param groupManageVO GroupManageVO
 	 * @return String
-	 * @exception Exception
 	 */
     @RequestMapping(value="/sec/gmt/EgovGroup.do")
-	public String selectGroup(@ModelAttribute("groupManageVO") GroupManageVO groupManageVO, 
-	    		               ModelMap model) throws Exception {
-
-	    model.addAttribute("groupManage", egovGroupManageService.selectGroup(groupManageVO));
+	public String selectGroup(@ModelAttribute("groupManageVO") GroupManageVO groupManageVO, ModelMap model) {
+	    GroupManageVO groupManage = egovGroupManageService.selectGroup(groupManageVO);
+	    model.addAttribute("groupManage", groupManage);
+	    // 저장/삭제 버튼은 등록자 본인에게만 노출
+	    model.addAttribute("ownerAt", EgovOwnerAuthUtil.ownerAt(groupManage == null ? null : groupManage.getFrstRegisterId()));
 	    return "/sec/gmt/EgovGroupUpdate";
 	}
 
     /**
 	 * 그룹 등록화면 이동
 	 * @return String
-	 * @exception Exception
 	 */     
     @RequestMapping(value="/sec/gmt/EgovGroupInsertView.do")
-    public String insertGroupView()
-            throws Exception {
+    public String insertGroupView() {
         return "/sec/gmt/EgovGroupInsert";
     }
 
@@ -131,22 +123,26 @@ public class EgovGroupManageController {
 	 * @param groupManage GroupManage
 	 * @param groupManageVO GroupManageVO
 	 * @return String
-	 * @exception Exception
 	 */ 
-    @RequestMapping(value="/sec/gmt/EgovGroupInsert.do")
-	public String insertGroup(@ModelAttribute("groupManage") GroupManage groupManage, 
-			                  @ModelAttribute("groupManageVO") GroupManageVO groupManageVO, 
+    @RequestMapping(value="/sec/gmt/EgovGroupInsert.do", method = RequestMethod.POST)
+	public String insertGroup(@Valid @ModelAttribute("groupManage") GroupManage groupManage, 
 			                   BindingResult bindingResult,
+			                  @ModelAttribute("groupManageVO") GroupManageVO groupManageVO, 
 			                   SessionStatus status, 
-			                   ModelMap model) throws Exception {
+			                   ModelMap model) {
     	
-    	beanValidator.validate(groupManage, bindingResult); //validation 수행
-    	
+    	// zzz validation 처리 필요
     	if (bindingResult.hasErrors()) { 
 			return "/sec/gmt/EgovGroupInsert";
 		} else {
-	    	groupManage.setGroupId(egovGroupIdGnrService.getNextStringId());
+	    	try {
+				groupManage.setGroupId(egovGroupIdGnrService.getNextStringId());
+			} catch (FdlException e) {
+				throw new BaseRuntimeException(e);
+			}
 	        groupManageVO.setGroupId(groupManage.getGroupId());
+	        groupManage.setFrstRegisterId(EgovOwnerAuthUtil.getLoginUniqId());
+	        model.addAttribute("ownerAt", "Y");
 	        
 	        status.setComplete();
 	        model.addAttribute("message", egovMessageSource.getMessage("success.common.insert"));
@@ -159,16 +155,18 @@ public class EgovGroupManageController {
 	 * 화면에 조회된 그룹의 기본정보를 수정하여 항목의 정합성을 체크하고 수정된 데이터를 데이터베이스에 반영
 	 * @param groupManage GroupManage
 	 * @return String
-	 * @exception Exception
 	 */     
-    @RequestMapping(value="/sec/gmt/EgovGroupUpdate.do")
-	public String updateGroup(@ModelAttribute("groupManage") GroupManage groupManage, 
+    @RequestMapping(value="/sec/gmt/EgovGroupUpdate.do", method = RequestMethod.POST)
+	public String updateGroup(@Valid @ModelAttribute("groupManage") GroupManage groupManage, 
 			                   BindingResult bindingResult,
                                SessionStatus status, 
-                               Model model) throws Exception {
+                               Model model) {
     	
-    	beanValidator.validate(groupManage, bindingResult); //validation 수행
-    	
+    	// 등록자 본인만 수정 가능
+    	assertGroupOwner(groupManage.getGroupId());
+    	model.addAttribute("ownerAt", "Y");
+
+    	// zzz validation 처리 필요
     	if (bindingResult.hasErrors()) { 
 			return "/sec/gmt/EgovGroupUpdate";
 		} else {
@@ -183,12 +181,13 @@ public class EgovGroupManageController {
 	 * 불필요한 그룹정보를 화면에 조회하여 데이터베이스에서 삭제
 	 * @param groupManage GroupManage
 	 * @return String
-	 * @exception Exception
 	 */
-	@RequestMapping(value="/sec/gmt/EgovGroupDelete.do")
+	@RequestMapping(value="/sec/gmt/EgovGroupDelete.do", method = RequestMethod.POST)
 	public String deleteGroup(@ModelAttribute("groupManage") GroupManage groupManage, 
                              SessionStatus status, 
-                             Model model) throws Exception {
+                             Model model) {
+		// 등록자 본인만 삭제 가능
+		assertGroupOwner(groupManage.getGroupId());
 		egovGroupManageService.deleteGroup(groupManage);
 		status.setComplete();
 		model.addAttribute("message", egovMessageSource.getMessage("success.common.delete"));
@@ -200,14 +199,17 @@ public class EgovGroupManageController {
 	 * @param groupIds String
 	 * @param groupManage GroupManage
 	 * @return String
-	 * @exception Exception
 	 */   
-	@RequestMapping(value="/sec/gmt/EgovGroupListDelete.do")
+	@RequestMapping(value="/sec/gmt/EgovGroupListDelete.do", method = RequestMethod.POST)
 	public String deleteGroupList(@RequestParam("groupIds") String groupIds,
 			                      @ModelAttribute("groupManage") GroupManage groupManage, 
 	                               SessionStatus status, 
-	                               Model model) throws Exception {
+	                               Model model) {
     	String [] strGroupIds = groupIds.split(";");
+    	// 등록자 본인이 아닌 그룹이 포함되어 있으면 삭제하지 않음
+    	for(int i=0; i<strGroupIds.length;i++) {
+    		assertGroupOwner(strGroupIds[i]);
+    	}
     	for(int i=0; i<strGroupIds.length;i++) {
     		groupManage.setGroupId(strGroupIds[i]);
     		egovGroupManageService.deleteGroup(groupManage);
@@ -220,11 +222,9 @@ public class EgovGroupManageController {
     /**
 	 * 그룹팝업 화면 이동
 	 * @return String
-	 * @exception Exception
 	 */
     @RequestMapping("/sec/gmt/EgovGroupSearchView.do")
-    public String selectGroupSearchView()
-            throws Exception {
+    public String selectGroupSearchView() {
         return "/sec/gmt/EgovGroupSearch";
     }   
 	    
@@ -232,11 +232,10 @@ public class EgovGroupManageController {
 	 * 시스템사용 목적별 그룹 목록 조회
 	 * @param groupManageVO GroupManageVO
 	 * @return String
-	 * @exception Exception
 	 */
     @RequestMapping(value="/sec/gmt/EgovGroupSearchList.do")
 	public String selectGroupSearchList(@ModelAttribute("groupManageVO") GroupManageVO groupManageVO, 
-                                   ModelMap model) throws Exception {
+                                   ModelMap model) {
     	/** paging */
     	PaginationInfo paginationInfo = new PaginationInfo();
 		paginationInfo.setCurrentPageNo(groupManageVO.getPageIndex());
@@ -256,5 +255,16 @@ public class EgovGroupManageController {
         model.addAttribute("message", egovMessageSource.getMessage("success.common.select"));
 
         return "/sec/gmt/EgovGroupSearch";
+	}
+
+	/**
+	 * 그룹의 등록자 본인 여부를 검증한다.
+	 * @param groupId String
+	 */
+	private void assertGroupOwner(String groupId) {
+		GroupManageVO searchVO = new GroupManageVO();
+		searchVO.setGroupId(groupId);
+		GroupManageVO existing = egovGroupManageService.selectGroup(searchVO);
+		EgovOwnerAuthUtil.assertOwner(existing == null ? null : existing.getFrstRegisterId());
 	}
 }

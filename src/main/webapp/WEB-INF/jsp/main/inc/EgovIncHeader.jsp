@@ -16,9 +16,9 @@
 <%@ page import ="egovframework.com.cmm.LoginVO" %>
 <%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
 
-	<script src="<c:url value='/'/>js/jquery.js"></script>
-	<script src="<c:url value='/'/>js/jqueryui.js"></script>
-	<link rel="stylesheet" href="<c:url value='/'/>css/jqueryui.css">
+	<script src="<c:url value='/js/jquery-3.7.1.min.js'/>"></script>
+	<script src="<c:url value='/js/jquery-ui-1.14.1.min.js'/>"></script>
+	<link rel="stylesheet" href="<c:url value='/css/jqueryui.css'/>">
 
 <script type="text/javaScript" language="javascript">
 
@@ -57,7 +57,12 @@ function getCurrentDate()
     minites = minites < 10 ? '0' + minites.toString() : minites.toString();
     var seconds = date.getSeconds();
     seconds = seconds < 10 ? '0' + seconds.toString() : seconds.toString();
-    document.getElementById("currentDate").innerHTML = year + "-" + month + "-" + day + " " + hour + ":" + minites + ":" + seconds;
+    
+    // currentDate 요소가 존재하는지 확인
+    var currentDateElement = document.getElementById("currentDate");
+    if (currentDateElement) {
+        currentDateElement.innerHTML = year + "-" + month + "-" + day + " " + hour + ":" + minites + ":" + seconds;
+    }
 }
 $(document).ready(function(){
     getCurrentDate();
@@ -68,7 +73,7 @@ $(document).ready(function(){
 <div class="header">
     <div class="inner">
         <div class="left_col">
-            <h1 class="logo"><a href="<c:url value='/'/>cmm/main/mainPage.do"><img src="<c:url value='/images/logo.png'/>" alt="표준프레임워크 포털 eGovFrame 샘플 포털"></a></h1>
+            <h1 class="logo"><a href="<c:url value='/cmm/main/mainPage.do'/>"><img src="<c:url value='/images/logo.png'/>" alt="표준프레임워크 포털 eGovFrame 샘플 포털"></a></h1>
             <a class="go" href="#LINK" onclick="fn_egov_modal_create(); return false;"><img src="<c:url value='/images/ico_question.png'/>" alt="메뉴구성 설명"></a>
         </div>
 
@@ -76,6 +81,7 @@ $(document).ready(function(){
         <div id="TopSearch" class="total_search">
             <div class="search_box">
                 <form method="post" action="#LINK" name="TopSearchForm" id="TopSearchForm">
+                <c:if test="${not empty _csrf}"><input type="hidden" name="${_csrf.parameterName}" value="${_csrf.token}"/></c:if>
                     <fieldset>
                         <legend>전체검색</legend>
                         <input type="text" name="search" id="search" placeholder="검색어를 입력하세요.">
@@ -92,7 +98,7 @@ $(document).ready(function(){
         </div>
         <!--// 전체검색 -->
 <%
-    LoginVO loginVO = (LoginVO)session.getAttribute("LoginVO");
+    LoginVO loginVO = (LoginVO)session.getAttribute("loginVO");
     if(loginVO == null){
 %>
 		<c:set var="loginName" value=""/>
@@ -121,52 +127,58 @@ $(document).ready(function(){
             <ul>
 				<c:if test="${loginName == ''}">
                 <!-- case: 로그아웃했을경우 -->
-	                <li><a href="<c:url value='/'/>uat/uia/egovLoginUsr.do" class="login" title="로그인">로그인</a></li>
+	                <li><a href="<c:url value='/uat/uia/egovLoginUsr.do'/>" class="login" title="로그인">로그인</a></li>
 				</c:if>
 				<c:if test="${loginName != ''}">
                 <!-- case: 로그인했을경우 -->
-	                <li><a href="<c:url value='/'/>uat/uia/actionLogout.do" class="logout" title="로그아웃">로그아웃</a></li>
-	                <li><a href="" class="mail" title="메일">메일<span>3</span>건</a></li>
-	                <li><a href="" class="allmenu" title="전체메뉴">전체메뉴</a></li>
+	                <li>
+	                	<a href="#" onclick="document.logoutForm.submit(); return false;" class="logout" title="로그아웃">로그아웃</a>
+	                	<form name="logoutForm" method="post" action="<c:url value='/uat/uia/actionLogout.do'/>" style="display:none;">
+	                		<c:if test="${not empty _csrf}"><input type="hidden" name="${_csrf.parameterName}" value="${_csrf.token}"/></c:if>
+	                	</form>
+	                </li>
+	                <li><a href="#" class="mail" title="메일">메일<span>3</span>건</a></li>
+	                <li><a href="#" class="allmenu" title="전체메뉴">전체메뉴</a></li>
 				</c:if>
             </ul>
         </div>
         
         <!-- all menu 210912 add -->
+        <c:set var="ctx" value="${pageContext.request.contextPath}"/>
             <div class="all_menu">
                 <div class="inner">
                     <div>
                         <h2>사이트소개</h2>
                         <ul>
-                            <li><a href="/pst_webapp/EgovPageLink.do?linkIndex=3">사이트소개</a></li>
-                            <li><a href="/pst_webapp/EgovPageLink.do?linkIndex=4">연혁</a></li>
-                            <li><a href="/pst_webapp/EgovPageLink.do?linkIndex=5">조직소개</a></li>
-                            <li><a href="/pst_webapp/EgovPageLink.do?linkIndex=6">찾아오시는 길</a></li>
+                            <li><a href="${ctx}/EgovPageLink.do?linkIndex=3">사이트소개</a></li>
+                            <li><a href="${ctx}/EgovPageLink.do?linkIndex=4">연혁</a></li>
+                            <li><a href="${ctx}/EgovPageLink.do?linkIndex=5">조직소개</a></li>
+                            <li><a href="${ctx}/EgovPageLink.do?linkIndex=6">찾아오시는 길</a></li>
                         </ul>
                     </div>
 
                     <div>
                         <h2>민원광장</h2>
                         <ul>
-                            <li><a href="/pst_webapp/EgovPageLink.do?linkIndex=1">민원신청</a></li>
-                            <li><a href="/pst_webapp/EgovPageLink.do?linkIndex=2">민원결과확인</a></li>
+                            <li><a href="${ctx}/EgovPageLink.do?linkIndex=1">민원신청</a></li>
+                            <li><a href="${ctx}/EgovPageLink.do?linkIndex=2">민원결과확인</a></li>
                         </ul>
                     </div>
 
                     <div>
                         <h2>알림마당</h2>
                         <ul>
-                            <li><a href="/pst_webapp/cop/bbs/selectBoardList.do?bbsId=BBSMSTR_AAAAAAAAAAAA">공지사항</a></li>
-                            <li><a href="/pst_webapp/cop/bbs/selectBoardList.do?bbsId=BBSMSTR_BBBBBBBBBBBB">자유게시판</a></li>
+                            <li><a href="${ctx}/cop/bbs/selectBoardList.do?bbsId=BBSMSTR_AAAAAAAAAAAA">공지사항</a></li>
+                            <li><a href="${ctx}/cop/bbs/selectBoardList.do?bbsId=BBSMSTR_BBBBBBBBBBBB">자유게시판</a></li>
                         </ul>
                     </div>
 
                     <div>
                         <h2>정보마당</h2>
                         <ul>
-                            <li><a href="/pst_webapp/uss/olh/faq/FaqListInqire.do">FAQ</a></li>
-                            <li><a href="/pst_webapp/uss/olh/qna/QnaListInqire.do">QnA</a></li>
-                            <li><a href="/pst_webapp/uss/olp/qnn/EgovQustnrRespondInfoManageList.do">설문조사</a></li>
+                            <li><a href="${ctx}/uss/olh/faq/FaqListInqire.do">FAQ</a></li>
+                            <li><a href="${ctx}/uss/olh/qna/QnaListInqire.do">QnA</a></li>
+                            <li><a href="${ctx}/uss/olp/qnn/EgovQustnrRespondInfoManageList.do">설문조사</a></li>
                         </ul>
                     </div>
 
@@ -174,24 +186,24 @@ $(document).ready(function(){
                         <h2>포털서비스관리</h2>
                         <h3>설문관리</h3>
                         <ul>
-                            <li><a href="/pst_webapp/uss/olp/qmc/EgovQustnrManageList.do">설문지</a></li>
-                            <li><a href="/pst_webapp/uss/olp/qtm/EgovQustnrTmplatManageList.do">설문템플릿</a></li>
-                            <li><a href="/pst_webapp/uss/olp/qqm/EgovQustnrQestnManageList.do">설문문항</a></li>
-                            <li><a href="/pst_webapp/uss/olp/qim/EgovQustnrItemManageList.do">설문항목</a></li>
-                            <li><a href="/pst_webapp/uss/olp/qrm/EgovQustnrRespondManageList.do">설문응답결과</a></li>
+                            <li><a href="${ctx}/uss/olp/qmc/EgovQustnrManageList.do">설문지</a></li>
+                            <li><a href="${ctx}/uss/olp/qtm/EgovQustnrTmplatManageList.do">설문템플릿</a></li>
+                            <li><a href="${ctx}/uss/olp/qqm/EgovQustnrQestnManageList.do">설문문항</a></li>
+                            <li><a href="${ctx}/uss/olp/qim/EgovQustnrItemManageList.do">설문항목</a></li>
+                            <li><a href="${ctx}/uss/olp/qrm/EgovQustnrRespondManageList.do">설문응답결과</a></li>
                         </ul>
                         
                         <h3>서비스관리</h3>
                         <ul>
-                            <li><a href="/pst_webapp/uss/olh/faq/admin/FaqListInqire.do">FAQ관리</a></li>
-                            <li><a href="/pst_webapp/uss/olh/qna/admin/QnaListInqire.do">QnA관리</a></li>
-                            <li><a href="/pst_webapp/uss/olh/qnm/QnaAnswerListInqire.do">QnA답변관리</a></li>
-<!--                             <li><a href="/pst_webapp/cop/com/selectTemplateInfs.do">게시판템플릿관리</a></li> -->
-                            <li><a href="/pst_webapp/cop/bbs/SelectBBSMasterInfs.do">게시판생성관리</a></li>
-                            <li><a href="/pst_webapp/cop/com/selectBBSUseInfs.do">게시판사용관리</a></li>
-                            <li><a href="/pst_webapp/cop/bbs/admin/selectBoardList.do?bbsId=BBSMSTR_AAAAAAAAAAAA">공지사항관리</a></li>
-                            <li><a href="/pst_webapp/cop/bbs/admin/selectBoardList.do?bbsId=BBSMSTR_BBBBBBBBBBBB">자유게시판관리</a></li>
-                            <li><a href="/pst_webapp/uss/ion/bnr/selectBannerList.do">배너관리</a></li>
+                            <li><a href="${ctx}/uss/olh/faq/admin/FaqListInqire.do">FAQ관리</a></li>
+                            <li><a href="${ctx}/uss/olh/qna/admin/QnaListInqire.do">QnA관리</a></li>
+                            <li><a href="${ctx}/uss/olh/qnm/QnaAnswerListInqire.do">QnA답변관리</a></li>
+<!--                             <li><a href="${ctx}/cop/com/selectTemplateInfs.do">게시판템플릿관리</a></li> -->
+                            <li><a href="${ctx}/cop/bbs/SelectBBSMasterInfs.do">게시판생성관리</a></li>
+                            <li><a href="${ctx}/cop/com/selectBBSUseInfs.do">게시판사용관리</a></li>
+                            <li><a href="${ctx}/cop/bbs/admin/selectBoardList.do?bbsId=BBSMSTR_AAAAAAAAAAAA">공지사항관리</a></li>
+                            <li><a href="${ctx}/cop/bbs/admin/selectBoardList.do?bbsId=BBSMSTR_BBBBBBBBBBBB">자유게시판관리</a></li>
+                            <li><a href="${ctx}/uss/ion/bnr/selectBannerList.do">배너관리</a></li>
                         </ul>
                     </div>
 
@@ -199,17 +211,17 @@ $(document).ready(function(){
                         <h2>포털시스템관리</h2>
                         <h3>사용자관리</h3>
                         <ul>
-                            <li><a href="/pst_webapp/uss/umt/mber/EgovMberManage.do">회원관리</a></li>
-                            <li><a href="/pst_webapp/uss/sam/stp/StplatListInqire.do">이용약관관리</a></li>
-                            <li><a href="/pst_webapp/uss/sam/ipm/listIndvdlInfoPolicy.do">개인정보보호관리</a></li>
+                            <li><a href="${ctx}/uss/umt/mber/EgovMberManage.do">회원관리</a></li>
+                            <li><a href="${ctx}/uss/sam/stp/StplatListInqire.do">이용약관관리</a></li>
+                            <li><a href="${ctx}/uss/sam/ipm/listIndvdlInfoPolicy.do">개인정보보호관리</a></li>
                         </ul>
 
                         <h3>사용자권한관리</h3>
                         <ul>
-                            <li><a href="/pst_webapp/sec/ram/EgovAuthorList.do">권한관리</a></li>
-                            <li><a href="/pst_webapp/sec/gmt/EgovGroupList.do">사용자그룹관리</a></li>
-                            <li><a href="/pst_webapp/sec/rgm/EgovAuthorGroupListView.do">사용자별권한관리</a></li>
-                            <li><a href="/pst_webapp/sec/rmt/EgovRoleList.do">롤관리</a></li>
+                            <li><a href="${ctx}/sec/ram/EgovAuthorList.do">권한관리</a></li>
+                            <li><a href="${ctx}/sec/gmt/EgovGroupList.do">사용자그룹관리</a></li>
+                            <li><a href="${ctx}/sec/rgm/EgovAuthorGroupListView.do">사용자별권한관리</a></li>
+                            <li><a href="${ctx}/sec/rmt/EgovRoleList.do">롤관리</a></li>
                         </ul>
                     </div>
                 </div>
@@ -245,9 +257,6 @@ $(document).ready(function(){
 	function goMenuPage(menuNo){
 	    event.preventDefault();
 	    document.getElementById("menuNo").value=menuNo;
-	    //document.getElementById("link").value=getLastLink(menuNo);
-	//     document.menuListForm.action = "<c:url value='/'/>"+getLastLink(menuNo).substring(1);
-	//     document.menuListForm.submit();
 	    var link = '<c:url value="/" />' + getLastLink(menuNo).substring(1);
 	    if (link.indexOf('?') === -1) {
 	        link = link + '?';
@@ -261,6 +270,7 @@ $(document).ready(function(){
 </script>
 
 <form name="menuListForm" action ="" method="post">
+<c:if test="${not empty _csrf}"><input type="hidden" name="${_csrf.parameterName}" value="${_csrf.token}"/></c:if>
     <input type="hidden" id="menuNo" name="menuNo" value="<%=session.getAttribute("menuNo")%>" />
     <input type="hidden" id="link" name="link" value="" />
     <div style="width:0px; height:0px;">

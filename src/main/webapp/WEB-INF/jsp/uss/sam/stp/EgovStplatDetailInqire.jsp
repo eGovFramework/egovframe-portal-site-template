@@ -23,12 +23,12 @@
 	<meta charset="UTF-8">
 	<meta http-equiv="X-UA-Compatible" content="IE=edge">
 	<meta name="viewport" content="width=device-width, initial-scale=1.0">
-	<link rel="stylesheet" href="<c:url value='/'/>css/base.css">
-	<link rel="stylesheet" href="<c:url value='/'/>css/layout.css">
-	<link rel="stylesheet" href="<c:url value='/'/>css/component.css">
-	<link rel="stylesheet" href="<c:url value='/'/>css/page.css">
-	<script src="<c:url value='/'/>js/jquery-1.11.2.min.js"></script>
-	<script src="<c:url value='/'/>js/ui.js"></script>
+	<link rel="stylesheet" href="<c:url value='/css/base.css'/>">
+	<link rel="stylesheet" href="<c:url value='/css/layout.css'/>">
+	<link rel="stylesheet" href="<c:url value='/css/component.css'/>">
+	<link rel="stylesheet" href="<c:url value='/css/page.css'/>">
+	<script src="<c:url value='/js/jquery-3.7.1.min.js'/>"></script>
+	<script src="<c:url value='/js/ui.js'/>"></script>
 
 <script type="text/javaScript" language="javascript">
 <!--
@@ -109,6 +109,7 @@ function fn_egov_updt_stplatcn(useStplatId){
                                 <div class="board_view2">
                                 
                                 	<form id="StplatManageForm" name="StplatManageForm" action="<c:url value='/uss/sam/stp/StplatDetailInqire.do'/>" method="post">
+                                	<c:if test="${not empty _csrf}"><input type="hidden" name="${_csrf.parameterName}" value="${_csrf.token}"/></c:if>
                                 
                                     <table summary="이 표는 약관내용 대상 정보를 제공하며, 이용약관명, 이용약관내용, 정보제공동의내용 정보로 구성되어 있습니다 .">
                                         <colgroup>
@@ -160,12 +161,19 @@ function fn_egov_updt_stplatcn(useStplatId){
 								<!-- 목록/저장버튼  시작-->
                                 <div class="board_view_bot">
                                     <div class="left_col btn3">
+                                        <%-- 등록자 본인에게만 노출 --%>
+                                        <c:if test="${ownerAt == 'Y'}">
                                         <a href="#LINK" class="btn btn_skyblue_h46 w_100" onclick="fn_egov_delete_stplatcn('<c:out value="${result.useStplatId}"/>'); return false;"><spring:message code="button.delete" /></a><!-- 삭제 -->
+                                        </c:if>
                                     </div>
 
                                     <div class="right_col btn1">
+                                        <%-- 등록자 본인에게만 노출 --%>
+                                        <c:if test="${ownerAt == 'Y'}">
                                         <a href="#LINK" class="btn btn_blue_46 w_100" onclick="fn_egov_updt_stplatcn('<c:out value="${result.useStplatId}"/>'); return false;"><spring:message code="button.update" /></a><!-- 수정 -->
+                                        </c:if>
                                         <form name="formList" action="<c:url value='/uss/sam/stp/StplatListInqire.do'/>" method="post" style="display: inline; margin-left: 10px;">
+                                        <c:if test="${not empty _csrf}"><input type="hidden" name="${_csrf.parameterName}" value="${_csrf.token}"/></c:if>
                                         	<a href="<c:url value='/uss/sam/stp/StplatListInqire.do'/>" class="btn btn_blue_46 w_100" onclick="fn_egov_inqire_stplatlist(); return false;" type="submit"><spring:message code="button.list" /></a><!-- 목록 -->
                                         </form>
                                     </div>

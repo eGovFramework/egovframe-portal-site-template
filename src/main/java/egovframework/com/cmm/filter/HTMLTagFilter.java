@@ -25,15 +25,13 @@ import javax.servlet.ServletRequest;
 import javax.servlet.ServletResponse;
 import javax.servlet.http.HttpServletRequest;
 
-public class HTMLTagFilter implements Filter{
+public class HTMLTagFilter implements Filter {
 
 	@SuppressWarnings("unused")
 	private FilterConfig config;
 
 	@Override
-	public void doFilter(ServletRequest request, ServletResponse response,
-			FilterChain chain) throws IOException, ServletException {
-
+	public void doFilter(ServletRequest request, ServletResponse response, FilterChain chain) throws IOException, ServletException {
 		chain.doFilter(new HTMLTagFilterRequestWrapper((HttpServletRequest)request), response);
 	}
 
@@ -42,8 +40,4 @@ public class HTMLTagFilter implements Filter{
 		this.config = config;
 	}
 
-	@Override
-	public void destroy() {
-
-	}
 }

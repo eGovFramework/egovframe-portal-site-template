@@ -2,32 +2,27 @@ package egovframework.let.cop.com.web;
 
 import java.util.Map;
 
-import egovframework.com.cmm.LoginVO;
-import egovframework.let.cop.com.service.BoardUseInf;
-import egovframework.let.cop.com.service.BoardUseInfVO;
-import egovframework.let.cop.com.service.EgovBBSUseInfoManageService;
-
 import org.egovframe.rte.fdl.property.EgovPropertyService;
 import org.egovframe.rte.fdl.security.userdetails.util.EgovUserDetailsHelper;
 import org.egovframe.rte.ptl.mvc.tags.ui.pagination.PaginationInfo;
-
-import javax.annotation.Resource;
-import javax.servlet.http.HttpServletRequest;
-
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.ModelMap;
 import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.support.SessionStatus;
-import org.springmodules.validation.commons.DefaultBeanValidator;
-//SHT-CUSTOMIZING//import egovframework.let.cop.clb.service.ClubUser;
-//SHT-CUSTOMIZING//import egovframework.let.cop.clb.service.EgovClubManageService;
-//SHT-CUSTOMIZING//import egovframework.let.cop.cmy.service.CommunityUser;
-//SHT-CUSTOMIZING//import egovframework.let.cop.cmy.service.EgovCommunityManageService;
-//import org.egovframe.rte.fdl.cmmn.exception.EgovBizException;
+
+import egovframework.com.cmm.util.EgovOwnerAuthUtil;
+import egovframework.com.cmm.LoginVO;
+import egovframework.com.cmm.annotation.RequireAdmin;
+import egovframework.let.cop.com.service.BoardUseInf;
+import egovframework.let.cop.com.service.BoardUseInfVO;
+import egovframework.let.cop.com.service.EgovBBSUseInfoManageService;
+import javax.annotation.Resource;
+import javax.servlet.http.HttpServletRequest;
+import javax.validation.Valid;
 
 /**
  * 게시판의 이용정보를 관리하기 위한 컨트롤러 클래스
@@ -55,9 +50,6 @@ public class EgovBBSUseInfoManageController {
 	@Resource(name = "propertiesService")
 	protected EgovPropertyService propertyService;
 
-	@Autowired
-	private DefaultBeanValidator beanValidator;
-
 	/**
 	 * 게시판 사용 정보를 삭제한다.
 	 *
@@ -67,11 +59,13 @@ public class EgovBBSUseInfoManageController {
 	 * @param status
 	 * @param model
 	 * @return
-	 * @throws Exception
 	 */
-	@RequestMapping("/cop/com/deleteBBSUseInf.do")
-	public String deleteBBSUseInf(@ModelAttribute("searchVO") BoardUseInfVO bdUseVO, @ModelAttribute("bdUseInf") BoardUseInf bdUseInf, SessionStatus status, ModelMap model)
-			throws Exception {
+	@RequireAdmin
+	@RequestMapping(value = "/cop/com/deleteBBSUseInf.do", method = RequestMethod.POST)
+	public String deleteBBSUseInf(@ModelAttribute("searchVO") BoardUseInfVO bdUseVO, @ModelAttribute("bdUseInf") BoardUseInf bdUseInf, SessionStatus status, ModelMap model) {
+
+		// 등록자 본인만 삭제 가능
+		assertBBSUseInfOwner(bdUseVO);
 
 		Boolean isAuthenticated = EgovUserDetailsHelper.isAuthenticated();
 
@@ -89,10 +83,10 @@ public class EgovBBSUseInfoManageController {
 	 * @param sessionVO
 	 * @param model
 	 * @return
-	 * @throws Exception
 	 */
+	@RequireAdmin
 	@RequestMapping("/cop/com/addBBSUseInf.do")
-	public String addBBSUseInf(@ModelAttribute("searchVO") BoardUseInfVO bdUseVO, ModelMap model) throws Exception {
+	public String addBBSUseInf(@ModelAttribute("searchVO") BoardUseInfVO bdUseVO, ModelMap model) {
 		return "cop/com/EgovBoardUseInfRegist";
 	}
 
@@ -105,19 +99,27 @@ public class EgovBBSUseInfoManageController {
 	 * @param status
 	 * @param model
 	 * @return
-	 * @throws Exception
 	 */
-	@RequestMapping("/cop/com/insertBBSUseInf.do")
-	public String insertBBSUseInf(@ModelAttribute("searchVO") BoardUseInfVO bdUseVO, @ModelAttribute("boardUseInf") BoardUseInf boardUseInf, BindingResult bindingResult,
-			@RequestParam Map<String, Object> commandMap, ModelMap model) throws Exception {
-
-		LoginVO user = (LoginVO) EgovUserDetailsHelper.getAuthenticatedUser();
-		Boolean isAuthenticated = EgovUserDetailsHelper.isAuthenticated();
-
-		beanValidator.validate(boardUseInf, bindingResult);
+	@RequireAdmin
+	@RequestMapping(value = "/cop/com/insertBBSUseInf.do", method = RequestMethod.POST)
+	public String insertBBSUseInf(@ModelAttribute("searchVO") BoardUseInfVO bdUseVO, @Valid @ModelAttribute("boardUseInf") BoardUseInf boardUseInf, BindingResult bindingResult,
+			@RequestParam Map<String, Object> commandMap, ModelMap model) {
 
 		if (bindingResult.hasErrors()) {
 			return "cop/com/EgovBoardUseInfRegist";
+		}
+
+		// 인증 서비스 확인
+		Boolean isAuthenticated = EgovUserDetailsHelper.isAuthenticated();
+		LoginVO user = null;
+
+		if (isAuthenticated) {
+			user = (LoginVO) EgovUserDetailsHelper.getAuthenticatedUser();
+		}
+
+		if (!isAuthenticated || user == null) {
+			model.addAttribute("message", "로그인이 필요합니다.");
+			return "uat/uia/EgovLoginUsr";
 		}
 
 		String trgetType = (String) commandMap.get("param_trgetType");
@@ -136,9 +138,7 @@ public class EgovBBSUseInfoManageController {
 		boardUseInf.setFrstRegisterId(user.getUniqId());
 		boardUseInf.setRegistSeCode(registSeCode);
 
-		if (isAuthenticated) {
-			bbsUseService.insertBBSUseInf(boardUseInf);
-		}
+		bbsUseService.insertBBSUseInf(boardUseInf);
 
 		return "forward:/cop/com/selectBBSUseInfs.do";
 	}
@@ -150,10 +150,10 @@ public class EgovBBSUseInfoManageController {
 	 * @param sessionVO
 	 * @param model
 	 * @return
-	 * @throws Exception
 	 */
+	@RequireAdmin
 	@RequestMapping("/cop/com/selectBBSUseInfs.do")
-	public String selectBBSUseInfs(@ModelAttribute("searchVO") BoardUseInfVO bdUseVO, ModelMap model) throws Exception {
+	public String selectBBSUseInfs(@ModelAttribute("searchVO") BoardUseInfVO bdUseVO, ModelMap model) {
 
 		bdUseVO.setPageUnit(propertyService.getInt("pageUnit"));
 		bdUseVO.setPageSize(propertyService.getInt("pageSize"));
@@ -189,15 +189,28 @@ public class EgovBBSUseInfoManageController {
 	 * @param status
 	 * @param model
 	 * @return
-	 * @throws Exception
 	 */
-	@RequestMapping("/cop/com/updateBBSUseInf.do")
-	public String updateBBSUseInf(@ModelAttribute("searchVO") BoardUseInfVO bdUseVO, @ModelAttribute("boardUseInf") BoardUseInf boardUseInf, HttpServletRequest request,
-			ModelMap model) throws Exception {
+	@RequireAdmin
+	@RequestMapping(value = "/cop/com/updateBBSUseInf.do", method = RequestMethod.POST)
+	public String updateBBSUseInf(@ModelAttribute("searchVO") BoardUseInfVO bdUseVO, @Valid @ModelAttribute("boardUseInf") BoardUseInf boardUseInf, BindingResult bindingResult, HttpServletRequest request,
+			ModelMap model) {
 
-		if (EgovUserDetailsHelper.isAuthenticated()) {
-			bbsUseService.updateBBSUseInf(boardUseInf);
+		// 등록자 본인만 수정 가능
+		assertBBSUseInfOwner(bdUseVO);
+
+		if (bindingResult.hasErrors()) {
+			return "cop/com/EgovBoardUseInfInqire";
 		}
+
+		// 인증 서비스 확인
+		Boolean isAuthenticated = EgovUserDetailsHelper.isAuthenticated();
+
+		if (!isAuthenticated) {
+			model.addAttribute("message", "로그인이 필요합니다.");
+			return "uat/uia/EgovLoginUsr";
+		}
+
+		bbsUseService.updateBBSUseInf(boardUseInf);
 
 		return "forward:/cop/com/selectBBSUseInfs.do";
 	}
@@ -209,10 +222,10 @@ public class EgovBBSUseInfoManageController {
 	 * @param sessionVO
 	 * @param model
 	 * @return
-	 * @throws Exception
 	 */
+	@RequireAdmin
 	@RequestMapping("/cop/com/selectBBSUseInf.do")
-	public String selectBBSUseInf(@ModelAttribute("searchVO") BoardUseInfVO bdUseVO, ModelMap model) throws Exception {
+	public String selectBBSUseInf(@ModelAttribute("searchVO") BoardUseInfVO bdUseVO, ModelMap model) {
 		BoardUseInfVO vo = bbsUseService.selectBBSUseInf(bdUseVO);
 
 		// 시스템 사용 게시판의 경우 URL 표시
@@ -225,6 +238,8 @@ public class EgovBBSUseInfoManageController {
 		}
 
 		model.addAttribute("bdUseVO", vo);
+		// 저장 버튼은 등록자 본인에게만 노출
+		model.addAttribute("ownerAt", EgovOwnerAuthUtil.ownerAt(vo.getFrstRegisterId()));
 		return "cop/com/EgovBoardUseInfInqire";
 	}
 
@@ -234,10 +249,10 @@ public class EgovBBSUseInfoManageController {
 	 * @param bdUseVO
 	 * @param model
 	 * @return
-	 * @throws Exception
 	 */
+	@RequireAdmin
 	@RequestMapping("/cop/com/selectBBSUseInfsByTrget.do")
-	public String selectBBSUseInfsByTrget(@ModelAttribute("searchVO") BoardUseInfVO bdUseVO, ModelMap model) throws Exception {
+	public String selectBBSUseInfsByTrget(@ModelAttribute("searchVO") BoardUseInfVO bdUseVO, ModelMap model) {
 
 		bdUseVO.setPageUnit(propertyService.getInt("pageUnit"));
 		bdUseVO.setPageSize(propertyService.getInt("pageSize"));
@@ -274,11 +289,11 @@ public class EgovBBSUseInfoManageController {
 	 * @param status
 	 * @param model
 	 * @return
-	 * @throws Exception
 	 */
-	@RequestMapping("/cop/com/updateBBSUseInfByTrget.do")
+	@RequireAdmin
+	@RequestMapping(value = "/cop/com/updateBBSUseInfByTrget.do", method = RequestMethod.POST)
 	public String updateBBSUseInfByTrget(@ModelAttribute("searchVO") BoardUseInfVO bdUseVO, @ModelAttribute("boardUseInf") BoardUseInf boardUseInf,
-			@RequestParam Map<String, Object> commandMap, SessionStatus status, ModelMap model) throws Exception {
+			@RequestParam Map<String, Object> commandMap, SessionStatus status, ModelMap model) {
 
 		String param_trgetId = (String) commandMap.get("param_trgetId");
 
@@ -300,11 +315,11 @@ public class EgovBBSUseInfoManageController {
 	 * @param status
 	 * @param model
 	 * @return
-	 * @throws Exception
 	 */
-	@RequestMapping("/cop/com/insertBBSUseInfByTrget.do")
+	@RequireAdmin
+	@RequestMapping(value = "/cop/com/insertBBSUseInfByTrget.do", method = RequestMethod.POST)
 	public String insertBBSUseInfByTrget(@ModelAttribute("searchVO") BoardUseInfVO bdUseVO, @ModelAttribute("boardUseInf") BoardUseInf boardUseInf,
-			@RequestParam Map<String, Object> commandMap, SessionStatus status, ModelMap model) throws Exception {
+			@RequestParam Map<String, Object> commandMap, SessionStatus status, ModelMap model) {
 
 		String paramTrgetId = (String) commandMap.get("param_trgetId");
 		String bbsId = (String) commandMap.get("bbsId");
@@ -323,5 +338,15 @@ public class EgovBBSUseInfoManageController {
 		}
 
 		return "forward:/cop/com/selectBBSUseInfsByTrget.do";
+	}
+
+	/**
+	 * 게시판 사용정보의 등록자 본인 여부를 검증한다.
+	 *
+	 * @param bdUseVO
+	 */
+	private void assertBBSUseInfOwner(BoardUseInfVO bdUseVO) {
+		BoardUseInfVO existing = bbsUseService.selectBBSUseInf(bdUseVO);
+		EgovOwnerAuthUtil.assertOwner(existing == null ? null : existing.getFrstRegisterId());
 	}
 }

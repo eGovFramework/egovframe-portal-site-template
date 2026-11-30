@@ -26,12 +26,12 @@
 	<meta charset="UTF-8">
 	<meta http-equiv="X-UA-Compatible" content="IE=edge">
 	<meta name="viewport" content="width=device-width, initial-scale=1.0">
-	<link rel="stylesheet" href="<c:url value='/'/>css/base.css">
-	<link rel="stylesheet" href="<c:url value='/'/>css/layout.css">
-	<link rel="stylesheet" href="<c:url value='/'/>css/component.css">
-	<link rel="stylesheet" href="<c:url value='/'/>css/page.css">
-	<script src="<c:url value='/'/>js/jquery-1.11.2.min.js"></script>
-	<script src="<c:url value='/'/>js/ui.js"></script>
+	<link rel="stylesheet" href="<c:url value='/css/base.css'/>">
+	<link rel="stylesheet" href="<c:url value='/css/layout.css'/>">
+	<link rel="stylesheet" href="<c:url value='/css/component.css'/>">
+	<link rel="stylesheet" href="<c:url value='/css/page.css'/>">
+	<script src="<c:url value='/js/jquery-3.7.1.min.js'/>"></script>
+	<script src="<c:url value='/js/ui.js'/>"></script>
 
 <script type="text/javaScript" language="javascript">
 
@@ -118,6 +118,7 @@ function fn_egov_delete_QustnrManage(){
                                 <div class="board_view2">
                                 
                                 	<form name="QustnrManageForm" action="<c:url value='/uss/olp/qmc/EgovQustnrManageDetail.do'/>" method="post">
+                                	<c:if test="${not empty _csrf}"><input type="hidden" name="${_csrf.parameterName}" value="${_csrf.token}"/></c:if>
                                 
                                     <table summary="상세조회 목록을 제공한다.">
                                     	<caption>설문관리 상세조회 정보를 제공한다</caption>
@@ -191,11 +192,19 @@ function fn_egov_delete_QustnrManage(){
                                 <div class="board_view_bot">
                                     <div class="left_col btn3">
                                     	<form name="formUpdt" action="<c:url value='/uss/olp/qmc/EgovQustnrManageModify.do'/>" method="post" style="display: inline; margin-right: 10px;">
+                                    	<c:if test="${not empty _csrf}"><input type="hidden" name="${_csrf.parameterName}" value="${_csrf.token}"/></c:if>
+	                                        <%-- 등록자 본인에게만 노출 --%>
+	                                        <c:if test="${ownerAt == 'Y'}">
 	                                        <a href="#LINK" class="btn btn_skyblue_h46 w_100" onclick="fn_egov_modify_QustnrManage(); return false;"><spring:message code="button.update" /></a><!-- 수정 -->
+	                                        </c:if>
 	                                        <input name="qestnrId" type="hidden" value="<c:out value='${resultList[0].qestnrId}'/>"/>
                                         </form>
                                         <form name="formDelete" action="<c:url value='/uss/olp/qmc/EgovQustnrManageDetail.do'/>" method="post" style="display: inline; margin-right: 10px;">
+                                        <c:if test="${not empty _csrf}"><input type="hidden" name="${_csrf.parameterName}" value="${_csrf.token}"/></c:if>
+	                                        <%-- 등록자 본인에게만 노출 --%>
+	                                        <c:if test="${ownerAt == 'Y'}">
 	                                        <a href="#LINK" class="btn btn_skyblue_h46 w_100" onclick="fn_egov_delete_QustnrManage(); return false;"><spring:message code="button.delete" /></a><!-- 삭제 -->
+	                                        </c:if>
 	                                        <input name="qestnrId" type="hidden" value="<c:out value='${resultList[0].qestnrId}'/>"/>
 											<input name="cmd" type="hidden" value="del"/>
 										</form>
@@ -203,6 +212,7 @@ function fn_egov_delete_QustnrManage(){
 
                                     <div class="right_col btn1">
                                     	<form name="formList" action="<c:url value='/uss/olp/qmc/EgovQustnrManageList.do'/>" method="post">
+                                    	<c:if test="${not empty _csrf}"><input type="hidden" name="${_csrf.parameterName}" value="${_csrf.token}"/></c:if>
                                         	<a href="" class="btn btn_blue_46 w_100" onclick="fn_egov_list_QustnrManage(); return false;"><spring:message code="button.list" /></a><!-- 목록 -->
                                         </form>
                                     </div>

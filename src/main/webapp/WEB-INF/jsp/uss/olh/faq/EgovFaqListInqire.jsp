@@ -23,12 +23,12 @@
 	<meta charset="UTF-8">
 	<meta http-equiv="X-UA-Compatible" content="IE=edge">
 	<meta name="viewport" content="width=device-width, initial-scale=1.0">
-	<link rel="stylesheet" href="<c:url value='/'/>css/base.css">
-	<link rel="stylesheet" href="<c:url value='/'/>css/layout.css">
-	<link rel="stylesheet" href="<c:url value='/'/>css/component.css">
-	<link rel="stylesheet" href="<c:url value='/'/>css/page.css">
-	<script src="<c:url value='/'/>js/jquery-1.11.2.min.js"></script>
-	<script src="<c:url value='/'/>js/ui.js"></script>
+	<link rel="stylesheet" href="<c:url value='/css/base.css'/>">
+	<link rel="stylesheet" href="<c:url value='/css/layout.css'/>">
+	<link rel="stylesheet" href="<c:url value='/css/component.css'/>">
+	<link rel="stylesheet" href="<c:url value='/css/page.css'/>">
+	<script src="<c:url value='/js/jquery-3.7.1.min.js'/>"></script>
+	<script src="<c:url value='/js/ui.js'/>"></script>
 
 <script type="text/javaScript" language="javascript">
 /*********************************************************
@@ -62,10 +62,7 @@ function fn_egov_search_faq(){
 	
 }
 
-/*********************************************************
- * 26.08.18 보안취약점 조치 : FAQ 등록/수정은 관리자 전용 기능이므로
- * 사용자 화면의 호출 함수를 제거한다. 관리자는 /uss/olh/faq/admin/ 화면을 사용한다.
- ******************************************************** */
+// FAQ 등록/수정은 관리자 화면(/uss/olh/faq/admin/)에서 처리
 /* ********************************************************
  * 상세회면 처리 함수
  ******************************************************** */
@@ -120,6 +117,7 @@ function fn_egov_inquire_faqlistdetail(faqId) {
                                 <div class="condition">
                                 
                                 	<form name="FaqListForm" action="<c:url value='/uss/olh/faq/FaqListInqire.do'/>" method="post">
+                                	<c:if test="${not empty _csrf}"><input type="hidden" name="${_csrf.parameterName}" value="${_csrf.token}"/></c:if>
                                 
                                     <label class="item f_select" for="sel1">
                                         <select name="searchCondition" id="sel1" title="조회조건 선택">
@@ -133,7 +131,7 @@ function fn_egov_inquire_faqlistdetail(faqId) {
                                         <button class="btn" type="submit" onclick="fn_egov_search_faq(); return false;">조회</button><!-- 조회 -->
                                     </span>
 
-                                    <!-- 26.08.18 보안취약점 조치 : FAQ 등록은 관리자 전용 기능이므로 사용자 화면에서 제거 -->
+                                    <!-- FAQ 등록은 관리자 화면에서 처리 -->
                                     
                                     <input name="faqId" type="hidden" value="">
 									<input name="pageIndex" type="hidden" value="<c:out value='${searchVO.pageIndex}'/>"/>

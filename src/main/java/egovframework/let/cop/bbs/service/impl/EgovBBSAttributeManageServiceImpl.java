@@ -5,6 +5,15 @@ import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
 
+import org.egovframe.rte.fdl.cmmn.EgovAbstractServiceImpl;
+import org.egovframe.rte.fdl.cmmn.exception.BaseRuntimeException;
+import org.egovframe.rte.fdl.cmmn.exception.FdlException;
+import org.egovframe.rte.fdl.idgnr.EgovIdGnrService;
+import org.egovframe.rte.fdl.property.EgovPropertyService;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.stereotype.Service;
+
 import egovframework.let.cop.bbs.service.BoardMaster;
 import egovframework.let.cop.bbs.service.BoardMasterVO;
 import egovframework.let.cop.bbs.service.EgovBBSAttributeManageService;
@@ -12,26 +21,16 @@ import egovframework.let.cop.com.service.BoardUseInf;
 import egovframework.let.cop.com.service.EgovUserInfManageService;
 import egovframework.let.cop.com.service.UserInfVO;
 import egovframework.let.cop.com.service.impl.BBSUseInfoManageDAO;
-
-import org.egovframe.rte.fdl.cmmn.EgovAbstractServiceImpl;
-import org.egovframe.rte.fdl.idgnr.EgovIdGnrService;
-import org.egovframe.rte.fdl.property.EgovPropertyService;
-
 import javax.annotation.Resource;
-
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
-import org.springframework.stereotype.Service;
 
 /**
  * 게시판 속성관리를 위한 서비스 구현 클래스
- * 
  * @author 공통 서비스 개발팀 이삼섭
  * @since 2009.03.24
  * @version 1.0
  * @see
  *
- *      <pre>
+ * <pre>
  * << 개정이력(Modification Information) >>
  *
  *   수정일      수정자          수정내용
@@ -40,11 +39,10 @@ import org.springframework.stereotype.Service;
  *  2009.06.26	한성곤		   2단계 기능 추가 (댓글관리, 만족도조사)
  *  2011.08.31  JJY            경량환경 템플릿 커스터마이징버전 생성
  *
- *      </pre>
+ *  </pre>
  */
 @Service("EgovBBSAttributeManageService")
-public class EgovBBSAttributeManageServiceImpl extends EgovAbstractServiceImpl
-		implements EgovBBSAttributeManageService {
+public class EgovBBSAttributeManageServiceImpl extends EgovAbstractServiceImpl implements EgovBBSAttributeManageService {
 
 	private static final Logger LOGGER = LoggerFactory.getLogger(EgovBBSAttributeManageServiceImpl.class);
 
@@ -63,9 +61,7 @@ public class EgovBBSAttributeManageServiceImpl extends EgovAbstractServiceImpl
 	@Resource(name = "propertiesService")
 	protected EgovPropertyService propertyService;
 
-	// ---------------------------------
 	// 2009.06.26 : 2단계 기능 추가
-	// ---------------------------------
 	@Resource(name = "BBSAddedOptionsDAO")
 	private BBSAddedOptionsDAO addedOptionsDAO;
 	//// -------------------------------
@@ -75,7 +71,7 @@ public class EgovBBSAttributeManageServiceImpl extends EgovAbstractServiceImpl
 	 *
 	 * @see egovframework.let.cop.bbs.brd.service.EgovBBSAttributeManageService#deleteBBSMasterInf(egovframework.let.cop.bbs.brd.service.BoardMaster)
 	 */
-	public void deleteBBSMasterInf(BoardMaster boardMaster) throws Exception {
+	public void deleteBBSMasterInf(BoardMaster boardMaster) {
 		attrbMngDAO.deleteBBSMasterInf(boardMaster);
 
 		BoardUseInf bdUseInf = new BoardUseInf();
@@ -91,16 +87,19 @@ public class EgovBBSAttributeManageServiceImpl extends EgovAbstractServiceImpl
 	 *
 	 * @see egovframework.let.cop.bbs.brd.service.EgovBBSAttributeManageService#insertBBSMastetInf(egovframework.let.cop.bbs.brd.service.BoardMaster)
 	 */
-	public String insertBBSMastetInf(BoardMaster boardMaster) throws Exception {
-		String bbsId = idgenService.getNextStringId();
+	public String insertBBSMastetInf(BoardMaster boardMaster) {
+		String bbsId;
+		try {
+			bbsId = idgenService.getNextStringId();
+		} catch (FdlException e) {
+			throw new BaseRuntimeException(e);
+		}
 
 		boardMaster.setBbsId(bbsId);
 
 		attrbMngDAO.insertBBSMasterInf(boardMaster);
 
-		// ---------------------------------
 		// 2009.06.26 : 2단계 기능 추가
-		// ---------------------------------
 		if (boardMaster.getOption().equals("comment") || boardMaster.getOption().equals("stsfdg")) {
 			addedOptionsDAO.insertAddedOptionsInf(boardMaster);
 		}
@@ -161,7 +160,7 @@ public class EgovBBSAttributeManageServiceImpl extends EgovAbstractServiceImpl
 	 *
 	 * @see egovframework.let.cop.bbs.brd.service.EgovBBSAttributeManageService#selectAllBBSMasteInf(egovframework.let.cop.bbs.brd.service.BoardMasterVO)
 	 */
-	public List<BoardMasterVO> selectAllBBSMasteInf(BoardMasterVO vo) throws Exception {
+	public List<BoardMasterVO> selectAllBBSMasteInf(BoardMasterVO vo) {
 		return attrbMngDAO.selectAllBBSMasteInf(vo);
 	}
 
@@ -170,11 +169,7 @@ public class EgovBBSAttributeManageServiceImpl extends EgovAbstractServiceImpl
 	 *
 	 * @see egovframework.let.cop.bbs.brd.service.EgovBBSAttributeManageService#selectBBSMasterInf(egovframework.let.cop.bbs.brd.service.BoardMasterVO)
 	 */
-	public BoardMasterVO selectBBSMasterInf(BoardMaster searchVO) throws Exception {
-		// ---------------------------------
-		// 2009.06.26 : 2단계 기능 추가
-		// ---------------------------------
-		// return attrbMngDAO.selectBBSMasterInf(searchVO);
+	public BoardMasterVO selectBBSMasterInf(BoardMaster searchVO) {
 
 		BoardMasterVO result = attrbMngDAO.selectBBSMasterInf(searchVO);
 
@@ -205,7 +200,7 @@ public class EgovBBSAttributeManageServiceImpl extends EgovAbstractServiceImpl
 	 *
 	 * @see egovframework.let.cop.bbs.brd.service.EgovBBSAttributeManageService#selectBBSMasterInfs(egovframework.let.cop.bbs.brd.service.BoardMasterVO)
 	 */
-	public Map<String, Object> selectBBSMasterInfs(BoardMasterVO searchVO) throws Exception {
+	public Map<String, Object> selectBBSMasterInfs(BoardMasterVO searchVO) {
 		List<BoardMasterVO> result = attrbMngDAO.selectBBSMasterInfs(searchVO);
 		int cnt = attrbMngDAO.selectBBSMasterInfsCnt(searchVO);
 
@@ -222,12 +217,10 @@ public class EgovBBSAttributeManageServiceImpl extends EgovAbstractServiceImpl
 	 *
 	 * @see egovframework.let.cop.bbs.brd.service.EgovBBSAttributeManageService#updateBBSMasterInf(egovframework.let.cop.bbs.brd.service.BoardMaster)
 	 */
-	public void updateBBSMasterInf(BoardMaster boardMaster) throws Exception {
+	public void updateBBSMasterInf(BoardMaster boardMaster) {
 		attrbMngDAO.updateBBSMasterInf(boardMaster);
 
-		// ---------------------------------
 		// 2009.06.26 : 2단계 기능 추가
-		// ---------------------------------
 		String flag = propertyService.getString("Globals.addedOptions");
 		if (flag != null && flag.trim().equalsIgnoreCase("true")) {
 			if (boardMaster.getOption().equals("na")) {
@@ -240,7 +233,6 @@ public class EgovBBSAttributeManageServiceImpl extends EgovAbstractServiceImpl
 				addedOptionsDAO.insertAddedOptionsInf(boardMaster);
 			} else {
 				// 수정 기능 제외 (새롭게 선택사항을 지정한 insert만 처리함)
-				// addedOptionsDAO.updateAddedOptionsInf(boardMaster);
 				LOGGER.debug("BBS Master update ignored...");
 			}
 		}
@@ -252,14 +244,14 @@ public class EgovBBSAttributeManageServiceImpl extends EgovAbstractServiceImpl
 	 *
 	 * @see egovframework.let.cop.bbs.brd.service.EgovBBSAttributeManageService#validateTemplate(egovframework.let.cop.bbs.brd.service.BoardMasterVO)
 	 */
-	public void validateTemplate(BoardMasterVO searchVO) throws Exception {
+	public void validateTemplate(BoardMasterVO searchVO) {
 		LOGGER.debug("validateTemplate method ignored...");
 	}
 
 	/**
 	 * 사용중인 게시판 속성 정보의 목록을 조회 한다.
 	 */
-	public Map<String, Object> selectBdMstrListByTrget(BoardMasterVO vo) throws Exception {
+	public Map<String, Object> selectBdMstrListByTrget(BoardMasterVO vo) {
 		List<BoardMasterVO> result = attrbMngDAO.selectBdMstrListByTrget(vo);
 		int cnt = attrbMngDAO.selectBdMstrListCntByTrget(vo);
 
@@ -274,14 +266,14 @@ public class EgovBBSAttributeManageServiceImpl extends EgovAbstractServiceImpl
 	/**
 	 * 커뮤니티, 동호회에서 사용중인 게시판 속성 정보의 목록을 전체조회 한다.
 	 */
-	public List<BoardMasterVO> selectAllBdMstrByTrget(BoardMasterVO vo) throws Exception {
+	public List<BoardMasterVO> selectAllBdMstrByTrget(BoardMasterVO vo) {
 		return attrbMngDAO.selectAllBdMstrByTrget(vo);
 	}
 
 	/**
 	 * 사용중이지 않은 게시판 속성 정보의 목록을 조회 한다.
 	 */
-	public Map<String, Object> selectNotUsedBdMstrList(BoardMasterVO searchVO) throws Exception {
+	public Map<String, Object> selectNotUsedBdMstrList(BoardMasterVO searchVO) {
 		List<BoardMasterVO> result = attrbMngDAO.selectNotUsedBdMstrList(searchVO);
 		int cnt = attrbMngDAO.selectNotUsedBdMstrListCnt(searchVO);
 

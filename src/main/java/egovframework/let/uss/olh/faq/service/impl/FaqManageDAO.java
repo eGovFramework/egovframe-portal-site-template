@@ -2,12 +2,11 @@ package egovframework.let.uss.olh.faq.service.impl;
 
 import java.util.List;
 
+import org.egovframe.rte.psl.dataaccess.EgovAbstractMapper;
+import org.springframework.stereotype.Repository;
+
 import egovframework.let.uss.olh.faq.service.FaqManageDefaultVO;
 import egovframework.let.uss.olh.faq.service.FaqManageVO;
-
-import org.egovframe.rte.psl.dataaccess.EgovAbstractMapper;
-
-import org.springframework.stereotype.Repository;
 /**
  *
  * FAQ를 처리하는 DAO 클래스
@@ -34,9 +33,8 @@ public class FaqManageDAO extends EgovAbstractMapper {
 	 * FAQ 글 목록에 대한 상세내용을 조회한다.
 	 * @param vo
 	 * @return 조회한 글
-	 * @exception Exception
 	 */
-    public FaqManageVO selectFaqListDetail(FaqManageVO vo) throws Exception {
+    public FaqManageVO selectFaqListDetail(FaqManageVO vo) {
 
         return (FaqManageVO) selectOne("FaqManageDAO.selectFaqListDetail", vo);
 
@@ -45,9 +43,8 @@ public class FaqManageDAO extends EgovAbstractMapper {
 	/**
 	 * FAQ 조회수를 수정한다.
 	 * @param vo
-	 * @exception Exception
 	 */
-    public void updateFaqInqireCo(FaqManageVO vo) throws Exception {
+    public void updateFaqInqireCo(FaqManageVO vo) {
 
         update("FaqManageDAO.updateFaqInqireCo", vo);
 
@@ -57,9 +54,8 @@ public class FaqManageDAO extends EgovAbstractMapper {
 	 * FAQ 글 목록을 조회한다.
 	 * @param searchVO
 	 * @return 글 목록
-	 * @exception Exception
 	 */
-	public List<?> selectFaqList(FaqManageDefaultVO searchVO) throws Exception {
+	public List<?> selectFaqList(FaqManageDefaultVO searchVO) {
 
         return selectList("FaqManageDAO.selectFaqList", searchVO);
 
@@ -79,9 +75,8 @@ public class FaqManageDAO extends EgovAbstractMapper {
 	/**
 	 * FAQ 글을 등록한다.
 	 * @param vo
-	 * @exception Exception
 	 */
-    public void insertFaqCn(FaqManageVO vo) throws Exception {
+    public void insertFaqCn(FaqManageVO vo) {
 
         insert("FaqManageDAO.insertFaqCn", vo);
 
@@ -90,9 +85,8 @@ public class FaqManageDAO extends EgovAbstractMapper {
 	/**
 	 * FAQ 글을 수정한다.
 	 * @param vo
-	 * @exception Exception
 	 */
-    public void updateFaqCn(FaqManageVO vo) throws Exception {
+    public void updateFaqCn(FaqManageVO vo) {
 
         update("FaqManageDAO.updateFaqCn", vo);
 
@@ -101,15 +95,14 @@ public class FaqManageDAO extends EgovAbstractMapper {
 	/**
 	 * FAQ 글을 삭제한다.
 	 * @param vo
-	 * @exception Exception
 	 */
-    public void deleteFaqCn(FaqManageVO vo) throws Exception {
+    public void deleteFaqCn(FaqManageVO vo) {
 
         delete("FaqManageDAO.deleteFaqCn", vo);
 
     }
 
-    public int countFaqByAtchFileId(String atchFileId) throws Exception {
+    public int countFaqByAtchFileId(String atchFileId) {
     	FaqManageVO vo = new FaqManageVO();
     	vo.setAtchFileId(atchFileId);
     	return (Integer) selectOne("FaqManageDAO.countFaqByAtchFileId", vo);

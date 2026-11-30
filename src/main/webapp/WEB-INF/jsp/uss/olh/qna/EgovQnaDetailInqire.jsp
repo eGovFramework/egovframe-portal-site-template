@@ -24,15 +24,14 @@
 	<meta charset="UTF-8">
 	<meta http-equiv="X-UA-Compatible" content="IE=edge">
 	<meta name="viewport" content="width=device-width, initial-scale=1.0">
-	<link rel="stylesheet" href="<c:url value='/'/>css/base.css">
-	<link rel="stylesheet" href="<c:url value='/'/>css/layout.css">
-	<link rel="stylesheet" href="<c:url value='/'/>css/component.css">
-	<link rel="stylesheet" href="<c:url value='/'/>css/page.css">
-	<script src="<c:url value='/'/>js/jquery-1.11.2.min.js"></script>
-	<script src="<c:url value='/'/>js/ui.js"></script>
-	<script src="<c:url value='/'/>js/jquery.js"></script>
-	<script src="<c:url value='/'/>js/jqueryui.js"></script>
-	<link rel="stylesheet" href="<c:url value='/'/>css/jqueryui.css">
+	<link rel="stylesheet" href="<c:url value='/css/base.css'/>">
+	<link rel="stylesheet" href="<c:url value='/css/layout.css'/>">
+	<link rel="stylesheet" href="<c:url value='/css/component.css'/>">
+	<link rel="stylesheet" href="<c:url value='/css/page.css'/>">
+	<script src="<c:url value='/js/jquery-3.7.1.min.js'/>"></script>
+	<script src="<c:url value='/js/ui.js'/>"></script>
+	<script src="<c:url value='/js/jquery-ui-1.14.1.min.js'/>"></script>
+	<link rel="stylesheet" href="<c:url value='/css/jqueryui.css'/>">
 	
 <script type="text/javaScript" language="javascript">
 
@@ -72,9 +71,7 @@ function fn_egov_updt_qnacn(qaId){
 	document.QnaManageForm.qaId.value = qaId;
 	
 <c:if test="${adminAt == 'Y'}">
-	// 26.08.20 조치 : 관리자는 타인의 작성 비밀번호를 알 방법이 없으므로
-	// 비밀번호 확인 모달을 건너뛰고 바로 수정화면으로 이동한다.
-	// QnaCnUpdtView.do 의 assertCanModifyQna() 가 관리자를 무조건 통과시킨다.
+	// 관리자는 작성 비밀번호 확인 없이 수정화면으로 이동
 	document.QnaManageForm.action = "<c:url value='/uss/olh/qna/QnaCnUpdtView.do'/>";
 	document.QnaManageForm.submit();
 	return;
@@ -159,6 +156,7 @@ function fn_egov_passwordConfirm(){
                                 <!--// Location -->
 
 								<form name="QnaManageForm" action="<c:url value='/uss/olh/qna/QnaPasswordConfirm.do'/>" method="post">
+								<c:if test="${not empty _csrf}"><input type="hidden" name="${_csrf.parameterName}" value="${_csrf.token}"/></c:if>
 								<input name="qaId" type="hidden" value="<c:out value='${egovc:encrypt(result.qaId)}'/>">
 
                                 <h1 class="tit_1">정보마당</h1>
@@ -294,8 +292,7 @@ function fn_egov_passwordConfirm(){
 								<!-- 목록/저장버튼  시작-->
                                 <div class="board_view_bot">
                                     <div class="left_col btn3">
-                                        <%-- 26.08.20 조치 : 노출 조건이 없어 타인 글에도 수정/삭제 버튼이 노출됐다.
-                                             노출 조건을 컨트롤러가 넣어둔 modifyAt(작성자 또는 관리자)로 감싼다. --%>
+                                        <%-- 수정/삭제 버튼 노출 여부는 컨트롤러의 modifyAt --%>
                                         <c:if test="${modifyAt == 'Y'}">
                                         <a href="<c:url value='/uss/olh/qna/QnaCnDelete.do'/>?qaId=<c:out value='${egovc:encrypt(result.qaId)}'/>" class="btn btn_skyblue_h46 w_100" onclick="fn_egov_delete_qnacn('<c:out value="${egovc:encrypt(result.qaId)}"/>'); return false;">
                                         	<spring:message code="button.delete" />
@@ -314,10 +311,7 @@ function fn_egov_passwordConfirm(){
                                 </div>
                                 <!-- 목록/저장버튼  끝-->
                                 
-                                <%-- 26.08.24 조치 : 기존 조건 result.passwordConfirmAt == 'N,' 은
-                                     forward 가 붙인 passwordConfirmAt=N 과 아래 빈 hidden 필드가
-                                     파라미터 두 개로 합쳐져 만들어진 값에 의존하고 있었다.
-                                     컨트롤러가 명시적으로 넣어주는 passwordFailAt 로 판정한다. --%>
+                                <%-- 작성 비밀번호 확인 실패 안내 (컨트롤러의 passwordFailAt) --%>
                                 <c:if test="${passwordFailAt == 'Y'}">
 								<tr> 
 									<td class="lt_text3" colspan=10>

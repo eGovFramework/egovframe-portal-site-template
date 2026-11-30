@@ -3,82 +3,90 @@
 	xmlns:security="http://www.springframework.org/schema/security"
 	xmlns:egov-security="http://maven.egovframe.go.kr/schema/egov-security"
 	xsi:schemaLocation="http://www.springframework.org/schema/beans http://www.springframework.org/schema/beans/spring-beans.xsd
-        http://www.springframework.org/schema/security http://www.springframework.org/schema/security/spring-security.xsd
-		http://maven.egovframe.go.kr/schema/egov-security http://maven.egovframe.go.kr/schema/egov-security/egov-security-4.1.0.xsd">
+		http://www.springframework.org/schema/security http://www.springframework.org/schema/security/spring-security.xsd
+		http://maven.egovframe.go.kr/schema/egov-security http://maven.egovframe.go.kr/schema/egov-security/egov-security-4.3.2.xsd">
 
-    <security:http pattern="/css/**" security="none"/>
+	<!-- 비밀번호 해시 PasswordEncoder (BCrypt, egov-security:config 의 hash="bcrypt" 와 동일) -->
+	<bean id="egovPasswordEncoder" class="org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder" />
+
+	<!-- X-XSS-Protection : egov-security:config 의 xssProtection="true" 가 생성하는 1; mode=block 을 0 으로 변경
+		(5.1.0 / Spring Security 6 기본값, OWASP 권고). web.xml 의 egovSecurityHeaderFilter 와 같은 값 -->
+	<bean class="egovframework.com.cmm.util.EgovXssProtectionHeaderPostProcessor" />
+
+	<!-- 정적 자원 : Spring Security 필터 체인 제외 -->
+	<security:http pattern="/css/**" security="none"/>
 	<security:http pattern="/html/**" security="none"/>
-    <security:http pattern="/images/**" security="none"/>
- 	<security:http pattern="/js/**" security="none"/>
- 	<security:http pattern="/resource/**" security="none"/>
- 	<security:http pattern="\A/WEB-INF/jsp/.*\Z" request-matcher="regex" security="none"/>
+	<security:http pattern="/images/**" security="none"/>
+	<security:http pattern="/js/**" security="none"/>
+	<security:http pattern="/resource/**" security="none"/>
+	<security:http pattern="\A/WEB-INF/jsp/.*\Z" request-matcher="regex" security="none"/>
 
-    <egov-security:config id="securityConfig"
-        loginUrl="/uat/uia/actionSecurityLogin.do"
-        logoutSuccessUrl="/uat/uia/egovLoginUsr.do"
-        loginFailureUrl="/uat/uia/actionSecurityLogin.do?login_error=1"
-        accessDeniedUrl="/sec/ram/accessDenied.do"
+	<!--
+		표준프레임워크 보안 간소화 설정 (egov-security 네임스페이스)
+		- loginUrl : 로그인 화면(인증 진입점), 폼 로그인 처리는 EgovLoginController(/uat/uia/actionLogin.do) 가
+		  UsernamePasswordAuthenticationFilter 를 직접 호출하여 수행
+		- 로그아웃 : EgovLoginController(/uat/uia/actionLogout.do, POST) 가 LogoutFilter(/egov_security_logout) 를 호출
+		- DB 롤(LETTNROLEINFO) 패턴에 해당하지 않는 URL 은 web.xml 의 egovAuthenticatedAccessFilter 가 허용 목록(permitAllList :
+		  로그인·메인·회원가입 등) 외에는 로그인을 요구한다 (5.1.0 의 permitAllList / 그 외 인증 필요 정책과 동일)
+	-->
+	<egov-security:config id="securityConfig"
+		loginUrl="/uat/uia/egovLoginUsr.do"
+		logoutSuccessUrl="/uat/uia/egovLoginUsr.do"
+		loginFailureUrl="/uat/uia/egovLoginUsr.do?login_error=1"
+		accessDeniedUrl="/sec/ram/accessDenied.do"
 
-        dataSource="egov.dataSource"
+		dataSource="egov.dataSource"
 
-        jdbcUsersByUsernameQuery="SELECT USER_ID, ESNTL_ID AS PASSWORD, 1 ENABLED, USER_NM, USER_ZIP,
-        							USER_ADRES, USER_EMAIL, USER_SE,  '-' ORGNZT_ID, ESNTL_ID,
-        							'-' ORGNZT_NM FROM COMVNUSERMASTER WHERE CONCAT(USER_SE, USER_ID) = ?"
+		jdbcUsersByUsernameQuery="SELECT USER_ID, PASSWORD, 1 ENABLED, USER_NM, USER_ZIP, USER_ADRES, USER_EMAIL, USER_SE,
+									'-' ORGNZT_ID, ESNTL_ID, '-' ORGNZT_NM
+								FROM COMVNUSERMASTER WHERE CONCAT(USER_SE, USER_ID) = ?"
 
-        jdbcAuthoritiesByUsernameQuery="SELECT A.SCRTY_DTRMN_TRGET_ID USER_ID, A.AUTHOR_CODE AUTHORITY
-        							FROM LETTNEMPLYRSCRTYESTBS A, COMVNUSERMASTER B
-        							WHERE A.SCRTY_DTRMN_TRGET_ID = B.ESNTL_ID AND B.USER_ID = ?"
+		jdbcAuthoritiesByUsernameQuery="SELECT A.SCRTY_DTRMN_TRGET_ID USER_ID, A.AUTHOR_CODE AUTHORITY
+								FROM LETTNEMPLYRSCRTYESTBS A, COMVNUSERMASTER B
+								WHERE A.SCRTY_DTRMN_TRGET_ID = B.ESNTL_ID AND B.USER_ID = ?"
 
-        jdbcMapClass="egovframework.let.uat.uia.service.impl.EgovSessionMapping"
+		jdbcMapClass="egovframework.let.uat.uia.service.impl.EgovSessionMapping"
 
-        requestMatcherType="regex"
+		requestMatcherType="regex"
 
-        hash="plaintext"
-        hashBase64="false"
+		hash="bcrypt"
+		hashBase64="false"
 
 		concurrentMaxSessons="1"
-		concurrentExpiredUrl="/uat/uia/actionMain.do"
-		
-		defaultTargetUrl="/uat/uia/actionMain.do"
-    />
+		concurrentExpiredUrl="/uat/uia/egovLoginUsr.do?loginMessage=expired"
+		errorIfMaximumExceeded="false"
 
-    <egov-security:secured-object-config id="securedObjectConfig"
-       sqlHierarchicalRoles="
-       		SELECT a.CHLDRN_ROLE child, a.PARNTS_ROLE parent
-       		FROM LETTNROLES_HIERARCHY a LEFT JOIN LETTNROLES_HIERARCHY b on (a.CHLDRN_ROLE = b.PARNTS_ROLE)"
+		defaultTargetUrl="/cmm/main/mainPage.do"
+		alwaysUseDefaultTargetUrl="true"
 
-       sqlRolesAndUrl="
-       		SELECT a.ROLE_PTTRN url, b.AUTHOR_CODE authority
-       		FROM LETTNROLEINFO a, LETTNAUTHORROLERELATE b
-       		WHERE a.ROLE_CODE = b.ROLE_CODE AND a.ROLE_TY = 'url'
-       		ORDER BY a.ROLE_SORT"
+		sniff="true"
+		xframeOptions="SAMEORIGIN"
+		xssProtection="true"
+		cacheControl="false"
 
-       sqlRolesAndMethod="
-       		SELECT a.ROLE_PTTRN as &quot;method&quot;, b.AUTHOR_CODE authority
-       		FROM LETTNROLEINFO a, LETTNAUTHORROLERELATE b
-       		WHERE a.ROLE_CODE = b.ROLE_CODE AND a.ROLE_TY = 'method'
-       		ORDER BY a.ROLE_SORT"
+		csrf="true"
+		csrfAccessDeniedUrl="/uat/uia/actionMain.do"
+	/>
 
-       sqlRolesAndPointcut="
-       		SELECT a.ROLE_PTTRN pointcut, b.AUTHOR_CODE authority
-       		FROM LETTNROLEINFO a, LETTNAUTHORROLERELATE b
-       		WHERE a.ROLE_CODE = b.ROLE_CODE AND a.ROLE_TY = 'pointcut'
-       		ORDER BY a.ROLE_SORT"
+	<egov-security:secured-object-config id="securedObjectConfig"
+		sqlHierarchicalRoles="
+			SELECT a.CHLDRN_ROLE child, a.PARNTS_ROLE parent
+			FROM LETTNROLES_HIERARCHY a LEFT JOIN LETTNROLES_HIERARCHY b on (a.CHLDRN_ROLE = b.PARNTS_ROLE)"
 
-       sqlRegexMatchedRequestMapping="
-       		SELECT a.ROLE_PTTRN uri, b.AUTHOR_CODE authority
-       		FROM LETTNROLEINFO a, LETTNAUTHORROLERELATE b
-       		WHERE a.ROLE_CODE = b.ROLE_CODE AND a.ROLE_TY = 'regex'
-       		ORDER BY a.ROLE_SORT"
+		sqlRolesAndUrl="
+			SELECT a.ROLE_PTTRN url, b.AUTHOR_CODE authority
+			FROM LETTNROLEINFO a, LETTNAUTHORROLERELATE b
+			WHERE a.ROLE_CODE = b.ROLE_CODE AND a.ROLE_TY = 'url'
+			ORDER BY a.ROLE_SORT"
 
-    />
+		sqlRegexMatchedRequestMapping="
+			SELECT a.ROLE_PTTRN uri, b.AUTHOR_CODE authority
+			FROM LETTNROLEINFO a, LETTNAUTHORROLERELATE b
+			WHERE a.ROLE_CODE = b.ROLE_CODE AND a.ROLE_TY = 'regex'
+			ORDER BY a.ROLE_SORT"
+	/>
 
-	<egov-security:initializer id="initializer" supportMethod="true" supportPointcut="false" />
-
-    <!-- URL에 세미콜론(semicolon)허용 여부(기본값/false) -->
-	<bean id="egovStrictHttpFirewall" class="org.springframework.security.web.firewall.StrictHttpFirewall">
-		<property name="allowSemicolon" value="true"/>
-	</bean>
-	<security:http-firewall ref="egovStrictHttpFirewall"/>
+	<!-- URL 기반 인가만 사용 (메소드·포인트컷 보안 미사용) -->
+	<egov-security:initializer id="initializer" supportMethod="false" supportPointcut="false" />
 
 </beans>

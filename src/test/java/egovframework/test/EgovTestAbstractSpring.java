@@ -21,19 +21,13 @@ import lombok.extern.slf4j.Slf4j;
 
 /**
  * Spring 테스트
- * 
+ *
  * @author 이백행
  * @since 2024-09-21
  */
 
+// 다른 DB: oracle, altibase, tibero, cubrid, maria, postgres, goldilocks
 @ActiveProfiles({ "mysql", "dummy" })
-//@ActiveProfiles({ "oracle", "dummy" })
-//@ActiveProfiles({ "altibase", "dummy" })
-//@ActiveProfiles({ "tibero", "dummy" })
-//@ActiveProfiles({ "cubrid", "dummy" })
-//@ActiveProfiles({ "maria", "dummy" })
-//@ActiveProfiles({ "postgres", "dummy" })
-//@ActiveProfiles({ "goldilocks", "dummy" })
 
 @ExtendWith(SpringExtension.class)
 @TestMethodOrder(MethodOrderer.MethodName.class)
@@ -44,15 +38,9 @@ import lombok.extern.slf4j.Slf4j;
 
 @ImportResource({
 
-		"classpath*:egovframework/spring/com/test-context-common.xml",
-		"classpath*:egovframework/spring/com/test-context-egovuserdetailshelper.xml",
+		"classpath*:egovframework/spring/com/context-*.xml",
 
-		"classpath*:egovframework/spring/com/context-crypto.xml",
-		"classpath*:egovframework/spring/com/context-datasource.xml",
-//		"classpath*:egovframework/spring/com/context-egovuserdetailshelper.xml",
-		"classpath*:egovframework/spring/com/context-mapper.xml",
-		"classpath*:egovframework/spring/com/context-properties.xml",
-		"classpath*:egovframework/spring/com/context-transaction.xml",
+		"classpath*:egovframework/spring/com/test-context-egovuserdetailshelper.xml",
 
 })
 

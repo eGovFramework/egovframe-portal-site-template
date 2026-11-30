@@ -5,28 +5,23 @@ import java.util.Calendar;
 import java.util.List;
 import java.util.Map;
 
-import egovframework.com.cmm.ComDefaultCodeVO;
-import egovframework.com.cmm.LoginVO;
-import egovframework.com.cmm.service.EgovCmmUseService;
-import egovframework.let.sym.cal.service.EgovCalRestdeManageService;
-import egovframework.let.sym.cal.service.Restde;
-import egovframework.let.sym.cal.service.RestdeVO;
-
+import org.apache.commons.collections4.map.ListOrderedMap;
 import org.egovframe.rte.fdl.property.EgovPropertyService;
 import org.egovframe.rte.ptl.mvc.tags.ui.pagination.PaginationInfo;
-
-import javax.annotation.Resource;
-
-import org.apache.commons.collections.map.ListOrderedMap;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.ModelMap;
 import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
-import org.springmodules.validation.commons.DefaultBeanValidator;
 
+import egovframework.com.cmm.ComDefaultCodeVO;
+import egovframework.com.cmm.LoginVO;
+import egovframework.com.cmm.service.EgovCmmUseService;
+import egovframework.let.sym.cal.service.EgovCalRestdeManageService;
+import egovframework.let.sym.cal.service.Restde;
+import egovframework.let.sym.cal.service.RestdeVO;
+import javax.annotation.Resource;
 
 /**
  * 
@@ -61,19 +56,13 @@ public class EgovCalRestdeManageController {
 	@Resource(name="EgovCmmUseService")
 	private EgovCmmUseService cmmUseService;
 
-	/** beanValidator */
-	@Autowired
-	private DefaultBeanValidator beanValidator;
-
 	/**
 	 * 달력 메인창을 호출한다.
 	 * @param model
 	 * @return "/cmm/sym/cal/EgovNormalCalPopup"
-	 * @throws Exception
 	 */
-	@RequestMapping(value="/sym/cmm/callCalPopup.do")
- 	public String callCalendar (ModelMap model
- 			) throws Exception {
+	@RequestMapping(value = "/sym/cmm/callCalPopup.do")
+	public String callCalendar(ModelMap model) {
 		return "/cmm/sym/cal/EgovCalPopup";
 	}    
 	
@@ -81,12 +70,9 @@ public class EgovCalRestdeManageController {
 	 * 달력을 호출한다.
 	 * @param model
 	 * @return "/cmm/sym/cal/EgovNormalCalPopup"
-	 * @throws Exception
 	 */
-	@RequestMapping(value="/sym/cmm/callCal.do")
- 	public String callCal (Restde restde
- 			, ModelMap model
- 			) throws Exception {
+	@RequestMapping(value = "/sym/cmm/callCal.do")
+	public String callCal(Restde restde, ModelMap model) {
 
 		Calendar cal = Calendar.getInstance();
 
@@ -124,7 +110,6 @@ public class EgovCalRestdeManageController {
 		
 		String year   = Integer.toString(iYear);
 		String month  = Integer.toString(iMonth);
-		//String day    = Integer.toString(cal.get(Calendar.DAY_OF_MONTH));
 		
 		restde.setStartWeekMonth(firstWeek);
 		restde.setLastDayMonth(lastDay);
@@ -175,11 +160,9 @@ public class EgovCalRestdeManageController {
 	 * 일반달력 팝업 메인창을 호출한다.
 	 * @param model
 	 * @return "/cmm/sym/cal/EgovNormalCalPopup"
-	 * @throws Exception
 	 */
-	@RequestMapping(value="/sym/cmm/EgovNormalCalPopup.do")
- 	public String callNormalCalPopup (ModelMap model
- 			) throws Exception {
+	@RequestMapping(value = "/sym/cmm/EgovNormalCalPopup.do")
+	public String callNormalCalPopup(ModelMap model) {
 		return "/sym/cal/EgovNormalCalPopup";
 	}    
 
@@ -188,12 +171,9 @@ public class EgovCalRestdeManageController {
 	 * @param restde
 	 * @param model
 	 * @return "/cmm/sym/cal/EgovNormalCalendar"
-	 * @throws Exception
 	 */
-	@RequestMapping(value="/sym/cmm/EgovselectNormalCalendar.do")
- 	public String selectNormalRestdePopup (Restde restde
- 			, ModelMap model
- 			) throws Exception {
+	@RequestMapping(value = "/sym/cmm/EgovselectNormalCalendar.do")
+	public String selectNormalRestdePopup(Restde restde, ModelMap model) {
 
 		Calendar cal = Calendar.getInstance();
 
@@ -243,7 +223,6 @@ public class EgovCalRestdeManageController {
  
         String year   = Integer.toString(iYear);
         String month  = Integer.toString(iMonth);
-        //String day    = Integer.toString(cal.get(Calendar.DAY_OF_MONTH));
  
         restde.setStartWeekMonth(firstWeek);
         restde.setLastDayMonth(lastDay);
@@ -295,11 +274,9 @@ public class EgovCalRestdeManageController {
 	 * 행정달력 팝업 메인창을 호출한다.
 	 * @param model
 	 * @return "/cmm/sym/cal/EgovAdministCalPopup"
-	 * @throws Exception
 	 */
-	@RequestMapping(value="/sym/cmm/EgovAdministCalPopup.do")
- 	public String callAdministCalPopup (ModelMap model
- 			) throws Exception {
+	@RequestMapping(value = "/sym/cmm/EgovAdministCalPopup.do")
+	public String callAdministCalPopup(ModelMap model) {
 		return "/cmm/sym/cal/EgovAdministCalPopup";
 	}    
 	
@@ -308,12 +285,9 @@ public class EgovCalRestdeManageController {
 	 * @param restde
 	 * @param model
 	 * @return "/cmm/sym/cal/EgovAdministCalendar"
-	 * @throws Exception
 	 */
-	@RequestMapping(value="/sym/cmm/EgovselectAdministCalendar.do")
- 	public String selectAdministRestdePopup (Restde restde
- 			, ModelMap model
- 			) throws Exception {
+	@RequestMapping(value = "/sym/cmm/EgovselectAdministCalendar.do")
+	public String selectAdministRestdePopup(Restde restde, ModelMap model) {
 
 		Calendar cal = Calendar.getInstance();
 
@@ -360,12 +334,9 @@ public class EgovCalRestdeManageController {
 	 * @param restde
 	 * @param model
 	 * @return "/cmm/sym/cal/EgovNormalDayCalendar"
-	 * @throws Exception
 	 */
-	@RequestMapping(value="/sym/cal/EgovNormalDayCalendar.do")
- 	public String selectNormalDayCalendar (Restde restde
- 			, ModelMap model
- 			) throws Exception {
+	@RequestMapping(value = "/sym/cal/EgovNormalDayCalendar.do")
+	public String selectNormalDayCalendar(Restde restde, ModelMap model) {
 
 		Calendar cal = Calendar.getInstance();
 
@@ -415,8 +386,6 @@ public class EgovCalRestdeManageController {
 		restde.setWeek(cal.get(Calendar.DAY_OF_WEEK));
 		restde.setLastDayMonth(cal.getActualMaximum(Calendar.DATE));
 		
-		//List CalInfoList          = restdeManageService.selectNormalDayCal(restde);
-        //List NormalWeekRestdeList = restdeManageService.selectNormalDayRestde(restde);
 
         model.addAttribute("resultList", restdeManageService.selectNormalDayCal(restde));
         model.addAttribute("RestdeList", restdeManageService.selectNormalDayRestde(restde));
@@ -429,12 +398,9 @@ public class EgovCalRestdeManageController {
 	 * @param restde
 	 * @param model
 	 * @return "/cmm/sym/cal/EgovNormalWeekCalendar"
-	 * @throws Exception
 	 */
-	@RequestMapping(value="/sym/cal/EgovNormalWeekCalendar.do")
- 	public String selectNormalWeekCalendar (Restde restde
- 			, ModelMap model
- 			) throws Exception {
+	@RequestMapping(value = "/sym/cal/EgovNormalWeekCalendar.do")
+	public String selectNormalWeekCalendar(Restde restde, ModelMap model) {
 
 		Calendar cal = Calendar.getInstance();
 
@@ -536,8 +502,6 @@ public class EgovCalRestdeManageController {
 		vo.setMonth(Integer.toString(weekCal.get(Calendar.MONTH)+1));
 		vo.setDay(Integer.toString(weekCal.get(Calendar.DAY_OF_MONTH)));
 		vo.setWeek(weekCal.get(Calendar.DAY_OF_WEEK));
-		//List CalInfoList_4          = restdeManageService.selectNormalDayCal(vo);
-        //List NormalWeekRestdeList_4 = restdeManageService.selectNormalDayRestde(vo);
         model.addAttribute("resultList_4", restdeManageService.selectNormalDayCal(vo));
         model.addAttribute("RestdeList_4", restdeManageService.selectNormalDayRestde(vo));
 
@@ -578,12 +542,9 @@ public class EgovCalRestdeManageController {
 	 * @param restde
 	 * @param model
 	 * @return "/cmm/sym/cal/EgovNormalMonthCalendar"
-	 * @throws Exception
 	 */
-	@RequestMapping(value="/sym/cal/EgovNormalMonthCalendar.do")
- 	public String selectNormalMonthCalendar (Restde restde
- 			, ModelMap model
- 			) throws Exception {
+	@RequestMapping(value = "/sym/cal/EgovNormalMonthCalendar.do")
+	public String selectNormalMonthCalendar(Restde restde, ModelMap model) {
 
 		Calendar cal = Calendar.getInstance();
 
@@ -631,12 +592,9 @@ public class EgovCalRestdeManageController {
 	 * @param restde
 	 * @param model
 	 * @return "/cmm/sym/cal/EgovNormalYearCalendar"
-	 * @throws Exception
 	 */
-	@RequestMapping(value="/sym/cal/EgovNormalYearCalendar.do")
- 	public String selectNormalYearCalendar (Restde restde
- 			, ModelMap model
- 			) throws Exception {
+	@RequestMapping(value = "/sym/cal/EgovNormalYearCalendar.do")
+	public String selectNormalYearCalendar(Restde restde, ModelMap model) {
 
 		Calendar cal = Calendar.getInstance();
 
@@ -786,12 +744,9 @@ public class EgovCalRestdeManageController {
 	 * @param restde
 	 * @param model
 	 * @return "/cmm/sym/cal/EgovAdministDayCalendar"
-	 * @throws Exception
 	 */
-	@RequestMapping(value="/sym/cal/EgovAdministDayCalendar.do")
- 	public String selectAdministDayCalendar (Restde restde
- 			, ModelMap model
- 			) throws Exception {
+	@RequestMapping(value = "/sym/cal/EgovAdministDayCalendar.do")
+	public String selectAdministDayCalendar(Restde restde, ModelMap model) {
 
 		Calendar cal = Calendar.getInstance();
 
@@ -853,12 +808,9 @@ public class EgovCalRestdeManageController {
 	 * @param restde
 	 * @param model
 	 * @return "/cmm/sym/cal/EgovAdministWeekCalendar"
-	 * @throws Exception
 	 */
-	@RequestMapping(value="/sym/cal/EgovAdministWeekCalendar.do")
- 	public String selectAdministWeekCalendar (Restde restde
- 			, ModelMap model
- 			) throws Exception {
+	@RequestMapping(value = "/sym/cal/EgovAdministWeekCalendar.do")
+	public String selectAdministWeekCalendar(Restde restde, ModelMap model) {
 
 		Calendar cal = Calendar.getInstance();
 
@@ -924,7 +876,6 @@ public class EgovCalRestdeManageController {
 			}
 			restde.setDay(Integer.toString(weekCal.get(Calendar.DAY_OF_MONTH)+1));
 		}
-		//List CalInfoList = restdeManageService.selectAdministDayCal(restde);
 		model.addAttribute("resultList", restdeManageService.selectAdministDayCal(restde));
 		
 		iDayWeek  = weekCal.get(Calendar.DAY_OF_WEEK);
@@ -935,8 +886,6 @@ public class EgovCalRestdeManageController {
 		vo.setMonth(Integer.toString(weekCal.get(Calendar.MONTH)+1));
 		vo.setDay(Integer.toString(weekCal.get(Calendar.DAY_OF_MONTH)));
 		vo.setWeek(weekCal.get(Calendar.DAY_OF_WEEK));
-		//List CalInfoList_1          = restdeManageService.selectAdministDayCal(vo);
-        //List AdministWeekRestdeList_1 = restdeManageService.selectAdministDayRestde(vo);
         model.addAttribute("resultList_1", restdeManageService.selectAdministDayCal(vo));
         model.addAttribute("RestdeList_1", restdeManageService.selectAdministDayRestde(vo));
         
@@ -1003,12 +952,9 @@ public class EgovCalRestdeManageController {
 	 * @param restde
 	 * @param model
 	 * @return "/cmm/sym/cal/EgovAdministMonthCalendar"
-	 * @throws Exception
 	 */
-	@RequestMapping(value="/sym/cal/EgovAdministMonthCalendar.do")
- 	public String selectAdministMonthCalendar (Restde restde
- 			, ModelMap model
- 			) throws Exception {
+	@RequestMapping(value = "/sym/cal/EgovAdministMonthCalendar.do")
+	public String selectAdministMonthCalendar(Restde restde, ModelMap model) {
 
 		Calendar cal = Calendar.getInstance();
 
@@ -1057,12 +1003,9 @@ public class EgovCalRestdeManageController {
 	 * @param restde
 	 * @param model
 	 * @return "/cmm/sym/cal/EgovAdministYearCalendar"
-	 * @throws Exception
 	 */
-	@RequestMapping(value="/sym/cal/EgovAdministYearCalendar.do")
- 	public String selectAdministYearCalendar (Restde restde
- 			, ModelMap model
- 			) throws Exception {
+	@RequestMapping(value = "/sym/cal/EgovAdministYearCalendar.do")
+	public String selectAdministYearCalendar(Restde restde, ModelMap model) {
 
 		Calendar cal = Calendar.getInstance();
 
@@ -1214,13 +1157,9 @@ public class EgovCalRestdeManageController {
 	 * @param restde
 	 * @param model
 	 * @return "forward:/sym/cal/EgovRestdeList.do"
-	 * @throws Exception
 	 */
     @RequestMapping(value="/sym/cal/EgovRestdeRemove.do")
-	public String deleteRestde (@ModelAttribute("loginVO") LoginVO loginVO
-			, Restde restde
-			, ModelMap model
-			) throws Exception {
+	public String deleteRestde(@ModelAttribute("loginVO") LoginVO loginVO, Restde restde, ModelMap model) {
     	restdeManageService.deleteRestde(restde);
         return "forward:/sym/cal/EgovRestdeList.do";
 	}
@@ -1233,13 +1172,9 @@ public class EgovCalRestdeManageController {
      * @param restde
      * @param model
      * @return "/cmm/sym/cal/EgovRestdeDetail"
-     * @throws Exception
      */
 	@RequestMapping(value="/sym/cal/EgovRestdeDetail.do")
- 	public String selectRestdeDetail (@ModelAttribute("loginVO") LoginVO loginVO
- 			, Restde restde
- 			, ModelMap model
- 			) throws Exception {
+	public String selectRestdeDetail(@ModelAttribute("loginVO") LoginVO loginVO, Restde restde, ModelMap model) {
 		Restde vo = restdeManageService.selectRestdeDetail(restde);
 		model.addAttribute("result", vo);
 		
@@ -1252,13 +1187,9 @@ public class EgovCalRestdeManageController {
      * @param searchVO
      * @param model
      * @return "/cmm/sym/cal/EgovRestdeList"
-     * @throws Exception
      */
     @RequestMapping(value="/sym/cal/EgovRestdeList.do")
-	public String selectRestdeList (@ModelAttribute("loginVO") LoginVO loginVO
-			, @ModelAttribute("searchVO") RestdeVO searchVO
-			, ModelMap model
-			) throws Exception {
+	public String selectRestdeList(@ModelAttribute("loginVO") LoginVO loginVO, @ModelAttribute("searchVO") RestdeVO searchVO, ModelMap model) {
     	/** EgovPropertyService.sample */
     	searchVO.setPageUnit(propertiesService.getInt("pageUnit"));
     	searchVO.setPageSize(propertiesService.getInt("pageSize"));
@@ -1290,19 +1221,17 @@ public class EgovCalRestdeManageController {
      * @param commandMap
      * @param model
      * @return "/cmm/sym/cal/EgovRestdeModify"
-     * @throws Exception
      */
     @RequestMapping(value="/sym/cal/EgovRestdeModify.do")
 	public String updateRestde (@ModelAttribute("loginVO") LoginVO loginVO
 			, @ModelAttribute("restde") Restde restde
 			, BindingResult bindingResult
-			, @RequestParam Map <String, Object> commandMap
-			, ModelMap model
-			) throws Exception {
-		String sCmd = commandMap.get("cmd") == null ? "" : (String)commandMap.get("cmd");
-    	if (sCmd.equals("")) {
-    		Restde vo = restdeManageService.selectRestdeDetail(restde);
-    		model.addAttribute("restde", vo);
+	, @RequestParam Map<String, Object> commandMap
+	, ModelMap model) {
+		String sCmd = commandMap.get("cmd") == null ? "" : (String) commandMap.get("cmd");
+		if (sCmd.equals("")) {
+			Restde vo = restdeManageService.selectRestdeDetail(restde);
+			model.addAttribute("restde", vo);
 
     		ComDefaultCodeVO CodeVO = new ComDefaultCodeVO();
     		CodeVO.setCodeId("COM017");
@@ -1310,7 +1239,7 @@ public class EgovCalRestdeManageController {
 
             return "/cmm/sym/cal/EgovRestdeModify";
     	} else if (sCmd.equals("Modify")) {
-            beanValidator.validate(restde, bindingResult);
+
     		if (bindingResult.hasErrors()){
         		ComDefaultCodeVO CodeVO = new ComDefaultCodeVO();
         		CodeVO.setCodeId("COM017");

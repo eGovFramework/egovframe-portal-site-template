@@ -5,15 +5,13 @@ import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
 
+import org.egovframe.rte.fdl.cmmn.EgovAbstractServiceImpl;
+import org.springframework.stereotype.Service;
+
 import egovframework.let.cop.com.service.BoardUseInf;
 import egovframework.let.cop.com.service.BoardUseInfVO;
 import egovframework.let.cop.com.service.EgovBBSUseInfoManageService;
-
-import org.egovframe.rte.fdl.cmmn.EgovAbstractServiceImpl;
-
 import javax.annotation.Resource;
-
-import org.springframework.stereotype.Service;
 
 /**
  * 게시판 이용정보를 관리하기 위한 서비스 구현 클래스
@@ -43,7 +41,7 @@ public class EgovBBSUseInfoManageServiceImpl extends EgovAbstractServiceImpl imp
      * 
      * @see egovframework.let.cop.bbs.com.service.EgovBBSUseInfoManageService#deleteBBSUseInf(egovframework.let.cop.bbs.com.service.BoardUseInf)
      */
-    public void deleteBBSUseInf(BoardUseInf bdUseInf) throws Exception {
+    public void deleteBBSUseInf(BoardUseInf bdUseInf) {
 	bbsUseDAO.deleteBBSUseInf(bdUseInf);
     }
 
@@ -52,7 +50,7 @@ public class EgovBBSUseInfoManageServiceImpl extends EgovAbstractServiceImpl imp
      * 
      * @see egovframework.let.cop.bbs.com.service.EgovBBSUseInfoManageService#insertBBSUseInf(egovframework.let.cop.bbs.com.service.BoardUseInf)
      */
-    public void insertBBSUseInf(BoardUseInf bdUseInf) throws Exception {
+    public void insertBBSUseInf(BoardUseInf bdUseInf) {
 	bbsUseDAO.insertBBSUseInf(bdUseInf);
     }
 
@@ -61,7 +59,7 @@ public class EgovBBSUseInfoManageServiceImpl extends EgovAbstractServiceImpl imp
      * 
      * @see egovframework.let.cop.bbs.com.service.EgovBBSUseInfoManageService#selectBBSUseInfs(egovframework.let.cop.bbs.com.service.BoardUseInfVO)
      */
-    public Map<String, Object> selectBBSUseInfs(BoardUseInfVO bdUseVO) throws Exception {
+    public Map<String, Object> selectBBSUseInfs(BoardUseInfVO bdUseVO) {
 
 	List<BoardUseInfVO> result = bbsUseDAO.selectBBSUseInfs(bdUseVO);
 	int cnt = bbsUseDAO.selectBBSUseInfsCnt(bdUseVO);
@@ -79,7 +77,7 @@ public class EgovBBSUseInfoManageServiceImpl extends EgovAbstractServiceImpl imp
      * 
      * @see egovframework.let.cop.bbs.com.service.EgovBBSUseInfoManageService#updateBBSUseInf(egovframework.let.cop.bbs.com.service.BoardUseInf)
      */
-    public void updateBBSUseInf(BoardUseInf bdUseInf) throws Exception {
+    public void updateBBSUseInf(BoardUseInf bdUseInf) {
 	bbsUseDAO.updateBBSUseInf(bdUseInf);
     }
 
@@ -88,7 +86,7 @@ public class EgovBBSUseInfoManageServiceImpl extends EgovAbstractServiceImpl imp
      * 
      * @see egovframework.let.cop.bbs.com.service.EgovBBSUseInfoManageService#selectBBSUseInf(egovframework.let.cop.bbs.com.service.BoardUseInfVO)
      */
-    public BoardUseInfVO selectBBSUseInf(BoardUseInfVO bdUseVO) throws Exception {
+    public BoardUseInfVO selectBBSUseInf(BoardUseInfVO bdUseVO) {
 	return bbsUseDAO.selectBBSUseInf(bdUseVO);
     }
 
@@ -97,7 +95,7 @@ public class EgovBBSUseInfoManageServiceImpl extends EgovAbstractServiceImpl imp
      * 
      * @see egovframework.let.cop.com.service.EgovBBSUseInfoManageService#deleteBBSUseInfByClub(egovframework.let.cop.com.service.BoardUseInf)
      */
-    public void deleteBBSUseInfByClub(BoardUseInfVO bdUseVO) throws Exception {
+    public void deleteBBSUseInfByClub(BoardUseInfVO bdUseVO) {
 	List<BoardUseInf> result = bbsUseDAO.selectBBSUseInfByClub(bdUseVO);
 	
 	BoardUseInf bdUseInf = null;
@@ -106,7 +104,6 @@ public class EgovBBSUseInfoManageServiceImpl extends EgovAbstractServiceImpl imp
 	    bdUseInf = (BoardUseInf)iter.next();
 	    
 	    bdUseInf.setLastUpdusrId(bdUseVO.getLastUpdusrId());
-	    //bdUseInf.setTrgetId(bdUseVO.getClbId());	// 사용자 ID를 넘겨야 함..
 	    bdUseInf.setTrgetId(bdUseVO.getTrgetId());
 	    
 	    bbsUseDAO.deleteBBSUseInf(bdUseInf);
@@ -118,7 +115,7 @@ public class EgovBBSUseInfoManageServiceImpl extends EgovAbstractServiceImpl imp
      * 
      * @see egovframework.let.cop.com.service.EgovBBSUseInfoManageService#deleteBBSUseInfByCmmnty(egovframework.let.cop.com.service.BoardUseInf)
      */
-    public void deleteBBSUseInfByCmmnty(BoardUseInfVO bdUseVO) throws Exception {
+    public void deleteBBSUseInfByCmmnty(BoardUseInfVO bdUseVO) {
 	List<BoardUseInf> result = bbsUseDAO.selectBBSUseInfByCmmnty(bdUseVO);
 	
 	BoardUseInf bdUseInf = null;
@@ -128,7 +125,6 @@ public class EgovBBSUseInfoManageServiceImpl extends EgovAbstractServiceImpl imp
 	    bdUseInf = (BoardUseInf)iter.next();
 	    
 	    bdUseInf.setLastUpdusrId(bdUseVO.getLastUpdusrId());
-	    //bdUseInf.setTrgetId(bdUseVO.getCmmntyId());	// 사용자 ID를 넘겨야 함..
 	    bdUseInf.setTrgetId(bdUseVO.getTrgetId());
 	    
 	    bbsUseDAO.deleteBBSUseInf(bdUseInf);
@@ -140,7 +136,7 @@ public class EgovBBSUseInfoManageServiceImpl extends EgovAbstractServiceImpl imp
      * 
      * @see egovframework.let.cop.com.service.EgovBBSUseInfoManageService#deleteAllBBSUseInfByClub(egovframework.let.cop.com.service.BoardUseInfVO)
      */
-    public void deleteAllBBSUseInfByClub(BoardUseInfVO bdUseVO) throws Exception {
+    public void deleteAllBBSUseInfByClub(BoardUseInfVO bdUseVO) {
 	bbsUseDAO.deleteAllBBSUseInfByClub(bdUseVO);
     }
 
@@ -149,7 +145,7 @@ public class EgovBBSUseInfoManageServiceImpl extends EgovAbstractServiceImpl imp
      * 
      * @see egovframework.let.cop.com.service.EgovBBSUseInfoManageService#deleteAllBBSUseInfByCmmnty(egovframework.let.cop.com.service.BoardUseInfVO)
      */
-    public void deleteAllBBSUseInfByCmmnty(BoardUseInfVO bdUseVO) throws Exception {
+    public void deleteAllBBSUseInfByCmmnty(BoardUseInfVO bdUseVO) {
 	bbsUseDAO.deleteAllBBSUseInfByCmmnty(bdUseVO);
     }
 
@@ -158,7 +154,7 @@ public class EgovBBSUseInfoManageServiceImpl extends EgovAbstractServiceImpl imp
      * 
      * @see egovframework.let.cop.com.service.EgovBBSUseInfoManageService#deleteBBSUseInfByBoardId(egovframework.let.cop.com.service.BoardUseInf)
      */
-    public void deleteBBSUseInfByBoardId(BoardUseInf bdUseInf) throws Exception {
+    public void deleteBBSUseInfByBoardId(BoardUseInf bdUseInf) {
 	bbsUseDAO.deleteBBSUseInfByBoardId(bdUseInf);
     }
 
@@ -167,7 +163,7 @@ public class EgovBBSUseInfoManageServiceImpl extends EgovAbstractServiceImpl imp
      * 
      * @see egovframework.let.cop.com.service.EgovBBSUseInfoManageService#selectBBSUseInfsByTrget(egovframework.let.cop.com.service.BoardUseInfVO)
      */
-    public Map<String, Object> selectBBSUseInfsByTrget(BoardUseInfVO bdUseVO) throws Exception {
+    public Map<String, Object> selectBBSUseInfsByTrget(BoardUseInfVO bdUseVO) {
 	List<BoardUseInfVO> result = bbsUseDAO.selectBBSUseInfsByTrget(bdUseVO);
 	int cnt = bbsUseDAO.selectBBSUseInfsCntByTrget(bdUseVO);
 	
@@ -182,7 +178,7 @@ public class EgovBBSUseInfoManageServiceImpl extends EgovAbstractServiceImpl imp
     /**
      * 커뮤니티, 동호회에 사용되는 게시판 사용정보를 수정한다.
      */
-    public void updateBBSUseInfByTrget(BoardUseInf bdUseInf) throws Exception {
+    public void updateBBSUseInfByTrget(BoardUseInf bdUseInf) {
 	bbsUseDAO.updateBBSUseInfByTrget(bdUseInf);
     }
 }

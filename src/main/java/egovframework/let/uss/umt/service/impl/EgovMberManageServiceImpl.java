@@ -2,17 +2,17 @@ package egovframework.let.uss.umt.service.impl;
 
 import java.util.List;
 
+import org.egovframe.rte.fdl.cmmn.EgovAbstractServiceImpl;
+import org.egovframe.rte.fdl.cmmn.exception.BaseRuntimeException;
+import org.egovframe.rte.fdl.cmmn.exception.FdlException;
+import org.egovframe.rte.fdl.idgnr.EgovIdGnrService;
+import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.stereotype.Service;
+
 import egovframework.let.uss.umt.service.EgovMberManageService;
 import egovframework.let.uss.umt.service.MberManageVO;
 import egovframework.let.uss.umt.service.UserDefaultVO;
-import egovframework.let.utl.sim.service.EgovFileScrty;
-
-import org.egovframe.rte.fdl.cmmn.EgovAbstractServiceImpl;
-import org.egovframe.rte.fdl.idgnr.EgovIdGnrService;
-
 import javax.annotation.Resource;
-
-import org.springframework.stereotype.Service;
 
 /**
  * 일반회원관리에 관한비지니스클래스를 정의한다.
@@ -42,20 +42,30 @@ public class EgovMberManageServiceImpl extends EgovAbstractServiceImpl implement
 	@Resource(name="egovUsrCnfrmIdGnrService")
 	private EgovIdGnrService idgenService;
 
+	/** 비밀번호 해시(BCrypt) */
+	@Resource(name="egovPasswordEncoder")
+	private PasswordEncoder passwordEncoder;
+
 	/**
 	 * 사용자의 기본정보를 화면에서 입력하여 항목의 정합성을 체크하고 데이터베이스에 저장
 	 * @param mberManageVO 일반회원 등록정보
 	 * @return result 등록결과
-	 * @throws Exception
 	 */
 	@Override
-	public int insertMber(MberManageVO mberManageVO) throws Exception  {
+	public int insertMber(MberManageVO mberManageVO) {
 		//고유아이디 셋팅
-		String uniqId = idgenService.getNextStringId();
+		String uniqId;
+		try {
+			uniqId = idgenService.getNextStringId();
+		} catch (FdlException e) {
+			throw new BaseRuntimeException(e);
+		}
 		mberManageVO.setUniqId(uniqId);
-		//패스워드 암호화
-		String pass = EgovFileScrty.encryptPassword(mberManageVO.getPassword(), mberManageVO.getMberId());
-		mberManageVO.setPassword(pass);
+		// 등록자가 지정되지 않은 경우(회원가입) 본인을 등록자로 한다.
+		if (mberManageVO.getFrstRegisterId() == null || mberManageVO.getFrstRegisterId().isEmpty()) {
+			mberManageVO.setFrstRegisterId(uniqId);
+		}
+		mberManageVO.setPassword(passwordEncoder.encode(mberManageVO.getPassword()));
 
 		int result = mberManageDAO.insertMber(mberManageVO);
 		return result;
@@ -65,7 +75,6 @@ public class EgovMberManageServiceImpl extends EgovAbstractServiceImpl implement
 	 * 기 등록된 사용자 중 검색조건에 맞는 일반회원의 정보를 데이터베이스에서 읽어와 화면에 출력
 	 * @param uniqId 상세조회대상 일반회원아이디
 	 * @return mberManageVO 일반회원상세정보
-	 * @throws Exception
 	 */
 	@Override
 	public MberManageVO selectMber(String uniqId) {
@@ -96,20 +105,16 @@ public class EgovMberManageServiceImpl extends EgovAbstractServiceImpl implement
 	/**
 	 * 화면에 조회된 일반회원의 기본정보를 수정하여 항목의 정합성을 체크하고 수정된 데이터를 데이터베이스에 반영
 	 * @param mberManageVO 일반회원수정정보
-	 * @throws Exception
 	 */
 	@Override
-	public void updateMber(MberManageVO mberManageVO) throws Exception {
-		//패스워드 암호화
-		String pass = EgovFileScrty.encryptPassword(mberManageVO.getPassword(), mberManageVO.getMberId());
-		mberManageVO.setPassword(pass);
+	public void updateMber(MberManageVO mberManageVO) {
+		// 비밀번호는 updatePassword() 로만 변경한다 (updateMber SQL 은 PASSWORD 컬럼을 갱신하지 않음)
 		mberManageDAO.updateMber(mberManageVO);
 	}
 
 	/**
 	 * 화면에 조회된 사용자의 정보를 데이터베이스에서 삭제
 	 * @param checkedIdForDel 삭제대상 일반회원아이디
-	 * @throws Exception
 	 */
 	@Override
 	public void deleteMber(String checkedIdForDel)  {
@@ -131,7 +136,6 @@ public class EgovMberManageServiceImpl extends EgovAbstractServiceImpl implement
 	 * 일반회원 약관확인
 	 * @param stplatId 일반회원약관아이디
 	 * @return 일반회원약관정보(List)
-	 * @throws Exception
 	 */
 	@Override
 	public List<?> selectStplat(String stplatId)  {
@@ -141,7 +145,6 @@ public class EgovMberManageServiceImpl extends EgovAbstractServiceImpl implement
 	/**
 	 * 일반회원암호수정
 	 * @param mberManageVO 일반회원수정정보(비밀번호)
-	 * @throws Exception
 	 */
 	@Override
 	public void updatePassword(MberManageVO mberManageVO) {
@@ -152,7 +155,6 @@ public class EgovMberManageServiceImpl extends EgovAbstractServiceImpl implement
 	 * 일반회원이 비밀번호를 기억하지 못할 때 비밀번호를 찾을 수 있도록 함
 	 * @param passVO 일반회원암호 조회조건정보
 	 * @return mberManageVO 일반회원암호정보
-	 * @throws Exception
 	 */
 	@Override
 	public MberManageVO selectPassword(MberManageVO passVO) {
@@ -164,7 +166,6 @@ public class EgovMberManageServiceImpl extends EgovAbstractServiceImpl implement
 	 * 입력한 사용자아이디의 중복여부를 체크하여 사용가능여부를 확인
 	 * @param checkId 중복여부 확인대상 아이디
 	 * @return 사용가능여부(아이디 사용회수 int)
-	 * @throws Exception
 	 */
 	@Override
 	public int checkIdDplct(String checkId) {

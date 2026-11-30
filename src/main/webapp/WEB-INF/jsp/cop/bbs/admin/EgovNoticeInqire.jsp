@@ -24,12 +24,12 @@
 	<meta charset="UTF-8">
 	<meta http-equiv="X-UA-Compatible" content="IE=edge">
 	<meta name="viewport" content="width=device-width, initial-scale=1.0">
-	<link rel="stylesheet" href="<c:url value='/'/>css/base.css">
-	<link rel="stylesheet" href="<c:url value='/'/>css/layout.css">
-	<link rel="stylesheet" href="<c:url value='/'/>css/component.css">
-	<link rel="stylesheet" href="<c:url value='/'/>css/page.css">
-	<script src="<c:url value='/'/>js/jquery-1.11.2.min.js"></script>
-	<script src="<c:url value='/'/>js/ui.js"></script>
+	<link rel="stylesheet" href="<c:url value='/css/base.css'/>">
+	<link rel="stylesheet" href="<c:url value='/css/layout.css'/>">
+	<link rel="stylesheet" href="<c:url value='/css/component.css'/>">
+	<link rel="stylesheet" href="<c:url value='/css/page.css'/>">
+	<script src="<c:url value='/js/jquery-3.7.1.min.js'/>"></script>
+	<script src="<c:url value='/js/ui.js'/>"></script>
 
 <link href="<c:url value='${brdMstrVO.tmplatCours}' />" rel="stylesheet" type="text/css">
 <script type="text/javascript" src="<c:url value='/js/EgovBBSMng.js' />"></script>
@@ -212,8 +212,7 @@
 									<!-- 버튼 시작 -->
                                     <div class="board_view_bot">
                                         <div class="left_col btn3">
-                                        	<%-- 26.08.20 조치 : 작성자 한정이라 관리자가 타인 글을 관리할 수 없었다.
-	                                             노출 조건을 컨트롤러의 modifyAt(작성자 또는 관리자)로 옮긴다. --%>
+                                        	<%-- 수정/삭제 버튼 노출 여부는 컨트롤러의 modifyAt --%>
                                         	<c:if test="${modifyAt == 'Y'}">
 	                                            <a href="" class="btn btn_skyblue_h46 w_100" onclick="fn_egov_moveUpdt_notice();">수정</a>
 	                                            <a href="" class="btn btn_skyblue_h46 w_100" onclick="fn_egov_delete_notice();">삭제</a>

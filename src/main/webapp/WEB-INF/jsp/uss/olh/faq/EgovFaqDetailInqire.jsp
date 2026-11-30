@@ -24,12 +24,12 @@
 	<meta charset="UTF-8">
 	<meta http-equiv="X-UA-Compatible" content="IE=edge">
 	<meta name="viewport" content="width=device-width, initial-scale=1.0">
-	<link rel="stylesheet" href="<c:url value='/'/>css/base.css">
-	<link rel="stylesheet" href="<c:url value='/'/>css/layout.css">
-	<link rel="stylesheet" href="<c:url value='/'/>css/component.css">
-	<link rel="stylesheet" href="<c:url value='/'/>css/page.css">
-	<script src="<c:url value='/'/>js/jquery-1.11.2.min.js"></script>
-	<script src="<c:url value='/'/>js/ui.js"></script>
+	<link rel="stylesheet" href="<c:url value='/css/base.css'/>">
+	<link rel="stylesheet" href="<c:url value='/css/layout.css'/>">
+	<link rel="stylesheet" href="<c:url value='/css/component.css'/>">
+	<link rel="stylesheet" href="<c:url value='/css/page.css'/>">
+	<script src="<c:url value='/js/jquery-3.7.1.min.js'/>"></script>
+	<script src="<c:url value='/js/ui.js'/>"></script>
 
 <script type="text/javascript" src="<c:url value='/js/EgovMultiFile.js'/>" ></script>
 <script type="text/javaScript" language="javascript">
@@ -49,10 +49,7 @@ function fn_egov_inqire_faqlist() {
 	document.FaqManageForm.submit();
 }
 
-/* ********************************************************
- * 26.08.18 보안취약점 조치 : FAQ 수정/삭제는 관리자 전용 기능이므로
- * 사용자 화면의 호출 함수를 제거한다. 관리자는 /uss/olh/faq/admin/ 화면을 사용한다.
- ******************************************************** */
+// FAQ 수정/삭제는 관리자 화면(/uss/olh/faq/admin/)에서 처리
 
 </script>
 </head>
@@ -87,9 +84,9 @@ function fn_egov_inqire_faqlist() {
                                 </div>
                                 <!--// Location -->
 
-								<!-- 26.08.18 보안취약점 조치 : 기본 action이 관리자 전용이 된 FaqCnUpdtView.do를
-								     가리키고 있어, 실제 사용처(목록 이동)와 동일한 URL로 교정한다. -->
+								<!-- 기본 action : 목록 이동 -->
 								<form name="FaqManageForm" action="${pageContext.request.contextPath}/uss/olh/faq/FaqListInqire.do" method="post">
+								<c:if test="${not empty _csrf}"><input type="hidden" name="${_csrf.parameterName}" value="${_csrf.token}"/></c:if>
 
                                 <h1 class="tit_1">정보마당</h1>
 
@@ -123,25 +120,37 @@ function fn_egov_inqire_faqlist() {
 										<textarea id="answerCn" name="answerCn" class="textarea" cols="30" rows="10" readonly="readonly" title="답변내용"><c:out value="${result.answerCn}"/></textarea>
                                     </div>
 
+
 									<!-- 첨부파일목록 시작 -->
                                     <div class="board_attach">
                                     <c:if test="${not empty result.atchFileId}">
                                         <dl>
                                             <dt>첨부</dt>
                                             <dd>
-                                            	<c:import charEncoding="utf-8" url="/cmm/fms/selectFileInfs.do" >
-								                    <c:param name="param_atchFileId" value="${egovc:encrypt(result.atchFileId)}" />
-								                </c:import>
+                                            	<c:forEach var="fileVO" items="${fileList}" varStatus="status">
+                                            		<a href="#LINK" onclick="fn_egov_downFile('<c:out value='${fileVO.atchFileId}'/>', '<c:out value='${fileVO.fileSn}'/>'); return false;">
+                                            			<c:out value='${fileVO.orignlFileNm}'/>
+                                            		</a>
+                                            		&nbsp;[<c:out value='${fileVO.fileMg}'/>&nbsp;byte]
+                                            		<c:if test="${!status.last}"><br/></c:if>
+                                            	</c:forEach>
                                             </dd>
                                         </dl>
                                     </c:if>
                                     </div>
                                     <!-- /첨부파일목록 끝 -->
+                                    
+                                    <script type="text/javascript">
+                                    function fn_egov_downFile(atchFileId, fileSn){
+                                        var downloadUrl = "<c:url value='/cmm/fms/FileDown.do'/>";
+                                        window.open(downloadUrl + "?atchFileId=" + encodeURIComponent(atchFileId) + "&fileSn=" + encodeURIComponent(fileSn));
+                                    }
+                                    </script>
 
 									<!-- 목록/저장버튼  시작-->
                                     <div class="board_view_bot">
                                         <div class="left_col btn3">
-                                            <!-- 26.08.18 보안취약점 조치 : FAQ 수정/삭제는 관리자 전용 기능이므로 사용자 화면에서 제거 -->
+                                            <!-- FAQ 수정/삭제는 관리자 화면에서 처리 -->
                                         </div>
 
                                         <div class="right_col btn1">

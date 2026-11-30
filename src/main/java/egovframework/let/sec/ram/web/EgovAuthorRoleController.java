@@ -1,21 +1,19 @@
 package egovframework.let.sec.ram.web;
 
-import egovframework.com.cmm.EgovMessageSource;
-import egovframework.let.sec.ram.service.AuthorRoleManage;
-import egovframework.let.sec.ram.service.AuthorRoleManageVO;
-import egovframework.let.sec.ram.service.EgovAuthorRoleManageService;
-
 import org.egovframe.rte.fdl.property.EgovPropertyService;
 import org.egovframe.rte.ptl.mvc.tags.ui.pagination.PaginationInfo;
-
-import javax.annotation.Resource;
-
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.ModelMap;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.support.SessionStatus;
+
+import egovframework.com.cmm.EgovMessageSource;
+import egovframework.let.sec.ram.service.AuthorRoleManage;
+import egovframework.let.sec.ram.service.AuthorRoleManageVO;
+import egovframework.let.sec.ram.service.EgovAuthorRoleManageService;
+import javax.annotation.Resource;
 
 /**
  * 권한별 롤관리에 관한 controller 클래스를 정의한다.
@@ -51,10 +49,9 @@ public class EgovAuthorRoleController {
     /**
 	 * 권한 롤 관계 화면 이동
 	 * @return "/sec/ram/EgovDeptAuthorList"
-	 * @exception Exception
 	 */
     @RequestMapping("/sec/ram/EgovAuthorRoleListView.do")
-    public String selectAuthorRoleListView() throws Exception {
+    public String selectAuthorRoleListView() {
 
         return "/sec/ram/EgovAuthorRoleManage";
     } 
@@ -64,11 +61,10 @@ public class EgovAuthorRoleController {
 	 * 
 	 * @param authorRoleManageVO AuthorRoleManageVO
 	 * @return String
-	 * @exception Exception
 	 */
     @RequestMapping(value="/sec/ram/EgovAuthorRoleList.do")
 	public String selectAuthorRoleList(@ModelAttribute("authorRoleManageVO") AuthorRoleManageVO authorRoleManageVO,
-			                            ModelMap model) throws Exception {
+			                            ModelMap model) {
 
     	/** paging */
     	PaginationInfo paginationInfo = new PaginationInfo();
@@ -99,7 +95,6 @@ public class EgovAuthorRoleController {
 	 * @param regYns String
 	 * @param authorRoleManage AuthorRoleManage
 	 * @return String
-	 * @exception Exception
 	 */
 	@RequestMapping(value="/sec/ram/EgovAuthorRoleInsert.do")
 	public String insertAuthorRole(@RequestParam("authorCode") String authorCode,
@@ -107,7 +102,7 @@ public class EgovAuthorRoleController {
 			                       @RequestParam("regYns") String regYns,
 			                       @ModelAttribute("authorRoleManage") AuthorRoleManage authorRoleManage,
 			                         SessionStatus status,
-			                         ModelMap model) throws Exception {
+			                         ModelMap model) {
 		
     	String [] strRoleCodes = roleCodes.split(";");
     	String [] strRegYns = regYns.split(";");

@@ -1,30 +1,29 @@
 package egovframework.let.uss.olh.qna.web;
 
-import egovframework.com.cmm.ComDefaultCodeVO;
-import egovframework.com.cmm.EgovMessageSource;
-import egovframework.com.cmm.LoginVO;
-import egovframework.com.cmm.service.EgovCmmUseService;
-import egovframework.com.cmm.annotation.RequireAdmin;
-import egovframework.com.cmm.web.EgovFileMngController;
-import egovframework.let.uss.olh.qna.service.EgovQnaManageService;
-import egovframework.let.uss.olh.qna.service.QnaManageDefaultVO;
-import egovframework.let.uss.olh.qna.service.QnaManageVO;
-import egovframework.let.utl.sim.service.EgovFileScrty;
-
 import org.egovframe.rte.fdl.property.EgovPropertyService;
 import org.egovframe.rte.fdl.security.userdetails.util.EgovUserDetailsHelper;
 import org.egovframe.rte.ptl.mvc.tags.ui.pagination.PaginationInfo;
-
-import javax.annotation.Resource;
-
-import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.access.AccessDeniedException;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.ui.ModelMap;
 import org.springframework.validation.BindingResult;
-import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
-import org.springmodules.validation.commons.DefaultBeanValidator;
+import org.springframework.web.bind.annotation.RequestMapping;
+
+import egovframework.com.cmm.ComDefaultCodeVO;
+import egovframework.com.cmm.annotation.RequireAdmin;
+import egovframework.com.cmm.EgovMessageSource;
+import egovframework.com.cmm.LoginVO;
+import egovframework.com.cmm.service.EgovCmmUseService;
+import egovframework.com.cmm.web.EgovFileMngController;
+import egovframework.let.uss.olh.qna.service.EgovQnaManageService;
+import egovframework.let.uss.olh.qna.service.QnaManageDefaultVO;
+import egovframework.let.uss.olh.qna.service.QnaManageVO;
+import egovframework.let.uss.olh.qna.util.EgovQnaAuthUtil;
+import javax.annotation.Resource;
+import javax.validation.Valid;
 
 /**
  *
@@ -41,6 +40,7 @@ import org.springmodules.validation.commons.DefaultBeanValidator;
  *  -------    --------    ---------------------------
  *   2009.04.01  박정규          최초 생성
  *   2011.08.31  JJY            경량환경 템플릿 커스터마이징버전 생성
+ *   2026.08.19  유지보수        관리자 화면도 암호화된 qaId를 전송하므로 복호화 처리 추가
  *
  * </pre>
  */
@@ -49,6 +49,9 @@ public class EgovQnaAdminManageController {
 
 	@Resource(name = "QnaManageService")
 	private EgovQnaManageService qnaManageService;
+
+	@Resource(name = "egovPasswordEncoder")
+	private PasswordEncoder passwordEncoder;
 
 	/** EgovPropertyService */
 	@Resource(name = "propertiesService")
@@ -72,19 +75,21 @@ public class EgovQnaAdminManageController {
 		qnaManageVO.setQaId(EgovFileMngController.decrypt(qnaManageVO.getQaId()));
 	}
 
-	// Validation 관련
-	@Autowired
-	private DefaultBeanValidator beanValidator;
+	/**
+	 * 포털서비스관리 > QnA관리에서는 등록된 질문을 수정할 수 없다.
+	 */
+	private static void assertQnaNotModifiable() {
+		throw new AccessDeniedException("등록된 질문은 관리자가 수정할 수 없습니다.");
+	}
 
 	/**
 	 * 개별 배포시 메인메뉴를 조회한다.
 	 * @param model
 	 * @return	"/uss/olh/qna/admin/"
-	 * @throws Exception
 	 */
 	@RequireAdmin
 	@RequestMapping(value = "/uss/olh/qna/admin/EgovMain.do")
-	public String EgovMain(ModelMap model) throws Exception {
+	public String EgovMain(ModelMap model) {
 		return "/uss/olh/qna/admin/EgovMain";
 	}
 
@@ -92,11 +97,10 @@ public class EgovQnaAdminManageController {
 	 * 메뉴를 조회한다.
 	 * @param model
 	 * @return	"/uss/olh/qna/admin/EgovLeft"
-	 * @throws Exception
 	 */
 	@RequireAdmin
 	@RequestMapping(value = "/uss/olh/qna/admin/EgovLeft.do")
-	public String EgovLeft(ModelMap model) throws Exception {
+	public String EgovLeft(ModelMap model) {
 		return "/uss/olh/qna/admin/EgovLeft";
 	}
 
@@ -105,11 +109,10 @@ public class EgovQnaAdminManageController {
 	 * @param searchVO
 	 * @param model
 	 * @return	"/uss/olh/qna/admin/EgovQnaListInqire"
-	 * @throws Exception
 	 */
 	@RequireAdmin
 	@RequestMapping(value = "/uss/olh/qna/admin/QnaListInqire.do")
-	public String selectQnaList(@ModelAttribute("searchVO") QnaManageDefaultVO searchVO, ModelMap model) throws Exception {
+	public String selectQnaList(@ModelAttribute("searchVO") QnaManageDefaultVO searchVO, ModelMap model) {
 
 		/** EgovPropertyService.SiteList */
 		searchVO.setPageUnit(propertiesService.getInt("pageUnit"));
@@ -153,23 +156,21 @@ public class EgovQnaAdminManageController {
 	 * @param searchVO
 	 * @param model
 	 * @return	"/uss/olh/qna/admin/EgovQnaDetailInqire"
-	 * @throws Exception
 	 */
 	@RequireAdmin
 	@RequestMapping("/uss/olh/qna/admin/QnaDetailInqire.do")
 	public String selectQnaListDetail(QnaManageVO qnaManageVO,
-			@ModelAttribute("searchVO") QnaManageDefaultVO searchVO, ModelMap model) throws Exception {
+			@ModelAttribute("searchVO") QnaManageDefaultVO searchVO, ModelMap model) {
 
 		decryptQaId(qnaManageVO);
 		QnaManageVO vo = qnaManageService.selectQnaListDetail(qnaManageVO);
 
-		// 26.08.24 조치 : passwordConfirmAt 은 관리자 비밀번호 확인 흐름에서만 쓰이던 값이다.
-		// 그 흐름을 제거했으므로 필수 요청 파라미터 선언과 모델 전달을 함께 없앤다.
 
-		// 26.07.20 KISA 보안취약점 조치: 작성비밀번호는 일방향 해시로 저장되어 복호화할 수 없다.
-		vo.setWritngPassword(null);
+		// 작성비밀번호는 일방향 해시이므로 복호화하지 않음
 
 		model.addAttribute("result", vo);
+		// 등록된 질문은 관리자가 수정할 수 없으며, 삭제는 등록자 본인만 가능
+		model.addAttribute("deleteAt", EgovQnaAuthUtil.canShowModifyButtons(vo) ? "Y" : "N");
 
 		return "/uss/olh/qna/admin/EgovQnaDetailInqire";
 	}
@@ -179,14 +180,12 @@ public class EgovQnaAdminManageController {
 	 * @param qnaManageVO
 	 * @param searchVO
 	 * @return	"forward:/uss/olh/qna/admin/QnaDetailInqire.do"
-	 * @throws Exception
 	 */
 	@RequireAdmin
 	@RequestMapping("/uss/olh/qna/admin/QnaInqireCoUpdt.do")
-	public String updateQnaInqireCo(QnaManageVO qnaManageVO, @ModelAttribute("searchVO") QnaManageDefaultVO searchVO) throws Exception {
+	public String updateQnaInqireCo(QnaManageVO qnaManageVO, @ModelAttribute("searchVO") QnaManageDefaultVO searchVO) {
 
 		decryptQaId(qnaManageVO);
-
 		qnaManageService.updateQnaInqireCo(qnaManageVO);
 
 		return "forward:/uss/olh/qna/admin/QnaDetailInqire.do";
@@ -199,11 +198,10 @@ public class EgovQnaAdminManageController {
 	 * @param searchVO
 	 * @param model
 	 * @return	/uss/olh/qna/admin/EgovLoginRealnmChoice
-	 * @throws Exception
 	 */
 	@RequireAdmin
 	@RequestMapping("/uss/olh/qna/admin/LoginRealnmChoice.do")
-	public String selectLoginRealnmChoice(QnaManageVO qnaManageVO, @ModelAttribute("searchVO") QnaManageDefaultVO searchVO, Model model) throws Exception {
+	public String selectLoginRealnmChoice(QnaManageVO qnaManageVO, @ModelAttribute("searchVO") QnaManageDefaultVO searchVO, Model model) {
 
 		model.addAttribute("QnaManageVO", new QnaManageVO());
 
@@ -216,11 +214,10 @@ public class EgovQnaAdminManageController {
 	 * @param qnaManageVO
 	 * @param model
 	 * @return	"/uss/olh/qna/admin/EgovQnaCnRegist"
-	 * @throws Exception
 	 */
 	@RequireAdmin
 	@RequestMapping("/uss/olh/qna/admin/QnaCnRegistView.do")
-	public String insertQnaCnView(@ModelAttribute("searchVO") QnaManageDefaultVO searchVO, QnaManageVO qnaManageVO, Model model) throws Exception {
+	public String insertQnaCnView(@ModelAttribute("searchVO") QnaManageDefaultVO searchVO, QnaManageVO qnaManageVO, Model model) {
 
 		// 인증여부 체크
 		Boolean isAuthenticated = EgovUserDetailsHelper.isAuthenticated();
@@ -253,14 +250,11 @@ public class EgovQnaAdminManageController {
 	 * @param qnaManageVO
 	 * @param bindingResult
 	 * @return	"forward:/uss/olh/qna/admin/QnaListInqire.do"
-	 * @throws Exception
 	 */
 	@RequireAdmin
 	@RequestMapping("/uss/olh/qna/admin/QnaCnRegist.do")
-	public String insertQnaCn(@ModelAttribute("searchVO") QnaManageDefaultVO searchVO, @ModelAttribute("qnaManageVO") QnaManageVO qnaManageVO, BindingResult bindingResult,
-			ModelMap model) throws Exception {
-
-		beanValidator.validate(qnaManageVO, bindingResult);
+	public String insertQnaCn(@ModelAttribute("searchVO") QnaManageDefaultVO searchVO, @Valid @ModelAttribute("qnaManageVO") QnaManageVO qnaManageVO, BindingResult bindingResult,
+			ModelMap model) {
 
 		if (bindingResult.hasErrors()) {
 			return "/uss/olh/qna/admin/EgovQnaCnRegist";
@@ -274,21 +268,11 @@ public class EgovQnaAdminManageController {
 		qnaManageVO.setFrstRegisterId(frstRegisterId); // 최초등록자ID
 		qnaManageVO.setLastUpdusrId(frstRegisterId); // 최종수정자ID
 
-		// 26.08.19 조치 : 작성비밀번호 해싱은 salt로 쓰이는 qaId가 채번되는
-		// EgovQnaManageServiceImpl.insertQnaCn에서 수행한다.
+		// 작성비밀번호 해시는 insertQnaCn 에서 수행 (qaId 채번 후)
 		qnaManageService.insertQnaCn(qnaManageVO);
 
 		return "forward:/uss/olh/qna/admin/QnaListInqire.do";
 	}
-
-	/*
-	 * 26.08.24 조치 : admin/QnaPasswordConfirmView.do 와 admin/QnaPasswordConfirm.do 를 제거했다.
-	 * 관리자에게 타인 글의 작성 비밀번호를 요구하던 흐름으로, 관리자는 그 값을 알 방법이 없어
-	 * 실제로는 수정화면에 진입할 수 없었다. 관리자 상세화면이 QnaCnUpdtView.do 로 직행하도록
-	 * 바꾸면서 화면에서 호출되지 않는 엔드포인트가 되었으므로 함께 정리한다.
-	 * 관리자 권한 판정은 @RequireAdmin(AOP)이, 소유권 판정은 EgovQnaAuthUtil 이 담당한다.
-	 * 사용자 화면의 QnaPasswordConfirm.do 는 비로그인 작성자를 위해 그대로 유지된다.
-	 */
 
 	/**
 	 * Q&A정보를 수정하기 위한 전 처리(비밀번호 암호화)
@@ -296,21 +280,24 @@ public class EgovQnaAdminManageController {
 	 * @param searchVO
 	 * @param model
 	 * @return	"/uss/olh/qna/admin/EgovQnaCnUpdt
-	 * @throws Exception
 	 */
 	@RequireAdmin
 	@RequestMapping("/uss/olh/qna/admin/QnaCnUpdtView.do")
-	public String updateQnaCnView(QnaManageVO qnaManageVO, @ModelAttribute("searchVO") QnaManageDefaultVO searchVO, ModelMap model) throws Exception {
+	public String updateQnaCnView(QnaManageVO qnaManageVO, @ModelAttribute("searchVO") QnaManageDefaultVO searchVO, ModelMap model) {
+
+		// 등록된 질문은 관리자가 수정할 수 없음
+		assertQnaNotModifiable();
 
 		decryptQaId(qnaManageVO);
 		QnaManageVO vo = qnaManageService.selectQnaListDetail(qnaManageVO);
 
-		// 26.07.20 KISA 보안취약점 조치: 작성비밀번호는 일방향 해시로 저장되어 복호화할 수 없다.
-		vo.setWritngPassword(null);
+		// 작성비밀번호는 일방향 해시이므로 복호화하지 않음
 
+		// 복호화된 패스워드를 넘긴다..
 		model.addAttribute("qnaManageVO", vo);
-		// 26.08.19 조치 : selectQnaListDetail()로 위임하면 이미 복호화된 qaId를 한 번 더
-		// 복호화하게 되어 조회에 실패한다. 사용자 컨트롤러와 동일하게 위에서 조회한 vo를 사용한다.
+
+		// result에도 세팅(jstl 사용을 위해)
+		// qaId 이중 복호화 방지 : 조회한 vo 사용
 		model.addAttribute("result", vo);
 
 		return "/uss/olh/qna/admin/EgovQnaCnUpdt";
@@ -322,15 +309,13 @@ public class EgovQnaAdminManageController {
 	 * @param qnaManageVO
 	 * @param bindingResult
 	 * @return	"forward:/uss/olh/qna/admin/QnaListInqire.do"
-	 * @throws Exception
 	 */
 	@RequireAdmin
 	@RequestMapping("/uss/olh/qna/admin/QnaCnUpdt.do")
-	public String updateQnaCn(@ModelAttribute("searchVO") QnaManageDefaultVO searchVO, @ModelAttribute("qnaManageVO") QnaManageVO qnaManageVO, BindingResult bindingResult)
-			throws Exception {
+	public String updateQnaCn(@ModelAttribute("searchVO") QnaManageDefaultVO searchVO, @Valid @ModelAttribute("qnaManageVO") QnaManageVO qnaManageVO, BindingResult bindingResult) {
 
-		// Validation
-		beanValidator.validate(qnaManageVO, bindingResult);
+		// 등록된 질문은 관리자가 수정할 수 없음
+		assertQnaNotModifiable();
 
 		if (bindingResult.hasErrors()) {
 			return "/uss/olh/qna/admin/EgovQnaCnUpdt";
@@ -346,13 +331,13 @@ public class EgovQnaAdminManageController {
 
 		qnaManageVO.setLastUpdusrId(lastUpdusrId); // 최종수정자ID
 
+		// 작성비밀번호를 암호화 하기 위해서 Get
 		String writngPassword = qnaManageVO.getWritngPassword();
 
-		// 26.08.19 조치 : 가역 encode() 대신 qaId를 salt로 쓰는 단방향 해시를 사용한다.
-		// 빈 값이 들어오면 기존 해시를 보존한다. (보존하지 않으면 hash("")로 덮어써진다)
+		// 입력 시 BCrypt 해시, 빈 값이면 기존 해시 보존
 		if (writngPassword != null && !writngPassword.isEmpty()) {
 			qnaManageVO.setWritngPassword(
-					EgovFileScrty.encryptPassword(writngPassword, qnaManageVO.getQaId()));
+					passwordEncoder.encode(writngPassword));
 		} else {
 			qnaManageVO.setWritngPassword(existing.getWritngPassword());
 		}
@@ -368,11 +353,10 @@ public class EgovQnaAdminManageController {
 	 * @param qnaManageVO
 	 * @param searchVO
 	 * @return	"forward:/uss/olh/qna/admin/QnaListInqire.do"
-	 * @throws Exception
 	 */
 	@RequireAdmin
 	@RequestMapping("/uss/olh/qna/admin/QnaCnDelete.do")
-	public String deleteQnaCn(QnaManageVO qnaManageVO, @ModelAttribute("searchVO") QnaManageDefaultVO searchVO, Model model) throws Exception {
+	public String deleteQnaCn(QnaManageVO qnaManageVO, @ModelAttribute("searchVO") QnaManageDefaultVO searchVO, Model model) {
 		
 		// 인증여부 체크
 		Boolean isAuthenticated = EgovUserDetailsHelper.isAuthenticated();
@@ -384,6 +368,9 @@ public class EgovQnaAdminManageController {
 		}
 
 		decryptQaId(qnaManageVO);
+		// 삭제는 등록자 본인만 가능
+		QnaManageVO existing = qnaManageService.selectQnaListDetail(qnaManageVO);
+		EgovQnaAuthUtil.assertCanModifyQna(existing, null);
 		qnaManageService.deleteQnaCn(qnaManageVO);
 
 		return "forward:/uss/olh/qna/admin/QnaListInqire.do";
@@ -394,11 +381,10 @@ public class EgovQnaAdminManageController {
 	 * @param searchVO
 	 * @param model
 	 * @return	"/uss/olh/qna/admin/EgovQnaAnswerListInqire"
-	 * @throws Exception
 	 */
 	@RequireAdmin
 	@RequestMapping(value = "/uss/olh/qnm/admin/QnaAnswerListInqire.do")
-	public String selectQnaAnswerList(@ModelAttribute("searchVO") QnaManageDefaultVO searchVO, ModelMap model) throws Exception {
+	public String selectQnaAnswerList(@ModelAttribute("searchVO") QnaManageDefaultVO searchVO, ModelMap model) {
 
 		/** EgovPropertyService.SiteList */
 		searchVO.setPageUnit(propertiesService.getInt("pageUnit"));
@@ -429,11 +415,10 @@ public class EgovQnaAdminManageController {
 	 * @param searchVO
 	 * @param model
 	 * @return	"/uss/olh/qna/admin/EgovQnaAnswerDetailInqire"
-	 * @throws Exception
 	 */
 	@RequireAdmin
 	@RequestMapping("/uss/olh/qnm/admin/QnaAnswerDetailInqire.do")
-	public String selectQnaAnswerListDetail(QnaManageVO qnaManageVO, @ModelAttribute("searchVO") QnaManageDefaultVO searchVO, ModelMap model) throws Exception {
+	public String selectQnaAnswerListDetail(QnaManageVO qnaManageVO, @ModelAttribute("searchVO") QnaManageDefaultVO searchVO, ModelMap model) {
 
 		decryptQaId(qnaManageVO);
 		QnaManageVO vo = qnaManageService.selectQnaListDetail(qnaManageVO);
@@ -449,11 +434,10 @@ public class EgovQnaAdminManageController {
 	 * @param searchVO
 	 * @param model
 	 * @return	"/uss/olh/qna/admin/EgovQnaCnAnswerUpdt"
-	 * @throws Exception
 	 */
 	@RequireAdmin
 	@RequestMapping("/uss/olh/qnm/admin/QnaCnAnswerUpdtView.do")
-	public String updateQnaCnAnswerView(QnaManageVO qnaManageVO, @ModelAttribute("searchVO") QnaManageDefaultVO searchVO, ModelMap model) throws Exception {
+	public String updateQnaCnAnswerView(QnaManageVO qnaManageVO, @ModelAttribute("searchVO") QnaManageDefaultVO searchVO, ModelMap model) {
 
 		// 공통코드를 가져오기 위한 Vo
 		ComDefaultCodeVO vo = new ComDefaultCodeVO();
@@ -472,11 +456,10 @@ public class EgovQnaAdminManageController {
 	 * @param qnaManageVO
 	 * @param searchVO
 	 * @return	"forward:/uss/olh/qnm/admin/QnaAnswerListInqire.do"
-	 * @throws Exception
 	 */
 	@RequireAdmin
 	@RequestMapping("/uss/olh/qnm/admin/QnaCnAnswerUpdt.do")
-	public String updateQnaCnAnswer(QnaManageVO qnaManageVO, @ModelAttribute("searchVO") QnaManageDefaultVO searchVO) throws Exception {
+	public String updateQnaCnAnswer(QnaManageVO qnaManageVO, @ModelAttribute("searchVO") QnaManageDefaultVO searchVO) {
 
 		decryptQaId(qnaManageVO);
 

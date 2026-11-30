@@ -3,30 +3,31 @@ package egovframework.let.uss.olp.qqm.web;
 import java.util.HashMap;
 import java.util.Map;
 
+import org.egovframe.rte.fdl.property.EgovPropertyService;
+import org.egovframe.rte.fdl.security.userdetails.util.EgovUserDetailsHelper;
+import org.egovframe.rte.ptl.mvc.tags.ui.pagination.PaginationInfo;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.stereotype.Controller;
+import org.springframework.ui.ModelMap;
+import org.springframework.validation.BeanPropertyBindingResult;
+import org.springframework.validation.BindingResult;
+import org.springframework.web.bind.annotation.ModelAttribute;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+
+import egovframework.com.cmm.util.EgovOwnerAuthUtil;
 import egovframework.com.cmm.ComDefaultCodeVO;
+import egovframework.com.cmm.annotation.RequireAdmin;
 import egovframework.com.cmm.ComDefaultVO;
 import egovframework.com.cmm.EgovMessageSource;
 import egovframework.com.cmm.LoginVO;
 import egovframework.com.cmm.service.EgovCmmUseService;
 import egovframework.let.uss.olp.qqm.service.EgovQustnrQestnManageService;
 import egovframework.let.uss.olp.qqm.service.QustnrQestnManageVO;
-
-import org.egovframe.rte.fdl.property.EgovPropertyService;
-import org.egovframe.rte.fdl.security.userdetails.util.EgovUserDetailsHelper;
-import org.egovframe.rte.ptl.mvc.tags.ui.pagination.PaginationInfo;
-
 import javax.annotation.Resource;
+import javax.validation.Valid;
 
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.stereotype.Controller;
-import org.springframework.ui.ModelMap;
-import org.springframework.validation.BindingResult;
-import org.springframework.web.bind.annotation.ModelAttribute;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestParam;
-import org.springmodules.validation.commons.DefaultBeanValidator;
 /**
  * 설문문항을 처리하는 Controller Class 구현
  * @author 공통서비스 장동한
@@ -49,9 +50,6 @@ public class EgovQustnrQestnManageController {
 
 	private static final Logger LOGGER = LoggerFactory.getLogger(EgovQustnrQestnManageController.class);
 
-	@Autowired
-	private DefaultBeanValidator beanValidator;
-
 	/** EgovMessageSource */
     @Resource(name="egovMessageSource")
     EgovMessageSource egovMessageSource;
@@ -73,27 +71,23 @@ public class EgovQustnrQestnManageController {
      * @param commandMap
      * @param model
      * @return "/uss/olp/qqm/EgovQustnrQestnManageStatistics"
-     * @throws Exception
      */
+    @RequireAdmin
     @RequestMapping(value="/uss/olp/qqm/EgovQustnrQestnManageStatistics.do")
 	public String EgovQustnrQestnManageStatistics(
 			@ModelAttribute("searchVO") ComDefaultVO searchVO,
 			QustnrQestnManageVO qustnrQestnManageVO,
 			@RequestParam Map <String, Object> commandMap,
-    		ModelMap model)
-    throws Exception {
+    		ModelMap model) {
 
 		String sLocationUrl = "/uss/olp/qqm/EgovQustnrQestnManageStatistics";
 
-        //List sampleList = egovQustnrQestnManageService.selectQustnrQestnManageDetail(qustnrQestnManageVO);
         model.addAttribute("resultList", egovQustnrQestnManageService.selectQustnrQestnManageDetail(qustnrQestnManageVO));
         // 객관식설문통계
         HashMap<String,String> mapParam = new HashMap<String,String>();
         mapParam.put("qestnrQesitmId", (String)qustnrQestnManageVO.getQestnrQesitmId());
-        //List statisticsList = egovQustnrQestnManageService.selectQustnrManageStatistics(mapParam);
         model.addAttribute("statisticsList", egovQustnrQestnManageService.selectQustnrManageStatistics(mapParam));
         // 주관식설문통계
-        //List statisticsList2 = egovQustnrQestnManageService.selectQustnrManageStatistics2(mapParam);
         model.addAttribute("statisticsList2", egovQustnrQestnManageService.selectQustnrManageStatistics2(mapParam));
 		return sLocationUrl;
 	}
@@ -105,15 +99,14 @@ public class EgovQustnrQestnManageController {
 	 * @param commandMap
 	 * @param model
 	 * @return "/uss/olp/qqm/EgovQustnrQestnManageListPopup"
-	 * @throws Exception
 	 */
+	@RequireAdmin
 	@RequestMapping(value="/uss/olp/qqm/EgovQustnrQestnManageListPopup.do")
 	public String EgovQustnrQestnManageListPopup(
 			@ModelAttribute("searchVO") ComDefaultVO searchVO,
 			@ModelAttribute("qustnrQestnManageVO") QustnrQestnManageVO qustnrQestnManageVO,
 			@RequestParam Map <String, Object> commandMap,
-    		ModelMap model)
-    throws Exception {
+    		ModelMap model) {
 
 		String sSearchMode = commandMap.get("searchMode") == null ? "" : (String)commandMap.get("searchMode");
 
@@ -153,15 +146,14 @@ public class EgovQustnrQestnManageController {
 	 * @param commandMap
 	 * @param model
 	 * @return "/uss/olp/qqm/EgovQustnrQestnManageList"
-	 * @throws Exception
 	 */
+	@RequireAdmin
 	@RequestMapping(value="/uss/olp/qqm/EgovQustnrQestnManageList.do")
 	public String EgovQustnrQestnManageList(
 			@ModelAttribute("searchVO") ComDefaultVO searchVO,
 			@ModelAttribute("qustnrQestnManageVO") QustnrQestnManageVO qustnrQestnManageVO,
 			@RequestParam Map <String, Object> commandMap,
-    		ModelMap model)
-    throws Exception {
+    		ModelMap model) {
     	// 0. Spring Security 사용자권한 처리
     	Boolean isAuthenticated = EgovUserDetailsHelper.isAuthenticated();
     	if(!isAuthenticated) {
@@ -173,6 +165,8 @@ public class EgovQustnrQestnManageController {
 		String sSearchMode = commandMap.get("searchMode") == null ? "" : (String)commandMap.get("searchMode");
 
 		if(sCmd.equals("del")){
+			// 등록자 본인만 삭제 가능
+			EgovOwnerAuthUtil.assertOwner(EgovOwnerAuthUtil.frstRegisterIdOf(egovQustnrQestnManageService.selectQustnrQestnManageDetail(qustnrQestnManageVO)));
 			egovQustnrQestnManageService.deleteQustnrQestnManage(qustnrQestnManageVO);
 		}
 
@@ -212,21 +206,22 @@ public class EgovQustnrQestnManageController {
 	 * @param commandMap
 	 * @param model
 	 * @return "/uss/olp/qqm/EgovQustnrQestnManageDetail"
-	 * @throws Exception
 	 */
+	@RequireAdmin
 	@RequestMapping(value="/uss/olp/qqm/EgovQustnrQestnManageDetail.do")
 	public String EgovQustnrQestnManageDetail(
 			@ModelAttribute("searchVO") ComDefaultVO searchVO,
 			@ModelAttribute("qustnrQestnManageVO") QustnrQestnManageVO qustnrQestnManageVO,
 			@RequestParam Map <String, Object> commandMap,
-    		ModelMap model)
-    throws Exception {
+    		ModelMap model) {
 
 		String sLocationUrl = "/uss/olp/qqm/EgovQustnrQestnManageDetail";
 
 		String sCmd = commandMap.get("cmd") == null ? "" : (String)commandMap.get("cmd");
 
 		if(sCmd.equals("del")){
+			// 등록자 본인만 삭제 가능
+			EgovOwnerAuthUtil.assertOwner(EgovOwnerAuthUtil.frstRegisterIdOf(egovQustnrQestnManageService.selectQustnrQestnManageDetail(qustnrQestnManageVO)));
 			egovQustnrQestnManageService.deleteQustnrQestnManage(qustnrQestnManageVO);
 			/** 목록으로갈때 검색조건 유지 */
 			sLocationUrl = "redirect:/uss/olp/qqm/EgovQustnrQestnManageList.do?";
@@ -240,6 +235,8 @@ public class EgovQustnrQestnManageController {
 	    	model.addAttribute("cmmCode018", cmmUseService.selectCmmCodeDetail(voComCode));
 
 	        model.addAttribute("resultList", egovQustnrQestnManageService.selectQustnrQestnManageDetail(qustnrQestnManageVO));
+	        // 수정/삭제 버튼은 등록자 본인에게만 노출
+	        model.addAttribute("ownerAt", EgovOwnerAuthUtil.ownerAt(EgovOwnerAuthUtil.frstRegisterIdOf(model.get("resultList"))));
 		}
 
 		return sLocationUrl;
@@ -253,16 +250,15 @@ public class EgovQustnrQestnManageController {
 	 * @param bindingResult
 	 * @param model
 	 * @return "/uss/olp/qqm/EgovQustnrQestnManageModify"
-	 * @throws Exception
 	 */
+	@RequireAdmin
 	@RequestMapping(value="/uss/olp/qqm/EgovQustnrQestnManageModify.do")
 	public String QustnrQestnManageModify(
 			@ModelAttribute("searchVO") ComDefaultVO searchVO,
 			@RequestParam Map <String, Object> commandMap,
-			@ModelAttribute("qustnrQestnManageVO") QustnrQestnManageVO qustnrQestnManageVO,
+			@Valid @ModelAttribute("qustnrQestnManageVO") QustnrQestnManageVO qustnrQestnManageVO,
 			BindingResult bindingResult,
-    		ModelMap model)
-    throws Exception {
+    		ModelMap model) {
     	// 0. Spring Security 사용자권한 처리
     	Boolean isAuthenticated = EgovUserDetailsHelper.isAuthenticated();
     	if(!isAuthenticated) {
@@ -275,7 +271,16 @@ public class EgovQustnrQestnManageController {
 
 		String sLocationUrl = "/uss/olp/qqm/EgovQustnrQestnManageModify";
 
+		// 등록자 본인만 수정 가능
+		EgovOwnerAuthUtil.assertOwner(EgovOwnerAuthUtil.frstRegisterIdOf(egovQustnrQestnManageService.selectQustnrQestnManageDetail(qustnrQestnManageVO)));
+
 		String sCmd = commandMap.get("cmd") == null ? "" : (String)commandMap.get("cmd");
+
+		// 초기 페이지 로드 시에는 검증 에러 무시
+		if (!"save".equals(sCmd)) {
+			bindingResult = new BeanPropertyBindingResult(qustnrQestnManageVO, "qustnrQestnManageVO");
+			model.addAttribute(BindingResult.MODEL_KEY_PREFIX + "qustnrQestnManageVO", bindingResult);
+		}
 
      	//공통코드 질문유형 조회
     	ComDefaultCodeVO voComCode = new ComDefaultCodeVO();
@@ -283,8 +288,7 @@ public class EgovQustnrQestnManageController {
     	model.addAttribute("cmmCode018", cmmUseService.selectCmmCodeDetail(voComCode));
 
         if(sCmd.equals("save")){
-    		//서버  validate 체크
-            beanValidator.validate(qustnrQestnManageVO, bindingResult);
+
     		if (bindingResult.hasErrors()){
             	//설문제목가져오기
             	String sQestnrId = commandMap.get("qestnrId") == null ? "" : (String)commandMap.get("qestnrId");
@@ -331,16 +335,15 @@ public class EgovQustnrQestnManageController {
 	 * @param bindingResult
 	 * @param model
 	 * @return "/uss/olp/qqm/EgovQustnrQestnManageRegist"
-	 * @throws Exception
 	 */
+	@RequireAdmin
 	@RequestMapping(value="/uss/olp/qqm/EgovQustnrQestnManageRegist.do")
 	public String QustnrQestnManageRegist(
 			@ModelAttribute("searchVO") ComDefaultVO searchVO,
 			@RequestParam Map <String, Object> commandMap,
-			@ModelAttribute("qustnrQestnManageVO") QustnrQestnManageVO qustnrQestnManageVO,
+			@Valid @ModelAttribute("qustnrQestnManageVO") QustnrQestnManageVO qustnrQestnManageVO,
 			BindingResult bindingResult,
-    		ModelMap model)
-    throws Exception {
+    		ModelMap model) {
     	// 0. Spring Security 사용자권한 처리
     	Boolean isAuthenticated = EgovUserDetailsHelper.isAuthenticated();
     	if(!isAuthenticated) {
@@ -356,6 +359,12 @@ public class EgovQustnrQestnManageController {
 		String sCmd = commandMap.get("cmd") == null ? "" : (String)commandMap.get("cmd");
 		LOGGER.info("cmd => {}", sCmd);
 
+		// 초기 페이지 로드 시에는 검증 에러 무시
+		if (!"save".equals(sCmd)) {
+			bindingResult = new BeanPropertyBindingResult(qustnrQestnManageVO, "qustnrQestnManageVO");
+			model.addAttribute(BindingResult.MODEL_KEY_PREFIX + "qustnrQestnManageVO", bindingResult);
+		}
+
      	//공통코드 질문유형 조회
     	ComDefaultCodeVO voComCode = new ComDefaultCodeVO();
     	voComCode.setCodeId("COM018");
@@ -363,8 +372,6 @@ public class EgovQustnrQestnManageController {
 
         if(sCmd.equals("save")){
 
-    		//서버  validate 체크
-            beanValidator.validate(qustnrQestnManageVO, bindingResult);
     		if (bindingResult.hasErrors()){
             	//설문제목가져오기
             	String sQestnrId = commandMap.get("qestnrId") == null ? "" : (String)commandMap.get("qestnrId");

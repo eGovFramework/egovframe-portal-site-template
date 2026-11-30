@@ -1,10 +1,9 @@
 package egovframework.let.cop.bbs.service.impl;
+import org.egovframe.rte.psl.dataaccess.EgovAbstractMapper;
+import org.springframework.stereotype.Repository;
+
 import egovframework.let.cop.bbs.service.BoardMaster;
 import egovframework.let.cop.bbs.service.BoardMasterVO;
-
-import org.egovframe.rte.psl.dataaccess.EgovAbstractMapper;
-
-import org.springframework.stereotype.Repository;
 
 /**
  * 2단계 기능 추가 (댓글관리, 만족도조사) 관리를 위한 데이터 접근 클래스
@@ -31,7 +30,7 @@ public class BBSAddedOptionsDAO extends EgovAbstractMapper {
      * 
      * @param BoardMaster
      */
-    public int insertAddedOptionsInf(BoardMaster boardMaster) throws Exception {
+    public int insertAddedOptionsInf(BoardMaster boardMaster) {
 	return insert("BBSAddedOptionsDAO.insertAddedOptionsInf", boardMaster);
     }
     
@@ -40,7 +39,7 @@ public class BBSAddedOptionsDAO extends EgovAbstractMapper {
      * 
      * @param BoardMasterVO
      */
-    public BoardMasterVO selectAddedOptionsInf(BoardMaster vo) throws Exception {
+    public BoardMasterVO selectAddedOptionsInf(BoardMaster vo) {
 	return (BoardMasterVO)selectOne("BBSAddedOptionsDAO.selectAddedOptionsInf", vo);
     }
     
@@ -49,7 +48,7 @@ public class BBSAddedOptionsDAO extends EgovAbstractMapper {
      * 
      * @param BoardMaster
      */
-    public void updateAddedOptionsInf(BoardMaster boardMaster) throws Exception {
+    public void updateAddedOptionsInf(BoardMaster boardMaster) {
 	update("BBSAddedOptionsDAO.updateAddedOptionsInf", boardMaster);
     }
 }

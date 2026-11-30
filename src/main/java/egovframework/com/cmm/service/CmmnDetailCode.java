@@ -2,6 +2,10 @@ package egovframework.com.cmm.service;
 
 import java.io.Serializable;
 
+import org.egovframe.rte.ptl.reactive.validation.EgovNullCheck;
+
+import javax.validation.constraints.Size;
+
 /**
  * 공통상세코드 모델 클래스
  * @author 공통서비스 개발팀 이중호
@@ -25,32 +29,41 @@ public class CmmnDetailCode implements Serializable {
 	/*
 	 * 코드ID
 	 */
-    private String codeId = "";
+	@EgovNullCheck
+	@Size(max = 6)
+    private String codeId;
 
     /*
      * 코드ID명
      */
-    private String codeIdNm = "";
+    private String codeIdNm;
 
     /*
      * 코드
      */
-	private String code = "";
+	@EgovNullCheck
+	@Size(max = 15)
+	private String code;
 
 	/*
 	 * 코드명
 	 */
-    private String codeNm = "";
+	@EgovNullCheck
+	@Size(max = 60)
+    private String codeNm;
 
     /*
      * 코드설명
      */
-    private String codeDc = "";
+	@EgovNullCheck
+	@Size(max = 200)
+    private String codeDc;
 
     /*
      * 사용여부
      */
-    private String useAt = "";
+	@EgovNullCheck
+    private String useAt;
 
     /*
      * 최초등록자ID
@@ -189,6 +202,5 @@ public class CmmnDetailCode implements Serializable {
 	public void setLastUpdusrId(String lastUpdusrId) {
 		this.lastUpdusrId = lastUpdusrId;
 	}
-
 
 }

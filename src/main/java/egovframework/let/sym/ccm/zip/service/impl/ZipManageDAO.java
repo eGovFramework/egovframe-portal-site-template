@@ -2,12 +2,11 @@ package egovframework.let.sym.ccm.zip.service.impl;
 
 import java.util.List;
 
+import org.egovframe.rte.psl.dataaccess.EgovAbstractMapper;
+import org.springframework.stereotype.Repository;
+
 import egovframework.let.sym.ccm.zip.service.Zip;
 import egovframework.let.sym.ccm.zip.service.ZipVO;
-
-import org.egovframe.rte.psl.dataaccess.EgovAbstractMapper;
-
-import org.springframework.stereotype.Repository;
 
 /**
  *
@@ -24,6 +23,7 @@ import org.springframework.stereotype.Repository;
  *  -------    --------    ---------------------------
  *   2009.04.01  이중호          최초 생성
  *   2011.08.31  JJY            경량환경 템플릿 커스터마이징버전 생성
+ *   2026.06.20  이백행          [2026년 컨트리뷰션] 불필요한 예외 제거
  *
  * </pre>
  */
@@ -33,35 +33,31 @@ public class ZipManageDAO extends EgovAbstractMapper {
 	/**
 	 * 우편번호를 삭제한다.
 	 * @param zip
-	 * @throws Exception
 	 */
-	public void deleteZip(Zip zip) throws Exception {
+	public void deleteZip(Zip zip) {
 		delete("ZipManageDAO.deleteZip", zip);
 	}
 
 	/**
 	 * 우편번호 전체를 삭제한다.
-	 * @throws Exception
 	 */
-	public void deleteAllZip() throws Exception {
+	public void deleteAllZip() {
 		delete("ZipManageDAO.deleteAllZip", new Object());
 	}
 
 	/**
 	 * 우편번호를 등록한다.
 	 * @param zip
-	 * @throws Exception
 	 */
-	public void insertZip(Zip zip) throws Exception {
+	public void insertZip(Zip zip) {
         insert("ZipManageDAO.insertZip", zip);
 	}
 
 	/**
 	 * 우편번호 엑셀파일을 등록한다.
 	 * @param zip
-	 * @throws Exception
 	 */
-	public void insertExcelZip() throws Exception {
+	public void insertExcelZip() {
 		delete("ZipManageDAO.deleteAllZip", new Object());
 	}
 
@@ -71,7 +67,7 @@ public class ZipManageDAO extends EgovAbstractMapper {
 	 * @param zip
 	 * @return Zip(우편번호)
 	 */
-	public Zip selectZipDetail(Zip zip) throws Exception {
+	public Zip selectZipDetail(Zip zip) {
 		return (Zip) selectOne("ZipManageDAO.selectZipDetail", zip);
 	}
 
@@ -80,9 +76,8 @@ public class ZipManageDAO extends EgovAbstractMapper {
 	 * 우편번호 목록을 조회한다.
      * @param searchVO
      * @return List(우편번호 목록)
-     * @throws Exception
      */
-    public List<?> selectZipList(ZipVO searchVO) throws Exception {
+    public List<?> selectZipList(ZipVO searchVO) {
         return selectList("ZipManageDAO.selectZipList", searchVO);
     }
 
@@ -91,16 +86,15 @@ public class ZipManageDAO extends EgovAbstractMapper {
      * @param searchVO
      * @return int(우편번호 총 갯수)
      */
-    public int selectZipListTotCnt(ZipVO searchVO) throws Exception {
+    public int selectZipListTotCnt(ZipVO searchVO) {
         return (Integer)selectOne("ZipManageDAO.selectZipListTotCnt", searchVO);
     }
 
 	/**
 	 * 우편번호를 수정한다.
 	 * @param zip
-	 * @throws Exception
 	 */
-	public void updateZip(Zip zip) throws Exception {
+	public void updateZip(Zip zip) {
 		update("ZipManageDAO.updateZip", zip);
 	}
 

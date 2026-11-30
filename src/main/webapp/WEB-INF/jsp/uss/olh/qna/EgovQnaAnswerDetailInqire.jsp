@@ -24,12 +24,12 @@
 	<meta charset="UTF-8">
 	<meta http-equiv="X-UA-Compatible" content="IE=edge">
 	<meta name="viewport" content="width=device-width, initial-scale=1.0">
-	<link rel="stylesheet" href="<c:url value='/'/>css/base.css">
-	<link rel="stylesheet" href="<c:url value='/'/>css/layout.css">
-	<link rel="stylesheet" href="<c:url value='/'/>css/component.css">
-	<link rel="stylesheet" href="<c:url value='/'/>css/page.css">
-	<script src="<c:url value='/'/>js/jquery-1.11.2.min.js"></script>
-	<script src="<c:url value='/'/>js/ui.js"></script>
+	<link rel="stylesheet" href="<c:url value='/css/base.css'/>">
+	<link rel="stylesheet" href="<c:url value='/css/layout.css'/>">
+	<link rel="stylesheet" href="<c:url value='/css/component.css'/>">
+	<link rel="stylesheet" href="<c:url value='/css/page.css'/>">
+	<script src="<c:url value='/js/jquery-3.7.1.min.js'/>"></script>
+	<script src="<c:url value='/js/ui.js'/>"></script>
 
 <script type="text/javaScript" language="javascript">
 
@@ -93,6 +93,7 @@ function fn_egov_updt_qnacnanswer(qaId){
                                 <!--// Location -->
 
 								<form name="QnaManageForm" action="<c:url value='/uss/olh/qnm/QnaCnAnswerUpdtView.do'/>" method="post">
+								<c:if test="${not empty _csrf}"><input type="hidden" name="${_csrf.parameterName}" value="${_csrf.token}"/></c:if>
 
                                 <h1 class="tit_1">포털서비스관리</h1>
 
@@ -244,7 +245,7 @@ function fn_egov_updt_qnacnanswer(qaId){
                                     </div>
 
                                     <div class="right_col btn1">
-                                        <%-- 26.08.20 조치 : 답변 작성은 관리자 기능이므로 관리자에게만 노출한다. --%>
+                                        <%-- 답변 작성은 관리자에게만 노출 --%>
                                         <c:if test="${adminAt == 'Y'}">
                                         <a href="#LINK" class="btn btn_blue_46 w_100" onclick="fn_egov_updt_qnacnanswer('<c:out value="${egovc:encrypt(result.qaId)}"/>'); return false;">답변</a><!-- 답변 -->
                                         </c:if>

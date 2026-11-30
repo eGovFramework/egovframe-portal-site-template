@@ -2,6 +2,15 @@ package egovframework.let.main.web;
 
 import java.util.Map;
 
+import org.egovframe.rte.fdl.security.userdetails.util.EgovUserDetailsHelper;
+import org.egovframe.rte.ptl.mvc.tags.ui.pagination.PaginationInfo;
+import org.springframework.stereotype.Controller;
+import org.springframework.ui.ModelMap;
+import org.springframework.web.bind.annotation.ModelAttribute;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.SessionAttributes;
+
 import egovframework.com.cmm.ComDefaultVO;
 import egovframework.com.cmm.LoginVO;
 import egovframework.let.cop.bbs.service.BoardVO;
@@ -11,19 +20,8 @@ import egovframework.let.sym.mnu.mpm.service.MenuManageVO;
 import egovframework.let.uss.olh.faq.service.EgovFaqManageService;
 import egovframework.let.uss.olh.faq.service.FaqManageDefaultVO;
 import egovframework.let.uss.olp.qri.service.EgovQustnrRespondInfoService;
-
-import org.egovframe.rte.fdl.security.userdetails.util.EgovUserDetailsHelper;
-import org.egovframe.rte.ptl.mvc.tags.ui.pagination.PaginationInfo;
-
 import javax.annotation.Resource;
 import javax.servlet.http.HttpServletRequest;
-
-import org.springframework.stereotype.Controller;
-import org.springframework.ui.ModelMap;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.ModelAttribute;
-import org.springframework.web.bind.annotation.RequestParam;
-import org.springframework.web.bind.annotation.SessionAttributes;
 
 /**
  * 템플릿 메인 페이지 컨트롤러 클래스(Sample 소스)
@@ -68,11 +66,9 @@ public class EgovMainController {
 	 *
 	 * @param request
 	 * @param commandMap
-	 * @exception Exception Exception
 	 */
 	@RequestMapping(value = "/cmm/forwardPage.do")
-	public String forwardPageWithMenuNo(HttpServletRequest request, @RequestParam Map<String, Object> commandMap)
-	  throws Exception{
+	public String forwardPageWithMenuNo(HttpServletRequest request, @RequestParam Map<String, Object> commandMap) {
 		return "";
 	}
 
@@ -82,11 +78,9 @@ public class EgovMainController {
 	 *
 	 * @param request
 	 * @param model
-	 * @exception Exception Exception
 	 */
 	@RequestMapping(value = "/cmm/main/mainPage.do")
-	public String getMgtMainPage(HttpServletRequest request, ModelMap model)
-	  throws Exception{
+	public String getMgtMainPage(HttpServletRequest request, ModelMap model) {
 		
 		// 공지사항 메인 컨텐츠 조회 시작 ---------------------------------
 		BoardVO boardVO = new BoardVO();
@@ -112,7 +106,7 @@ public class EgovMainController {
 		// 공지사항 메인컨텐츠 조회 끝 -----------------------------------
 
 		// 자유게시판 메인 컨텐츠 조회 시작 ---------------------------------
-		boardVO.setPageUnit(9);
+		boardVO.setPageUnit(5);
 		boardVO.setPageSize(10);
 		boardVO.setBbsId("BBSMSTR_BBBBBBBBBBBB");
 
@@ -172,18 +166,16 @@ public class EgovMainController {
      * Header Page를 조회한다.
      * @param menuManageVO MenuManageVO
      * @return 출력페이지정보 "EgovIncHeader"
-     * @exception Exception
      */
 	@RequestMapping(value="/sym/mms/EgovHeader.do")
     public String selectHeader(
     		@ModelAttribute("menuManageVO") MenuManageVO menuManageVO,
     		@RequestParam(value="flag", required=false) String flag,
-    		ModelMap model)
-            throws Exception {
+    		ModelMap model) {
 
-    	LoginVO user =
-    		EgovUserDetailsHelper.isAuthenticated()? (LoginVO)EgovUserDetailsHelper.getAuthenticatedUser():null;
-    	if(EgovUserDetailsHelper.isAuthenticated() && user!=null){
+		LoginVO user =  EgovUserDetailsHelper.isAuthenticated()? (LoginVO)EgovUserDetailsHelper.getAuthenticatedUser():null;
+
+		if(EgovUserDetailsHelper.isAuthenticated() && user!=null){
     		menuManageVO.setTmp_Id(user.getId());
         	menuManageVO.setTmp_Password(user.getPassword());
         	menuManageVO.setTmp_UserSe(user.getUserSe());
@@ -207,10 +199,9 @@ public class EgovMainController {
      * Footer Page를 조회한다.
      * @param 
      * @return 출력페이지정보 "EgovIncFooter"
-     * @exception Exception
      */
 	@RequestMapping(value="/sym/mms/EgovFooter.do")
-    public String selectFooter(ModelMap model) throws Exception {
+    public String selectFooter(ModelMap model) {
     	return "main/inc/EgovIncFooter";
     }
     
@@ -218,18 +209,26 @@ public class EgovMainController {
      * 좌측메뉴를 조회한다.
      * @param 
      * @return 출력페이지정보 "EgovIncLeftmenu"
-     * @exception Exception
      */
 	@RequestMapping(value="/sym/mms/EgovMenuLeft.do")
-    public String selectMenuLeft(ModelMap model) throws Exception {
+    public String selectMenuLeft(
+    		@ModelAttribute("menuManageVO") MenuManageVO menuManageVO,
+    		ModelMap model) {
 
-    	//LoginVO user = EgovUserDetailsHelper.isAuthenticated()? (LoginVO)EgovUserDetailsHelper.getAuthenticatedUser():null;
-
-    	//LoginVO user = (LoginVO)EgovUserDetailsHelper.getAuthenticatedUser();
-    	if(EgovUserDetailsHelper.isAuthenticated()){
-    		//인증된 경우 처리할 사항 추가 ...
-    		model.addAttribute("lastLogoutDateTime", "로그아웃 타임: 2021-08-12 11:30");
-    		//최근 로그아웃 시간 등에 대한 확보 후 메인 컨텐츠로 활용
+    	LoginVO user =
+    		EgovUserDetailsHelper.isAuthenticated()? (LoginVO)EgovUserDetailsHelper.getAuthenticatedUser():null;
+    	if(EgovUserDetailsHelper.isAuthenticated() && user!=null){
+    		menuManageVO.setTmp_Id(user.getId());
+        	menuManageVO.setTmp_Password(user.getPassword());
+        	menuManageVO.setTmp_UserSe(user.getUserSe());
+        	menuManageVO.setTmp_Name(user.getName());
+        	menuManageVO.setTmp_Email(user.getEmail());
+        	menuManageVO.setTmp_OrgnztId(user.getOrgnztId());
+        	menuManageVO.setTmp_UniqId(user.getUniqId());
+    		model.addAttribute("list_menulist", menuManageService.selectMainMenuLeft(menuManageVO));
+    	}else{
+    		menuManageVO.setAuthorCode("ROLE_ANONYMOUS");
+    		model.addAttribute("list_menulist", menuManageService.selectMainMenuLeftByAuthor(menuManageVO));
     	}
 
       	return "main/inc/EgovIncLeftmenu";
@@ -239,14 +238,12 @@ public class EgovMainController {
      * Head메뉴를 조회한다.
      * @param menuManageVO MenuManageVO
      * @return 출력페이지정보 "main_headG", "main_head"
-     * @exception Exception
      */
 	@RequestMapping(value="/sym/mms/EgovMainMenuHead.do")
     public String selectMainMenuHead(
     		@ModelAttribute("menuManageVO") MenuManageVO menuManageVO,
     		@RequestParam(value="flag", required=false) String flag,
-    		ModelMap model)
-            throws Exception {
+    		ModelMap model) {
 
     	LoginVO user =
     		EgovUserDetailsHelper.isAuthenticated()? (LoginVO)EgovUserDetailsHelper.getAuthenticatedUser():null;
@@ -281,16 +278,12 @@ public class EgovMainController {
      * @param menuManageVO MenuManageVO
      * @param vStartP      String
      * @return 출력페이지정보 "main_left"
-     * @exception Exception
      */
 	@RequestMapping(value="/sym/mms/EgovMainMenuLeft.do")
     public String selectMainMenuLeft(
-    		ModelMap model)
-            throws Exception {
+    		ModelMap model) {
 
-    	//LoginVO user = EgovUserDetailsHelper.isAuthenticated()? (LoginVO)EgovUserDetailsHelper.getAuthenticatedUser():null;
 
-    	//LoginVO user = (LoginVO)EgovUserDetailsHelper.getAuthenticatedUser();
     	if(EgovUserDetailsHelper.isAuthenticated()){
     		//인증된 경우 처리할 사항 추가 ...
     		model.addAttribute("lastLogoutDateTime", "로그아웃 타임: 2011-11-10 11:30");

@@ -1,35 +1,24 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <web-app id="WebApp_ID" version="3.1" xmlns="http://xmlns.jcp.org/xml/ns/javaee"
-		xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
-		xsi:schemaLocation="http://xmlns.jcp.org/xml/ns/javaee http://xmlns.jcp.org/xml/ns/javaee/web-app_3_1.xsd">
-    <display-name>egovframework.pst</display-name>
-    <filter>
-        <filter-name>encodingFilter</filter-name>
-        <filter-class>org.springframework.web.filter.CharacterEncodingFilter</filter-class>
-        <init-param>
-            <param-name>encoding</param-name>
-            <param-value>utf-8</param-value>
-        </init-param>
-    </filter>
-    <filter-mapping>
-        <filter-name>encodingFilter</filter-name>
-        <url-pattern>*.do</url-pattern>
-    </filter-mapping>
+	xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+	xsi:schemaLocation="http://xmlns.jcp.org/xml/ns/javaee http://xmlns.jcp.org/xml/ns/javaee/web-app_3_1.xsd">
 
+	<display-name>egovframework.pst</display-name>
 
-    
-    <!--
-		HTMLTagFilter의 경우는 파라미터에 대하여 XSS 오류 방지를 위한 변환을 처리합니다.
-		XSS 보안 위험 방지를 위하여 반드시 설정 하셔야 합니다.
-		(<c:out />의 경우 해당 뷰단의 사용한 곳에 한정하여 데이터 출력시 XSS 방지 처리가 됨)
-		
-		HTMLTagFilter 사용 시 multipart/form-data Request의 필터링을 위해 springMultipartFilter를 모든페이지에서 사용해야 합니다. 
-	-->
+	<filter>
+		<filter-name>encodingFilter</filter-name>
+		<filter-class>org.springframework.web.filter.CharacterEncodingFilter</filter-class>
+		<init-param>
+			<param-name>encoding</param-name>
+			<param-value>utf-8</param-value>
+		</init-param>
+	</filter>
+	<filter-mapping>
+		<filter-name>encodingFilter</filter-name>
+		<url-pattern>*.do</url-pattern>
+	</filter-mapping>
 
-	<!--
-		Tomcat의 경우 allowCasualMultipartParsing="true" 추가
-		<Context docBase="" path="/" reloadable="true" allowCasualMultipartParsing="true">
-	-->
+	<!-- 멀티파트 필터 : Root Context 의 filterMultipartResolver(EgovMultipartResolver, CommonsMultipartResolver) 사용 -->
 	<filter>
 		<display-name>springMultipartFilter</display-name>
 		<filter-name>springMultipartFilter</filter-name>
@@ -39,9 +28,8 @@
 		<filter-name>springMultipartFilter</filter-name>
 		<url-pattern>*.do</url-pattern>
 	</filter-mapping>
-   <!--
-		HTMLTagFilter 설정 부분
-	-->
+
+	<!-- XSS 방지 : 요청 파라미터 HTML 태그 변환 (필수) -->
 	<filter>
 		<filter-name>HTMLTagFilter</filter-name>
 		<filter-class>egovframework.com.cmm.filter.HTMLTagFilter</filter-class>
@@ -51,65 +39,112 @@
 		<url-pattern>*.do</url-pattern>
 	</filter-mapping>
 
-    <!-- security start -->
-    <filter>
-        <filter-name>springSecurityFilterChain</filter-name>
-        <filter-class>org.springframework.web.filter.DelegatingFilterProxy</filter-class>
-    </filter>
-    <filter-mapping>
-        <filter-name>springSecurityFilterChain</filter-name>
-        <url-pattern>/*</url-pattern>
-    </filter-mapping>
+	<!-- security start : Spring Security 필터 체인 (Root Context 의 context-security.xml) -->
+	<filter>
+		<filter-name>springSecurityFilterChain</filter-name>
+		<filter-class>org.springframework.web.filter.DelegatingFilterProxy</filter-class>
+	</filter>
+	<filter-mapping>
+		<filter-name>springSecurityFilterChain</filter-name>
+		<url-pattern>/*</url-pattern>
+	</filter-mapping>
 
-    <listener>
-        <listener-class>org.springframework.security.web.session.HttpSessionEventPublisher</listener-class>
-    </listener>
-    <!-- security end -->
+	<!-- 보안 응답 헤더를 화면 처리 전에 기록 : JSP 가 c:import 로 내부 화면을 include 하면 Spring Security 의 보안 헤더가 누락되므로
+		springSecurityFilterChain 다음에 적용한다. 값은 context-security.xml(egov-security:config) 의 sniff, xframeOptions, xssProtection 과 동일하게 유지 -->
+	<filter>
+		<filter-name>egovSecurityHeaderFilter</filter-name>
+		<filter-class>egovframework.com.cmm.filter.EgovSecurityHeaderFilter</filter-class>
+		<init-param>
+			<param-name>sniff</param-name>
+			<param-value>true</param-value>
+		</init-param>
+		<init-param>
+			<param-name>xframeOptions</param-name>
+			<param-value>SAMEORIGIN</param-value>
+		</init-param>
+		<init-param>
+			<param-name>xssProtection</param-name>
+			<param-value>true</param-value>
+		</init-param>
+	</filter>
+	<filter-mapping>
+		<filter-name>egovSecurityHeaderFilter</filter-name>
+		<url-pattern>/*</url-pattern>
+	</filter-mapping>
 
-    <context-param>
-        <param-name>contextConfigLocation</param-name>
-        <param-value>classpath*:egovframework/spring/com/context-*.xml</param-value>
-    </context-param>
+	<!-- 허용 목록(permitAllList) 외 URL 은 로그인 필요 : 실행환경 4.3.x 는 DB 롤 패턴에 없는 URL 을 공개 자원으로 처리하므로
+		5.1.0(egov-security-config.properties 의 permitAllList, 그 외 인증 필요)과 동일한 기본 정책을 적용한다.
+		springSecurityFilterChain 다음에 등록하며, loginUrl 은 context-security.xml 의 loginUrl 과 동일하게 유지 -->
+	<filter>
+		<filter-name>egovAuthenticatedAccessFilter</filter-name>
+		<filter-class>egovframework.com.cmm.filter.EgovAuthenticatedAccessFilter</filter-class>
+		<init-param>
+			<param-name>loginUrl</param-name>
+			<param-value>/uat/uia/egovLoginUsr.do</param-value>
+		</init-param>
+		<init-param>
+			<param-name>permitAllList</param-name>
+			<param-value>/css/**, /html/**, /images/**, /js/**, /resource/**, /uat/uia/egovLoginUsr.do, /uat/uia/actionLogin.do, /sym/mms/**, /cmm/main/**, /uss/umt/cmm/**, /uss/umt/EgovIdDplctCnfirmView.do, /sym/cmm/EgovCcmZipSearchPopup.do, /sym/cmm/EgovCcmZipSearchList.do</param-value>
+		</init-param>
+	</filter>
+	<filter-mapping>
+		<filter-name>egovAuthenticatedAccessFilter</filter-name>
+		<url-pattern>/*</url-pattern>
+	</filter-mapping>
 
-    <listener>
-        <listener-class>org.springframework.web.context.ContextLoaderListener</listener-class>
-    </listener>
+	<listener>
+		<listener-class>org.springframework.security.web.session.HttpSessionEventPublisher</listener-class>
+	</listener>
+	<!-- security end -->
 
-    <servlet>
-        <servlet-name>action</servlet-name>
-        <servlet-class>org.springframework.web.servlet.DispatcherServlet</servlet-class>
-        <init-param>
-            <param-name>contextConfigLocation</param-name>
-            <param-value>/WEB-INF/config/egovframework/springmvc/*.xml</param-value>
-        </init-param>
-        <load-on-startup>1</load-on-startup>
-    </servlet>
-    <servlet-mapping>
-        <servlet-name>action</servlet-name>
-        <url-pattern>*.do</url-pattern>
-    </servlet-mapping>
+	<context-param>
+		<param-name>contextConfigLocation</param-name>
+		<param-value>classpath*:egovframework/spring/com/context-*.xml</param-value>
+	</context-param>
 
-    <welcome-file-list>
-        <welcome-file>index.jsp</welcome-file>
-    </welcome-file-list>
-    <login-config>
-        <auth-method>BASIC</auth-method>
-    </login-config>
+	<listener>
+		<listener-class>org.springframework.web.context.ContextLoaderListener</listener-class>
+	</listener>
 
-    <session-config>
-        <session-timeout>600</session-timeout>
-    </session-config>
+	<servlet>
+		<servlet-name>action</servlet-name>
+		<servlet-class>org.springframework.web.servlet.DispatcherServlet</servlet-class>
+		<init-param>
+			<param-name>contextConfigLocation</param-name>
+			<param-value>/WEB-INF/config/egovframework/springmvc/*.xml</param-value>
+		</init-param>
+		<load-on-startup>1</load-on-startup>
+	</servlet>
+	<servlet-mapping>
+		<servlet-name>action</servlet-name>
+		<url-pattern>*.do</url-pattern>
+	</servlet-mapping>
 
-    <error-page>
-        <exception-type>java.lang.Throwable</exception-type>
-        <location>/common/error.jsp</location>
-    </error-page>
-    <error-page>
-        <error-code>404</error-code>
-        <location>/common/error.jsp</location>
-    </error-page>
-    <error-page>
-        <error-code>500</error-code>
-        <location>/common/error.jsp</location>
-    </error-page>
+	<welcome-file-list>
+		<welcome-file>index.jsp</welcome-file>
+	</welcome-file-list>
+
+	<session-config>
+		<session-timeout>60</session-timeout>
+		<cookie-config>
+			<http-only>true</http-only>
+			<!-- 로컬 HTTP 개발용 false, 운영(HTTPS)은 true 로 변경 -->
+			<secure>false</secure>
+		</cookie-config>
+		<tracking-mode>COOKIE</tracking-mode>
+	</session-config>
+
+	<error-page>
+		<exception-type>java.lang.Throwable</exception-type>
+		<location>/common/error.jsp</location>
+	</error-page>
+	<error-page>
+		<error-code>404</error-code>
+		<location>/common/error.jsp</location>
+	</error-page>
+	<error-page>
+		<error-code>500</error-code>
+		<location>/common/error.jsp</location>
+	</error-page>
+
 </web-app>

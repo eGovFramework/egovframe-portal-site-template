@@ -3,6 +3,20 @@ package egovframework.let.uss.olp.qri.web;
 import java.util.List;
 import java.util.Map;
 
+import org.egovframe.rte.fdl.property.EgovPropertyService;
+import org.egovframe.rte.fdl.security.userdetails.util.EgovUserDetailsHelper;
+import org.egovframe.rte.ptl.mvc.tags.ui.pagination.PaginationInfo;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.stereotype.Controller;
+import org.springframework.ui.ModelMap;
+import org.springframework.validation.BeanPropertyBindingResult;
+import org.springframework.validation.BindingResult;
+import org.springframework.web.bind.annotation.ModelAttribute;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+
 import egovframework.com.cmm.ComDefaultCodeVO;
 import egovframework.com.cmm.ComDefaultVO;
 import egovframework.com.cmm.EgovMessageSource;
@@ -13,26 +27,10 @@ import egovframework.let.uss.olp.qri.service.QustnrRespondInfoVO;
 import egovframework.let.uss.olp.qri.util.EgovQustnrRespondInfoAuthUtil;
 import egovframework.let.uss.olp.qrm.service.EgovQustnrRespondManageService;
 import egovframework.let.uss.olp.qrm.service.QustnrRespondManageVO;
-
-import org.egovframe.rte.fdl.property.EgovPropertyService;
-import org.egovframe.rte.fdl.security.userdetails.util.EgovUserDetailsHelper;
-import org.egovframe.rte.ptl.mvc.tags.ui.pagination.PaginationInfo;
-
 import javax.annotation.Resource;
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
-
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.stereotype.Controller;
-import org.springframework.ui.ModelMap;
-import org.springframework.validation.BindingResult;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.ModelAttribute;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestParam;
-import org.springmodules.validation.commons.DefaultBeanValidator;
+import javax.validation.Valid;
 
 /**
  * 설문조사 Controller Class 구현
@@ -56,9 +54,6 @@ import org.springmodules.validation.commons.DefaultBeanValidator;
 public class EgovQustnrRespondInfoController {
 
 	private static final Logger LOGGER = LoggerFactory.getLogger(EgovQustnrRespondInfoController.class);
-
-	@Autowired
-	private DefaultBeanValidator beanValidator;
 
 	/** EgovMessageSource */
 	@Resource(name = "egovMessageSource")
@@ -85,17 +80,17 @@ public class EgovQustnrRespondInfoController {
 	 * @param commandMap
 	 * @param model
 	 * @return "/uss/olp/mgt/template/template"
-	 * @throws Exception
 	 */
 	@RequestMapping(value = "/uss/olp/qri/template/template.do")
 	public String EgovQustnrRespondInfoManageTemplate(@ModelAttribute("searchVO") ComDefaultVO searchVO,
-			HttpServletRequest request, @RequestParam Map<String, Object> commandMap, ModelMap model) throws Exception {
+			HttpServletRequest request, @RequestParam Map<String, Object> commandMap, ModelMap model) {
 
+		// templateUrl 은 설문템플릿 뷰 네임스페이스 값만 허용 (forward:/redirect: 우회 방지)
 		String sTemplateUrl = (String) commandMap.get("templateUrl");
+		if (!isSafeTemplateView(sTemplateUrl)) {
+			sTemplateUrl = DEFAULT_TEMPLATE_VIEW;
+		}
 
-		// log.debug("qestnrId=>" + commandMap.get("qestnrId"));
-		// log.debug("qestnrTmplatId=>" + commandMap.get("qestnrTmplatId"));
-		// log.debug("templateUrl=>" + commandMap.get("templateUrl"));
 
 		// 설문템플릿정보
 		model.addAttribute("QustnrTmplatManage", egovQustnrRespondInfoService.selectQustnrTmplatManage(commandMap));
@@ -123,8 +118,8 @@ public class EgovQustnrRespondInfoController {
 		model.addAttribute("qestnrStatistic2",
 				egovQustnrRespondInfoService.selectQustnrRespondInfoManageStatistics2(commandMap));
 
-		// 이전 주소
-		model.addAttribute("returnUrl", request.getHeader("REFERER"));
+		// 이전 주소 : 내부 상대경로만 허용 (XSS·오픈 리다이렉트 방지)
+		model.addAttribute("returnUrl", sanitizeReturnUrl(request.getHeader("REFERER")));
 
 		return sTemplateUrl;
 	}
@@ -137,11 +132,10 @@ public class EgovQustnrRespondInfoController {
 	 * @param commandMap
 	 * @param model
 	 * @return "/uss/olp/qnn/EgovQustnrRespondInfoManageStatistics"
-	 * @throws Exception
 	 */
 	@RequestMapping(value = "/uss/olp/qnn/EgovQustnrRespondInfoManageStatistics.do")
 	public String EgovQustnrRespondInfoManageStatistics(@ModelAttribute("searchVO") ComDefaultVO searchVO,
-			HttpServletRequest request, @RequestParam Map<String, Object> commandMap, ModelMap model) throws Exception {
+			HttpServletRequest request, @RequestParam Map<String, Object> commandMap, ModelMap model) {
 
 		String sLocationUrl = "/uss/olp/qnn/EgovQustnrRespondInfoManageStatistics";
 
@@ -168,8 +162,8 @@ public class EgovQustnrRespondInfoController {
 		model.addAttribute("qestnrStatistic2",
 				egovQustnrRespondInfoService.selectQustnrRespondInfoManageStatistics2(commandMap));
 
-		// 이전 주소
-		model.addAttribute("returnUrl", request.getHeader("REFERER"));
+		// 이전 주소 : 내부 상대경로만 허용 (XSS·오픈 리다이렉트 방지)
+		model.addAttribute("returnUrl", sanitizeReturnUrl(request.getHeader("REFERER")));
 
 		return sLocationUrl;
 	}
@@ -183,12 +177,11 @@ public class EgovQustnrRespondInfoController {
 	 * @param commandMap
 	 * @param model
 	 * @return "/uss/olp/qnn/EgovQustnrRespondInfoManageList"
-	 * @throws Exception
 	 */
 	@RequestMapping(value = "/uss/olp/qnn/EgovQustnrRespondInfoManageList.do")
 	public String EgovQustnrRespondInfoManageList(@ModelAttribute("searchVO") ComDefaultVO searchVO,
 			HttpServletRequest request, HttpServletResponse response, @RequestParam Map<String, Object> commandMap,
-			ModelMap model) throws Exception {
+			ModelMap model) {
 		// 메인화면에서 넘어온 경우 메뉴 갱신을 위해 추가
 		request.getSession().setAttribute("menuNo", "4000000");
 		/** EgovPropertyService.sample */
@@ -226,11 +219,10 @@ public class EgovQustnrRespondInfoController {
 	 * @param commandMap
 	 * @param model
 	 * @return "/uss/olp/qnn/EgovQustnrRespondInfoManageRegist"
-	 * @throws Exception
 	 */
 	@RequestMapping(value = "/uss/olp/qnn/EgovQustnrRespondInfoManageRegist.do")
 	public String EgovQustnrRespondInfoManageRegist(@ModelAttribute("searchVO") ComDefaultVO searchVO,
-			@RequestParam Map<String, Object> commandMap, ModelMap model) throws Exception {
+			@RequestParam Map<String, Object> commandMap, ModelMap model) {
 		// 0. Spring Security 사용자권한 처리
 		Boolean isAuthenticated = EgovUserDetailsHelper.isAuthenticated();
 		if (!isAuthenticated) {
@@ -247,17 +239,14 @@ public class EgovQustnrRespondInfoController {
 		String sLocationUrl = "/uss/olp/qnn/EgovQustnrRespondInfoManageRegist";
 
 		String sCmd = commandMap.get("cmd") == null ? "" : (String) commandMap.get("cmd");
-		// log.info("cmd =>" + sCmd);
 
 		// 성별코드조회
 		ComDefaultCodeVO voComCode = new ComDefaultCodeVO();
 		voComCode.setCodeId("COM014");
-		// List listComCode = cmmUseService.selectCmmCodeDetail(voComCode);
 		model.addAttribute("comCode014", cmmUseService.selectCmmCodeDetail(voComCode));
 
 		// 직업코드조회
 		voComCode.setCodeId("COM034");
-		// listComCode = cmmUseService.selectCmmCodeDetail(voComCode);
 		model.addAttribute("comCode034", cmmUseService.selectCmmCodeDetail(voComCode));
 
 		if (sCmd.equals("save")) {
@@ -298,7 +287,6 @@ public class EgovQustnrRespondInfoController {
 						} else {
 							String[] arrVal = (String[]) commandMap.get(key);
 							for (int g = 0; g < arrVal.length; g++) {
-								// ("QQESTN arr :" + arrVal[g]);
 								QustnrRespondInfoVO qustnrRespondInfoVO = new QustnrRespondInfoVO();
 
 								qustnrRespondInfoVO.setQestnrTmplatId((String) commandMap.get("qestnrTmplatId"));
@@ -406,12 +394,11 @@ public class EgovQustnrRespondInfoController {
 	 * @param qustnrRespondInfoVO
 	 * @param model
 	 * @return "/uss/olp/qri/EgovQustnrRespondInfoList"
-	 * @throws Exception
 	 */
 	@RequestMapping(value = "/uss/olp/qri/EgovQustnrRespondInfoList.do")
 	public String EgovQustnrRespondInfoList(@ModelAttribute("searchVO") ComDefaultVO searchVO,
 			HttpServletRequest request, @RequestParam Map<String, Object> commandMap,
-			QustnrRespondInfoVO qustnrRespondInfoVO, ModelMap model) throws Exception {
+			QustnrRespondInfoVO qustnrRespondInfoVO, ModelMap model) {
 
 		// 0. Spring Security 사용자권한 처리
 		Boolean isAuthenticated = EgovUserDetailsHelper.isAuthenticated();
@@ -471,12 +458,10 @@ public class EgovQustnrRespondInfoController {
 	 * @param commandMap
 	 * @param model
 	 * @return
-	 * @throws Exception
 	 */
 	@RequestMapping(value = "/uss/olp/qri/EgovQustnrRespondInfoDetail.do")
 	public String EgovQustnrRespondInfoDetail(@ModelAttribute("searchVO") ComDefaultVO searchVO,
-			QustnrRespondInfoVO qustnrRespondInfoVO, @RequestParam Map<String, Object> commandMap, ModelMap model)
-			throws Exception {
+			QustnrRespondInfoVO qustnrRespondInfoVO, @RequestParam Map<String, Object> commandMap, ModelMap model) {
 
 		if (!EgovUserDetailsHelper.isAuthenticated()) {
 			model.addAttribute("message", egovMessageSource.getMessage("fail.common.login"));
@@ -497,11 +482,10 @@ public class EgovQustnrRespondInfoController {
 	 * @param qustnrRespondInfoVO
 	 * @param model
 	 * @return "redirect:/uss/olp/qri/EgovQustnrRespondInfoList.do"
-	 * @throws Exception
 	 */
 	@PostMapping(value = "/uss/olp/qri/EgovQustnrRespondInfoDelete.do")
 	public String EgovQustnrRespondInfoDelete(@ModelAttribute("searchVO") ComDefaultVO searchVO,
-			QustnrRespondInfoVO qustnrRespondInfoVO, ModelMap model) throws Exception {
+			QustnrRespondInfoVO qustnrRespondInfoVO, ModelMap model) {
 
 		if (!EgovUserDetailsHelper.isAuthenticated()) {
 			model.addAttribute("message", egovMessageSource.getMessage("fail.common.login"));
@@ -520,9 +504,8 @@ public class EgovQustnrRespondInfoController {
 	 * 응답자결과(설문조사)의 소유자(또는 관리자)만 접근할 수 있도록 검증한다 (IDOR 방지).
 	 *
 	 * @param qustnrRespondInfoVO
-	 * @throws Exception
 	 */
-	private void assertCanAccessRespondInfo(QustnrRespondInfoVO qustnrRespondInfoVO) throws Exception {
+	private void assertCanAccessRespondInfo(QustnrRespondInfoVO qustnrRespondInfoVO) {
 		String ownerId = egovQustnrRespondInfoService.selectFrstRegisterIdByRespondId(qustnrRespondInfoVO);
 		QustnrRespondInfoVO authVo = new QustnrRespondInfoVO();
 		authVo.setFrstRegisterId(ownerId);
@@ -539,13 +522,12 @@ public class EgovQustnrRespondInfoController {
 	 * @param bindingResult
 	 * @param model
 	 * @return "/uss/olp/qri/EgovQustnrRespondInfoModify"
-	 * @throws Exception
 	 */
 	@RequestMapping(value = "/uss/olp/qri/EgovQustnrRespondInfoModify.do")
 	public String QustnrRespondInfoModify(@ModelAttribute("searchVO") ComDefaultVO searchVO,
 			@RequestParam Map<String, Object> commandMap, HttpServletRequest request,
-			@ModelAttribute("qustnrRespondInfoVO") QustnrRespondInfoVO qustnrRespondInfoVO, BindingResult bindingResult,
-			ModelMap model) throws Exception {
+			@Valid @ModelAttribute("qustnrRespondInfoVO") QustnrRespondInfoVO qustnrRespondInfoVO, BindingResult bindingResult,
+			ModelMap model) {
 
 		// 0. Spring Security 사용자권한 처리
 		Boolean isAuthenticated = EgovUserDetailsHelper.isAuthenticated();
@@ -564,9 +546,14 @@ public class EgovQustnrRespondInfoController {
 
 		String sCmd = commandMap.get("cmd") == null ? "" : (String) commandMap.get("cmd");
 
+		// 초기 페이지 로드 시에는 검증 에러 무시
+		if (!"save".equals(sCmd)) {
+			bindingResult = new BeanPropertyBindingResult(qustnrRespondInfoVO, "qustnrRespondInfoVO");
+			model.addAttribute(BindingResult.MODEL_KEY_PREFIX + "qustnrRespondInfoVO", bindingResult);
+		}
+
 		if (sCmd.equals("save")) {
-			// 서버 validate 체크
-			beanValidator.validate(qustnrRespondInfoVO, bindingResult);
+
 			if (bindingResult.hasErrors()) {
 				return sLocationUrl;
 			}
@@ -598,13 +585,12 @@ public class EgovQustnrRespondInfoController {
 	 * @param bindingResult
 	 * @param model
 	 * @return "/uss/olp/qri/EgovQustnrRespondInfoRegist"
-	 * @throws Exception
 	 */
 	@RequestMapping(value = "/uss/olp/qri/EgovQustnrRespondInfoRegist.do")
 	public String QustnrRespondInfoRegist(@ModelAttribute("searchVO") ComDefaultVO searchVO,
 			@RequestParam Map<String, String> commandMap, HttpServletRequest request,
-			@ModelAttribute("qustnrRespondInfoVO") QustnrRespondInfoVO qustnrRespondInfoVO, BindingResult bindingResult,
-			ModelMap model) throws Exception {
+			@Valid @ModelAttribute("qustnrRespondInfoVO") QustnrRespondInfoVO qustnrRespondInfoVO, BindingResult bindingResult,
+			ModelMap model) {
 		// 0. Spring Security 사용자권한 처리
 		Boolean isAuthenticated = EgovUserDetailsHelper.isAuthenticated();
 		if (!isAuthenticated) {
@@ -623,9 +609,14 @@ public class EgovQustnrRespondInfoController {
 		String sCmd = commandMap.get("cmd") == null ? "" : (String) commandMap.get("cmd");
 		LOGGER.info("cmd => {}", sCmd);
 
+		// 초기 페이지 로드 시에는 검증 에러 무시
+		if (!"save".equals(sCmd)) {
+			bindingResult = new BeanPropertyBindingResult(qustnrRespondInfoVO, "qustnrRespondInfoVO");
+			model.addAttribute(BindingResult.MODEL_KEY_PREFIX + "qustnrRespondInfoVO", bindingResult);
+		}
+
 		if (sCmd.equals("save")) {
-			// 서버 validate 체크
-			beanValidator.validate(qustnrRespondInfoVO, bindingResult);
+
 			if (bindingResult.hasErrors()) {
 				return sLocationUrl;
 			}
@@ -639,5 +630,45 @@ public class EgovQustnrRespondInfoController {
 		}
 
 		return sLocationUrl;
+	}
+
+	/** 설문 템플릿 조회 실패 시 사용할 기본(유일) 템플릿 뷰 */
+	private static final String DEFAULT_TEMPLATE_VIEW = "/uss/olp/qri/template/template";
+
+	/**
+	 * templateUrl이 forward:/redirect: 등 뷰 접두사나 콜론(스킴), 상위 경로 이동 없이
+	 * 설문템플릿 뷰 네임스페이스 내부를 가리키는 값인지 검증한다.
+	 *
+	 * @param viewName 검증할 뷰 이름
+	 * @return 안전한 내부 템플릿 뷰이면 true
+	 */
+	private boolean isSafeTemplateView(String viewName) {
+		if (viewName == null) {
+			return false;
+		}
+		String trimmed = viewName.trim();
+		if (trimmed.isEmpty() || trimmed.contains(":") || trimmed.contains("..")) {
+			return false;
+		}
+		return trimmed.startsWith("/uss/olp/qri/template/") || trimmed.startsWith("/uss/olp/mgt/template/");
+	}
+
+	/**
+	 * Referer 헤더 값을 JS 문자열(location.href)로 그대로 노출해도 안전한 내부 상대경로인
+	 * 경우에만 반환한다. 외부 URL, 프로토콜 상대경로, javascript:/data: 등 스킴 URI는 차단한다.
+	 *
+	 * @param referer 요청의 Referer 헤더 값
+	 * @return 안전한 내부 경로이면 그대로, 아니면 빈 문자열
+	 */
+	private String sanitizeReturnUrl(String referer) {
+		if (referer == null) {
+			return "";
+		}
+		String trimmed = referer.trim();
+		if (trimmed.isEmpty() || !trimmed.startsWith("/") || trimmed.startsWith("//")
+				|| trimmed.startsWith("/\\") || trimmed.contains(":")) {
+			return "";
+		}
+		return trimmed;
 	}
 }

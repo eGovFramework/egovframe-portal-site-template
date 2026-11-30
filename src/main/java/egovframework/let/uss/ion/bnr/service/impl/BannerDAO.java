@@ -2,13 +2,12 @@ package egovframework.let.uss.ion.bnr.service.impl;
 
 import java.util.List;
 
+import org.egovframe.rte.psl.dataaccess.EgovAbstractMapper;
+import org.springframework.stereotype.Repository;
+
 import egovframework.com.cmm.service.FileVO;
 import egovframework.let.uss.ion.bnr.service.Banner;
 import egovframework.let.uss.ion.bnr.service.BannerVO;
-
-import org.egovframe.rte.psl.dataaccess.EgovAbstractMapper;
-
-import org.springframework.stereotype.Repository;
 /**
  * 배너에 대한 DAO 클래스를 정의한다.
  * 배너에 대한 등록, 수정, 삭제, 조회, 반영확인 기능을 제공한다.
@@ -35,9 +34,8 @@ public class BannerDAO extends EgovAbstractMapper {
 	 * 배너를 관리하기 위해 등록된 배너목록을 조회한다.
 	 * @param bannerVO - 배너 Vo
 	 * @return List - 배너 목록
-	 * @exception Exception
 	 */
-	public List<BannerVO> selectBannerList(BannerVO bannerVO) throws Exception {
+	public List<BannerVO> selectBannerList(BannerVO bannerVO) {
 		return selectList("bannerDAO.selectBannerList", bannerVO);
 	}
 
@@ -45,9 +43,8 @@ public class BannerDAO extends EgovAbstractMapper {
 	 * 배너목록 총 갯수를 조회한다.
 	 * @param bannerVO BannerVO
 	 * @return int
-	 * @exception Exception
 	 */
-    public int selectBannerListTotCnt(BannerVO bannerVO) throws Exception {
+    public int selectBannerListTotCnt(BannerVO bannerVO) {
         return (Integer)selectOne("bannerDAO.selectBannerListTotCnt", bannerVO);
     }
 
@@ -58,7 +55,7 @@ public class BannerDAO extends EgovAbstractMapper {
 	 *
 	 * @param bannerVO
 	 */
-	public BannerVO selectBanner(BannerVO bannerVO) throws Exception {
+	public BannerVO selectBanner(BannerVO bannerVO) {
 		return (BannerVO) selectOne("bannerDAO.selectBanner", bannerVO);
 	}
 
@@ -66,7 +63,7 @@ public class BannerDAO extends EgovAbstractMapper {
 	 * 배너정보를 신규로 등록한다.
 	 * @param banner - 배너 model
 	 */
-	public void insertBanner(Banner banner) throws Exception {
+	public void insertBanner(Banner banner) {
 		insert("bannerDAO.insertBanner", banner);
 	}
 
@@ -74,7 +71,7 @@ public class BannerDAO extends EgovAbstractMapper {
 	 * 기 등록된 배너정보를 수정한다.
 	 * @param banner - 배너 model
 	 */
-	public void updateBanner(Banner banner) throws Exception {
+	public void updateBanner(Banner banner) {
         update("bannerDAO.updateBanner", banner);
 	}
 
@@ -84,7 +81,7 @@ public class BannerDAO extends EgovAbstractMapper {
 	 *
 	 * @param banner
 	 */
-	public void deleteBanner(Banner banner) throws Exception {
+	public void deleteBanner(Banner banner) {
 		delete("bannerDAO.deleteBanner", banner);
 	}
 
@@ -93,7 +90,7 @@ public class BannerDAO extends EgovAbstractMapper {
 	 * @param banner - 배너 model
 	 * @return FileVO - 파일 VO
 	 */
-	public FileVO selectBannerFile(Banner banner) throws Exception {
+	public FileVO selectBannerFile(Banner banner) {
 		return (FileVO) selectOne("bannerDAO.selectBannerFile", banner);
 	}
 
@@ -101,9 +98,8 @@ public class BannerDAO extends EgovAbstractMapper {
 	 * 배너가 특정화면에 반영된 결과를 조회한다.
 	 * @param bannerVO - 배너 VO
 	 * @return BannerVO - 배너 VO
-	 * @exception Exception
 	 */
-	public List<BannerVO> selectBannerResult(BannerVO bannerVO) throws Exception {
+	public List<BannerVO> selectBannerResult(BannerVO bannerVO) {
 		return selectList("bannerDAO.selectBannerResult", bannerVO);
 	}
 
