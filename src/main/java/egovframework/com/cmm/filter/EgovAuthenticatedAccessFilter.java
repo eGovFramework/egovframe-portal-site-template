@@ -35,11 +35,7 @@ import org.springframework.security.web.util.matcher.RequestMatcher;
  * </ul>
  *
  * <pre>
- * << 개정이력(Modification Information) >>
- *
- *   수정일      수정자          수정내용
- *  -------    --------    ---------------------------
- *  2026.11.29  유지보수          최초 생성 (5.1.0 과 동일하게 허용 목록 외 URL 은 인증 필요)
+ * 2026.11.29 유지보수 최초 생성 (5.1.0 과 동일하게 허용 목록 외 URL 은 인증 필요)
  * </pre>
  */
 public class EgovAuthenticatedAccessFilter implements Filter {

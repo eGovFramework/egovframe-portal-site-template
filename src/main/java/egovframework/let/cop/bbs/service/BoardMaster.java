@@ -9,20 +9,14 @@ import javax.validation.constraints.Size;
 
 /**
  * 게시판 속성정보를 담기위한 엔티티 클래스
- * @author 공통 서비스 개발팀 이삼섭
- * @since 2009.03.12
- * @version 1.0
- * @see
  *
  * <pre>
- * << 개정이력(Modification Information) >>
+ * 2009.03.12 이삼섭 최초 생성
+ * 2011.08.31 JJY 경량환경 템플릿 커스터마이징버전 생성
+ * </pre>
  *
- *   수정일      수정자          수정내용
- *  -------    --------    ---------------------------
- *  2009.03.12  이삼섭          최초 생성
- *  2011.08.31  JJY            경량환경 템플릿 커스터마이징버전 생성
- *
- *  </pre>
+ * @author 공통 서비스 개발팀 이삼섭
+ * @since 2009.03.12
  */
 public class BoardMaster implements Serializable {
 
@@ -123,7 +117,6 @@ public class BoardMaster implements Serializable {
     /**
      * bbsAttrbCode attribute 값을 설정한다.
      *
-     * @param bbsAttrbCode
      *            the bbsAttrbCode to set
      */
     public void setBbsAttrbCode(String bbsAttrbCode) {
@@ -142,7 +135,6 @@ public class BoardMaster implements Serializable {
     /**
      * bbsId attribute 값을 설정한다.
      *
-     * @param bbsId
      *            the bbsId to set
      */
     public void setBbsId(String bbsId) {
@@ -161,7 +153,6 @@ public class BoardMaster implements Serializable {
     /**
      * bbsIntrcn attribute 값을 설정한다.
      *
-     * @param bbsIntrcn
      *            the bbsIntrcn to set
      */
     public void setBbsIntrcn(String bbsIntrcn) {
@@ -180,7 +171,6 @@ public class BoardMaster implements Serializable {
     /**
      * bbsNm attribute 값을 설정한다.
      *
-     * @param bbsNm
      *            the bbsNm to set
      */
     public void setBbsNm(String bbsNm) {
@@ -199,7 +189,6 @@ public class BoardMaster implements Serializable {
     /**
      * bbsTyCode attribute 값을 설정한다.
      *
-     * @param bbsTyCode
      *            the bbsTyCode to set
      */
     public void setBbsTyCode(String bbsTyCode) {
@@ -218,7 +207,6 @@ public class BoardMaster implements Serializable {
     /**
      * fileAtchPosblAt attribute 값을 설정한다.
      *
-     * @param fileAtchPosblAt
      *            the fileAtchPosblAt to set
      */
     public void setFileAtchPosblAt(String fileAtchPosblAt) {
@@ -237,7 +225,6 @@ public class BoardMaster implements Serializable {
     /**
      * frstRegisterId attribute 값을 설정한다.
      *
-     * @param frstRegisterId
      *            the frstRegisterId to set
      */
     public void setFrstRegisterId(String frstRegisterId) {
@@ -256,7 +243,6 @@ public class BoardMaster implements Serializable {
     /**
      * frstRegisterPnttm attribute 값을 설정한다.
      *
-     * @param frstRegisterPnttm
      *            the frstRegisterPnttm to set
      */
     public void setFrstRegisterPnttm(String frstRegisterPnttm) {
@@ -275,7 +261,6 @@ public class BoardMaster implements Serializable {
     /**
      * lastUpdusrId attribute 값을 설정한다.
      *
-     * @param lastUpdusrId
      *            the lastUpdusrId to set
      */
     public void setLastUpdusrId(String lastUpdusrId) {
@@ -294,7 +279,6 @@ public class BoardMaster implements Serializable {
     /**
      * lastUpdusrPnttm attribute 값을 설정한다.
      *
-     * @param lastUpdusrPnttm
      *            the lastUpdusrPnttm to set
      */
     public void setLastUpdusrPnttm(String lastUpdusrPnttm) {
@@ -313,7 +297,6 @@ public class BoardMaster implements Serializable {
     /**
      * posblAtchFileNumber attribute 값을 설정한다.
      *
-     * @param posblAtchFileNumber
      *            the posblAtchFileNumber to set
      */
     public void setPosblAtchFileNumber(int posblAtchFileNumber) {
@@ -332,7 +315,6 @@ public class BoardMaster implements Serializable {
     /**
      * posblAtchFileSize attribute 값을 설정한다.
      *
-     * @param posblAtchFileSize
      *            the posblAtchFileSize to set
      */
     public void setPosblAtchFileSize(String posblAtchFileSize) {
@@ -351,7 +333,6 @@ public class BoardMaster implements Serializable {
     /**
      * replyPosblAt attribute 값을 설정한다.
      *
-     * @param replyPosblAt
      *            the replyPosblAt to set
      */
     public void setReplyPosblAt(String replyPosblAt) {
@@ -370,7 +351,6 @@ public class BoardMaster implements Serializable {
     /**
      * tmplatId attribute 값을 설정한다.
      *
-     * @param tmplatId
      *            the tmplatId to set
      */
     public void setTmplatId(String tmplatId) {
@@ -389,7 +369,6 @@ public class BoardMaster implements Serializable {
     /**
      * useAt attribute 값을 설정한다.
      *
-     * @param useAt
      *            the useAt to set
      */
     public void setUseAt(String useAt) {
@@ -408,7 +387,6 @@ public class BoardMaster implements Serializable {
     /**
      * bbsUseFlag attribute 값을 설정한다.
      *
-     * @param bbsUseFlag
      *            the bbsUseFlag to set
      */
     public void setBbsUseFlag(String bbsUseFlag) {
@@ -427,7 +405,6 @@ public class BoardMaster implements Serializable {
     /**
      * trgetId attribute 값을 설정한다.
      *
-     * @param trgetId
      *            the trgetId to set
      */
     public void setTrgetId(String trgetId) {
@@ -446,7 +423,6 @@ public class BoardMaster implements Serializable {
     /**
      * registSeCode attribute 값을 설정한다.
      *
-     * @param registSeCode
      *            the registSeCode to set
      */
     public void setRegistSeCode(String registSeCode) {
@@ -465,7 +441,6 @@ public class BoardMaster implements Serializable {
     /**
      * uniqId attribute 값을 설정한다.
      *
-     * @param uniqId
      *            the uniqId to set
      */
     public void setUniqId(String uniqId) {
@@ -484,7 +459,6 @@ public class BoardMaster implements Serializable {
     /**
      * tmplatNm attribute 값을 설정한다.
      *
-     * @param tmplatNm
      *            the tmplatNm to set
      */
     public void setTmplatNm(String tmplatNm) {

@@ -1,13 +1,4 @@
-/****************************************************************
- *
- * 파일명 : showModalDialog.js
- * 설  명 : showModalDialog 기능을 대체하는 JavaScript
- *
- *    수정일      수정자     Version        Function 명
- * ------------    ---------   -------------  ----------------------------
- * 2014.09.25    Vincent Han       1.0             최초생성
- *
- */
+/* showModalDialog.js : showModalDialog 기능을 대체하는 JavaScript (2014.09.25 Vincent Han) */
 // fix for deprecated method in Chrome 37
 
 this.otherParameters = new Array();

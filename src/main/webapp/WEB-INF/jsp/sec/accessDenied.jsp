@@ -1,7 +1,4 @@
-<%--
-  Class Name : accessDenied.jsp
-  Description : 접근 권한 없음 안내 화면
---%>
+<%-- accessDenied.jsp : 접근 권한 없음 안내 화면 --%>
 <%@ page contentType="text/html; charset=utf-8" pageEncoding="utf-8"%>
 <%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
 <!DOCTYPE html PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN" "http://www.w3.org/TR/html4/loose.dtd">

@@ -24,22 +24,15 @@ import egovframework.let.sym.cal.service.RestdeVO;
 import javax.annotation.Resource;
 
 /**
- * 
  * 공휴일에 관한 요청을 받아 서비스 클래스로 요청을 전달하고 서비스클래스에서 처리한 결과를 웹 화면으로 전달을 위한 Controller를 정의한다
- * @author 공통서비스 개발팀 이중호
- * @since 2009.04.01
- * @version 1.0
- * @see
  *
  * <pre>
- * << 개정이력(Modification Information) >>
- *   
- *   수정일      수정자           수정내용
- *  -------    --------    ---------------------------
- *   2009.04.01  이중호          최초 생성
- *   2011.08.31  JJY            경량환경 템플릿 커스터마이징버전 생성 
- *
+ * 2009.04.01 이중호 최초 생성
+ * 2011.08.31 JJY 경량환경 템플릿 커스터마이징버전 생성
  * </pre>
+ *
+ * @author 공통서비스 개발팀 이중호
+ * @since 2009.04.01
  */
 @Controller
 public class EgovCalRestdeManageController {
@@ -58,7 +51,6 @@ public class EgovCalRestdeManageController {
 
 	/**
 	 * 달력 메인창을 호출한다.
-	 * @param model
 	 * @return "/cmm/sym/cal/EgovNormalCalPopup"
 	 */
 	@RequestMapping(value = "/sym/cmm/callCalPopup.do")
@@ -68,7 +60,6 @@ public class EgovCalRestdeManageController {
 	
 	/**
 	 * 달력을 호출한다.
-	 * @param model
 	 * @return "/cmm/sym/cal/EgovNormalCalPopup"
 	 */
 	@RequestMapping(value = "/sym/cmm/callCal.do")
@@ -158,7 +149,6 @@ public class EgovCalRestdeManageController {
 	
 	/**
 	 * 일반달력 팝업 메인창을 호출한다.
-	 * @param model
 	 * @return "/cmm/sym/cal/EgovNormalCalPopup"
 	 */
 	@RequestMapping(value = "/sym/cmm/EgovNormalCalPopup.do")
@@ -168,8 +158,6 @@ public class EgovCalRestdeManageController {
 
 	/**
 	 * 일반달력 팝업 정보를 조회한다.
-	 * @param restde
-	 * @param model
 	 * @return "/cmm/sym/cal/EgovNormalCalendar"
 	 */
 	@RequestMapping(value = "/sym/cmm/EgovselectNormalCalendar.do")
@@ -272,7 +260,6 @@ public class EgovCalRestdeManageController {
 	
 	/**
 	 * 행정달력 팝업 메인창을 호출한다.
-	 * @param model
 	 * @return "/cmm/sym/cal/EgovAdministCalPopup"
 	 */
 	@RequestMapping(value = "/sym/cmm/EgovAdministCalPopup.do")
@@ -282,8 +269,6 @@ public class EgovCalRestdeManageController {
 	
 	/**
 	 * 행정달력 팝업 정보를 조회한다.
-	 * @param restde
-	 * @param model
 	 * @return "/cmm/sym/cal/EgovAdministCalendar"
 	 */
 	@RequestMapping(value = "/sym/cmm/EgovselectAdministCalendar.do")
@@ -331,8 +316,6 @@ public class EgovCalRestdeManageController {
 
 	/**
 	 * 일반달력 일간
-	 * @param restde
-	 * @param model
 	 * @return "/cmm/sym/cal/EgovNormalDayCalendar"
 	 */
 	@RequestMapping(value = "/sym/cal/EgovNormalDayCalendar.do")
@@ -395,8 +378,6 @@ public class EgovCalRestdeManageController {
 	
 	/**
 	 * 일반달력 주간
-	 * @param restde
-	 * @param model
 	 * @return "/cmm/sym/cal/EgovNormalWeekCalendar"
 	 */
 	@RequestMapping(value = "/sym/cal/EgovNormalWeekCalendar.do")
@@ -539,8 +520,6 @@ public class EgovCalRestdeManageController {
 
 	/**
 	 * 일반달력 월간
-	 * @param restde
-	 * @param model
 	 * @return "/cmm/sym/cal/EgovNormalMonthCalendar"
 	 */
 	@RequestMapping(value = "/sym/cal/EgovNormalMonthCalendar.do")
@@ -589,8 +568,6 @@ public class EgovCalRestdeManageController {
 	
 	/**
 	 * 일반달력 연간
-	 * @param restde
-	 * @param model
 	 * @return "/cmm/sym/cal/EgovNormalYearCalendar"
 	 */
 	@RequestMapping(value = "/sym/cal/EgovNormalYearCalendar.do")
@@ -741,8 +718,6 @@ public class EgovCalRestdeManageController {
 
 	/**
 	 * 행정달력 일간
-	 * @param restde
-	 * @param model
 	 * @return "/cmm/sym/cal/EgovAdministDayCalendar"
 	 */
 	@RequestMapping(value = "/sym/cal/EgovAdministDayCalendar.do")
@@ -805,8 +780,6 @@ public class EgovCalRestdeManageController {
 
 	/**
 	 * 행정달력 주간
-	 * @param restde
-	 * @param model
 	 * @return "/cmm/sym/cal/EgovAdministWeekCalendar"
 	 */
 	@RequestMapping(value = "/sym/cal/EgovAdministWeekCalendar.do")
@@ -949,8 +922,6 @@ public class EgovCalRestdeManageController {
 	
 	/**
 	 * 행정달력 월간
-	 * @param restde
-	 * @param model
 	 * @return "/cmm/sym/cal/EgovAdministMonthCalendar"
 	 */
 	@RequestMapping(value = "/sym/cal/EgovAdministMonthCalendar.do")
@@ -1000,8 +971,6 @@ public class EgovCalRestdeManageController {
 
 	/**
 	 * 행정달력 연간
-	 * @param restde
-	 * @param model
 	 * @return "/cmm/sym/cal/EgovAdministYearCalendar"
 	 */
 	@RequestMapping(value = "/sym/cal/EgovAdministYearCalendar.do")
@@ -1153,9 +1122,6 @@ public class EgovCalRestdeManageController {
 
 	/**
 	 * 휴일을 삭제한다.
-	 * @param loginVO
-	 * @param restde
-	 * @param model
 	 * @return "forward:/sym/cal/EgovRestdeList.do"
 	 */
     @RequestMapping(value="/sym/cal/EgovRestdeRemove.do")
@@ -1168,9 +1134,6 @@ public class EgovCalRestdeManageController {
 
     /**
      * 휴일 세부내역을 조회한다.
-     * @param loginVO
-     * @param restde
-     * @param model
      * @return "/cmm/sym/cal/EgovRestdeDetail"
      */
 	@RequestMapping(value="/sym/cal/EgovRestdeDetail.do")
@@ -1183,9 +1146,6 @@ public class EgovCalRestdeManageController {
 
     /**
 	 * 휴일 리스트를 조회한다.
-     * @param loginVO
-     * @param searchVO
-     * @param model
      * @return "/cmm/sym/cal/EgovRestdeList"
      */
     @RequestMapping(value="/sym/cal/EgovRestdeList.do")
@@ -1215,11 +1175,6 @@ public class EgovCalRestdeManageController {
 
     /**
 	 * 휴일을 수정한다.
-     * @param loginVO
-     * @param restde
-     * @param bindingResult
-     * @param commandMap
-     * @param model
      * @return "/cmm/sym/cal/EgovRestdeModify"
      */
     @RequestMapping(value="/sym/cal/EgovRestdeModify.do")

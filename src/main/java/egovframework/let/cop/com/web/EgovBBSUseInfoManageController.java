@@ -26,20 +26,14 @@ import javax.validation.Valid;
 
 /**
  * 게시판의 이용정보를 관리하기 위한 컨트롤러 클래스
- * @author 공통서비스개발팀 이삼섭
- * @since 2009.04.02
- * @version 1.0
- * @see
  *
  * <pre>
- * << 개정이력(Modification Information) >>
- *
- *   수정일      수정자           수정내용
- *  -------    --------    ---------------------------
- *   2009.04.02  이삼섭          최초 생성
- *   2011.08.31  JJY            경량환경 템플릿 커스터마이징버전 생성
- *
+ * 2009.04.02 이삼섭 최초 생성
+ * 2011.08.31 JJY 경량환경 템플릿 커스터마이징버전 생성
  * </pre>
+ *
+ * @author 공통서비스개발팀 이삼섭
+ * @since 2009.04.02
  */
 @Controller
 public class EgovBBSUseInfoManageController {
@@ -52,13 +46,6 @@ public class EgovBBSUseInfoManageController {
 
 	/**
 	 * 게시판 사용 정보를 삭제한다.
-	 *
-	 * @param bdUseVO
-	 * @param bdUseInf
-	 * @param sessionVO
-	 * @param status
-	 * @param model
-	 * @return
 	 */
 	@RequireAdmin
 	@RequestMapping(value = "/cop/com/deleteBBSUseInf.do", method = RequestMethod.POST)
@@ -78,11 +65,6 @@ public class EgovBBSUseInfoManageController {
 
 	/**
 	 * 게사판 사용정보 등록을 위한 등록페이지로 이동한다.
-	 *
-	 * @param bdUseVO
-	 * @param sessionVO
-	 * @param model
-	 * @return
 	 */
 	@RequireAdmin
 	@RequestMapping("/cop/com/addBBSUseInf.do")
@@ -92,13 +74,6 @@ public class EgovBBSUseInfoManageController {
 
 	/**
 	 * 게시판 사용정보를 등록한다.
-	 *
-	 * @param bdUseVO
-	 * @param bdUseInf
-	 * @param sessionVO
-	 * @param status
-	 * @param model
-	 * @return
 	 */
 	@RequireAdmin
 	@RequestMapping(value = "/cop/com/insertBBSUseInf.do", method = RequestMethod.POST)
@@ -145,11 +120,6 @@ public class EgovBBSUseInfoManageController {
 
 	/**
 	 * 게시판 사용정보 목록을 조회한다.
-	 *
-	 * @param bdUseVO
-	 * @param sessionVO
-	 * @param model
-	 * @return
 	 */
 	@RequireAdmin
 	@RequestMapping("/cop/com/selectBBSUseInfs.do")
@@ -182,13 +152,6 @@ public class EgovBBSUseInfoManageController {
 
 	/**
 	 * 게시판 사용정보를 수정한다.
-	 *
-	 * @param bdUseVO
-	 * @param bdUseInf
-	 * @param sessionVO
-	 * @param status
-	 * @param model
-	 * @return
 	 */
 	@RequireAdmin
 	@RequestMapping(value = "/cop/com/updateBBSUseInf.do", method = RequestMethod.POST)
@@ -217,11 +180,6 @@ public class EgovBBSUseInfoManageController {
 
 	/**
 	 * 게시판 사용정보에 대한 상세정보를 조회한다.
-	 *
-	 * @param bdUseVO
-	 * @param sessionVO
-	 * @param model
-	 * @return
 	 */
 	@RequireAdmin
 	@RequestMapping("/cop/com/selectBBSUseInf.do")
@@ -245,10 +203,6 @@ public class EgovBBSUseInfoManageController {
 
 	/**
 	 * 커뮤니티, 동호회에 사용되는 게시판 사용정보에 대한 목록을 조회한다.
-	 *
-	 * @param bdUseVO
-	 * @param model
-	 * @return
 	 */
 	@RequireAdmin
 	@RequestMapping("/cop/com/selectBBSUseInfsByTrget.do")
@@ -283,12 +237,6 @@ public class EgovBBSUseInfoManageController {
 
 	/**
 	 * 커뮤니티, 동호회에 사용되는 게시판 사용정보를 수정한다.
-	 *
-	 * @param bdUseVO
-	 * @param boardUseInf
-	 * @param status
-	 * @param model
-	 * @return
 	 */
 	@RequireAdmin
 	@RequestMapping(value = "/cop/com/updateBBSUseInfByTrget.do", method = RequestMethod.POST)
@@ -309,12 +257,6 @@ public class EgovBBSUseInfoManageController {
 
 	/**
 	 * 커뮤니티, 동호회에 사용되는 게시판 사용정보를 등록한다.
-	 *
-	 * @param bdUseVO
-	 * @param boardUseInf
-	 * @param status
-	 * @param model
-	 * @return
 	 */
 	@RequireAdmin
 	@RequestMapping(value = "/cop/com/insertBBSUseInfByTrget.do", method = RequestMethod.POST)
@@ -342,8 +284,6 @@ public class EgovBBSUseInfoManageController {
 
 	/**
 	 * 게시판 사용정보의 등록자 본인 여부를 검증한다.
-	 *
-	 * @param bdUseVO
 	 */
 	private void assertBBSUseInfOwner(BoardUseInfVO bdUseVO) {
 		BoardUseInfVO existing = bbsUseService.selectBBSUseInf(bdUseVO);

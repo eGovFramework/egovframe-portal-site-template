@@ -1,16 +1,4 @@
-<%--
-  Class Name : EgovAuthorGroupManage.jsp
-  Description : EgovAuthorGroupManage List 화면
-  Modification Information
- 
-      수정일         수정자                   수정내용
-    -------    --------    ---------------------------
-     2009.03.23    lee.m.j          최초 생성
-     2011.08.31  JJY       경량환경 버전 생성
- 
-    author   : 공통서비스개발팀 lee.m.j
-    since    : 2009.03.23
---%>
+<%-- EgovAuthorGroupManage.jsp : EgovAuthorGroupManage List 화면 (2009.03.23 lee.m.j) --%>
 <%@ page contentType="text/html; charset=utf-8" pageEncoding="utf-8"%>
 <%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
 <%@ taglib prefix="ui" uri="http://egovframework.gov/ctl/ui"%>

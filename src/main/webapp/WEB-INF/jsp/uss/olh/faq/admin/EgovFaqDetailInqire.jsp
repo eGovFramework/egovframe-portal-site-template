@@ -1,16 +1,4 @@
-<%--
-  Class Name : EgovFaqDetailInqure.jsp
-  Description : EgovFaqDetailInqure 화면
-  Modification Information
- 
-      수정일         수정자                   수정내용
-    -------    --------    ---------------------------
-     2009.02.01   박정규          최초 생성
-     2011.08.31  JJY       경량환경 버전 생성
- 
-    author   : 공통서비스개발팀 박정규
-    since    : 2009.02.01
---%>
+<%-- EgovFaqDetailInqire.jsp : EgovFaqDetailInqure 화면 (2009.02.01 박정규) --%>
 <%@ page contentType="text/html; charset=utf-8"%>
 <%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
 <%@ taglib prefix="ui" uri="http://egovframework.gov/ctl/ui"%>
@@ -161,8 +149,43 @@ function fn_egov_delete_faq(faqId){
                                     
                                     <script type="text/javascript">
                                     function fn_egov_downFile(atchFileId, fileSn){
-                                        var downloadUrl = "<c:url value='/cmm/fms/FileDown.do'/>";
-                                        window.open(downloadUrl + "?atchFileId=" + encodeURIComponent(atchFileId) + "&fileSn=" + encodeURIComponent(fileSn));
+                                        // 파일 토큰이 URL(브라우저 기록·Referer·접근 로그)에 남지 않도록 POST 로 요청한다.
+                                        var form = document.createElement("form");
+                                        form.method = "POST";
+                                        form.action = "<c:url value='/cmm/fms/FileDown.do'/>";
+                                        // 새 창 대신 숨은 iframe 으로 받는다 : 팝업 차단의 영향을 받지 않고 빈 창이 남지 않는다.
+                                        var frameName = "egovFileDownFrame";
+                                        if (!document.getElementById(frameName)) {
+                                            var frame = document.createElement("iframe");
+                                            frame.id = frameName;
+                                            frame.name = frameName;
+                                            frame.title = "파일 다운로드";
+                                            frame.style.display = "none";
+                                            document.body.appendChild(frame);
+                                        }
+                                        form.target = frameName;
+                                        form.style.display = "none";
+
+                                        var fields = {
+                                            "atchFileId": atchFileId,
+                                            "fileSn": fileSn
+                                        };
+                                        // CSRF 토큰 (context-security.xml 의 csrf="true")
+                                        <c:if test="${not empty _csrf}">
+                                        fields["<c:out value='${_csrf.parameterName}'/>"] = "<c:out value='${_csrf.token}'/>";
+                                        </c:if>
+
+                                        for (var key in fields) {
+                                            var input = document.createElement("input");
+                                            input.type = "hidden";
+                                            input.name = key;
+                                            input.value = fields[key];
+                                            form.appendChild(input);
+                                        }
+
+                                        document.body.appendChild(form);
+                                        form.submit();
+                                        document.body.removeChild(form);
                                     }
                                     </script>
 

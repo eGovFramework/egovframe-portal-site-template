@@ -29,6 +29,24 @@ public class EgovFileAuthorizer {
 		return EgovUserDetailsHelper.isAuthenticated();
 	}
 
+	/**
+	 * 첨부파일 삭제 권한. 관리자 또는 본인 게시물의 첨부파일만 삭제할 수 있으며,
+	 * 어떤 게시물에도 연결되지 않은 첨부파일은 (조회와 달리) 삭제할 수 없다.
+	 */
+	public boolean canDelete(String atchFileId) {
+		if (!isAuthenticated()) {
+			return false;
+		}
+		if (isAdmin()) {
+			return true;
+		}
+		LoginVO user = (LoginVO) EgovUserDetailsHelper.getAuthenticatedUser();
+		if (user == null || user.getUniqId() == null) {
+			return false;
+		}
+		return bbsManageDAO.countArticleByAtchFileIdAndOwner(atchFileId, user.getUniqId()) > 0;
+	}
+
 	public boolean canAccess(String atchFileId) {
 		if (!isAuthenticated()) {
 			return false;

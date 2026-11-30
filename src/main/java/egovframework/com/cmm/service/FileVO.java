@@ -8,19 +8,14 @@ import lombok.Getter;
 import lombok.Setter;
 
 /**
- * @Class Name : FileVO.java
- * @Description : 파일정보 처리를 위한 VO 클래스
- * @Modification Information
+ * 파일정보 처리를 위한 VO 클래스
  *
- *    수정일       수정자         수정내용
- *    -------        -------     -------------------
- *    2009. 3. 25.     이삼섭
+ * <pre>
+ * 2009.3.25 이삼섭
+ * </pre>
  *
  * @author 공통 서비스 개발팀 이삼섭
  * @since 2009. 3. 25.
- * @version
- * @see
- *
  */
 @Getter
 @Setter

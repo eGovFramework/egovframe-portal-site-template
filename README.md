@@ -164,6 +164,18 @@ WAR 에는 실제로 사용하는 라이브러리만 포함되도록 아래와 �
 - `context-security.xml` 의 `<egov-security:config hash="bcrypt">` 와 `egovPasswordEncoder` 는 같은 알고리즘이어야 합니다.
 - **기존(SHA-256 + ID salt) 데이터 이관** : 기존 해시는 BCrypt 로 변환할 수 없으므로, 초기 비밀번호를 BCrypt 로 재발급(관리자 비밀번호 변경 화면 또는 BCrypt 해시로 `UPDATE`)한 뒤 사용자에게 변경을 안내합니다.
 
+### 세션·첨부파일 보안
+
+| 항목 | 내용 |
+| :--- | :--- |
+| 세션 | 타임아웃 30분, 세션 쿠키 `HttpOnly`·`Secure` (`web.xml`). **HTTPS 또는 `localhost`** 접속에서만 로그인이 유지됩니다 |
+| 업로드 | `EgovMultipartResolver` 가 확장자 화이트리스트(`Globals.fileUpload.Extensions`)·파일 개수(`Globals.fileUpload.maxFileCount`, 10)·크기를 검증. 화이트리스트가 비어 있으면 업로드를 모두 거부 |
+| 파일 ID 토큰 | 첨부파일 ID 는 세션 지문(세션 ID 의 SHA-256, `EgovWebUtil.sessionFingerprint`)과 함께 암호화해 화면에 내려주며, 발급한 세션에서만 유효 |
+| 다운로드 | `POST /cmm/fms/FileDown.do` 만 허용(GET 은 405). 화면은 CSRF 토큰을 넣은 폼을 숨은 iframe 으로 전송. 파일이 없으면 404 |
+| 삭제 | 현재 세션에 발급된 토큰만 허용. 관리자 또는 본인 게시물의 첨부파일만 삭제 가능(`EgovFileAuthorizer.canDelete`), 조회·다운로드는 `canAccess` 기준. 그 외에는 "접근 권한 없음" 화면 |
+
+> 사내망 IP 등 HTTP 로 시험할 경우 `web.xml` 의 `<secure>` 를 임시로 `false` 로 바꿉니다(운영 금지).
+
 ## 데이터베이스
 
 기본 설정은 **HSQL 인메모리 DB**(`Globals.DbType = hsql`, `Globals.Hsql.AutoInit = true`, MySQL 구문 호환 모드)로, 별도 DB 설치 없이 기동 시 스키마와 기초 데이터가 자동 적재됩니다(종료 시 데이터 소멸).
@@ -277,7 +289,7 @@ kubectl port-forward service/egovframe-portal-site-template 8080:8080
 | 항목 | 위치 | 조치 |
 | :--- | :--- | :--- |
 | 기본 계정 비밀번호 | `admin`, `user1`, `user2` | 최초 로그인 후 변경 또는 계정 삭제 |
-| 세션 쿠키 Secure | `web.xml` `<secure>false</secure>` | HTTPS 서비스 후 `true` 로 변경 |
+| 세션 쿠키 Secure | `web.xml` `<secure>true</secure>` (기본값) | HTTPS 로 서비스 (HTTP 로는 로그인이 유지되지 않음) |
 | 첨부파일 ID 암호화 키 | `globals.properties` `Globals.File.algorithmKey` | 기본값 `egovframe` 변경 (`GLOBALS_FILE_ALGORITHMKEY`) |
 | 설정 암호화 키 | `context-crypto.xml` `<egov-crypto:config algorithmKey algorithmKeyHash>` | 기본값 `egovframe` 변경 |
 | DB 접속 정보 | `globals.properties`, `docker-compose.mysql.yml`, `k8s/mysql/secret.yml` | 기본 비밀번호 변경, Secret 관리 도구 사용 |
@@ -292,5 +304,5 @@ kubectl port-forward service/egovframe-portal-site-template 8080:8080
 mvn test -DskipTests=false
 ```
 
-`src/test` 에는 매퍼 SQL 구문·DB별 변형 검증, 검증 메시지 키, BCrypt 로그인·기초 데이터 해시 검증, 유틸리티, 컨트롤러 단위 테스트가 있으며(HSQL 인메모리 사용), Selenium 통합 테스트(`EgovLoginControllerSeleniumIT`)는 failsafe 플러그인으로 `mvn verify -DskipTests=false` 실행 시에만 수행되며, WebDriver가 없으면 자동으로 건너뜁니다.
+`src/test` 에는 매퍼 SQL 구문·DB별 변형 검증, 검증 메시지 키, BCrypt 로그인·기초 데이터 해시 검증, 로그인 사전 확인 우회 방지(`EgovLoginBridgeBypassTest`), 멀티파트 리졸버 배선(`MultipartResolverWiringTest`), 유틸리티, 컨트롤러 단위 테스트가 있으며(HSQL 인메모리 사용), Selenium 통합 테스트(`EgovLoginControllerSeleniumIT`)는 failsafe 플러그인으로 `mvn verify -DskipTests=false` 실행 시에만 수행되며, WebDriver가 없으면 자동으로 건너뜁니다.
 상단 workflow 배지는 원본 GitHub 저장소 기준이며, 이 디렉터리에는 `.github/workflows` 가 포함되어 있지 않습니다.

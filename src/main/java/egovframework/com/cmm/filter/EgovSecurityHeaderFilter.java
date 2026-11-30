@@ -23,12 +23,8 @@ import javax.servlet.http.HttpServletResponse;
  * </p>
  *
  * <pre>
- * << 개정이력(Modification Information) >>
- *
- *   수정일      수정자          수정내용
- *  -------    --------    ---------------------------
- *  2026.11.27  유지보수          최초 생성 (include 화면의 보안 헤더 누락 조치)
- *  2026.11.30  유지보수          X-XSS-Protection 값을 0 으로 변경 (5.1.0 / Spring Security 6 기본값, OWASP 권고)
+ * 2026.11.27 유지보수 최초 생성 (include 화면의 보안 헤더 누락 조치)
+ * 2026.11.30 유지보수 X-XSS-Protection 값을 0 으로 변경 (5.1.0 / Spring Security 6 기본값, OWASP 권고)
  * </pre>
  */
 public class EgovSecurityHeaderFilter implements Filter {

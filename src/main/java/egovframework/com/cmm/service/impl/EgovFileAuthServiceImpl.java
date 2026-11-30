@@ -15,6 +15,12 @@ public class EgovFileAuthServiceImpl {
 	@Resource(name = "egovFileAuth")
 	private EgovFileAuthorizer fileAuthorizer;
 
+	public void assertFileDelete(String atchFileId) {
+		if (!fileAuthorizer.canDelete(atchFileId)) {
+			throw new AccessDeniedException("파일 삭제 권한이 없습니다.");
+		}
+	}
+
 	public void assertFileAccess(String atchFileId) {
 		if (!fileAuthorizer.canAccess(atchFileId)) {
 			throw new AccessDeniedException("파일 접근 권한이 없습니다.");

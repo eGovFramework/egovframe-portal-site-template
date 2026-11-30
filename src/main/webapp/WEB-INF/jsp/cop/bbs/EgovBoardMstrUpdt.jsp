@@ -1,17 +1,4 @@
-<%--
-  Class Name : EgovBoardMstrUpdt.jsp
-  Description : 게시판 속성정보 변경화면
-  Modification Information
- 
-      수정일         수정자                   수정내용
-    -------    --------    ---------------------------
-     2009.03.12   이삼섭          최초 생성
-     2009.06.26   한성곤          2단계 기능 추가 (댓글관리, 만족도조사)
-     2011.08.31  JJY       경량환경 버전 생성
- 
-    author   : 공통서비스 개발팀 이삼섭
-    since    : 2009.03.12
---%>
+<%-- EgovBoardMstrUpdt.jsp : 게시판 속성정보 변경화면 (2009.03.12 이삼섭) --%>
 <%@ page language="java" contentType="text/html; charset=utf-8" pageEncoding="utf-8"%>
 <%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
 <%@ taglib prefix="ui" uri="http://egovframework.gov/ctl/ui"%>
@@ -247,7 +234,6 @@
                                                 <span class="f_search2 w_350">
                                                     <input id="tmplatNm" title="템플릿정보입력" name="tmplatNm" type="text" value="<c:out value="${result.tmplatNm}"/>" maxlength="20" readonly >
                                                     <input id="tmplatId" name="tmplatId" type="hidden" value='<c:out value="${result.tmplatId}"/>' >
-<!--                                                     <button type="button" class="btn" onclick="fn_egov_inqire_tmplatInqire(); return false;"></button> -->
                                                     <br/><form:errors path="tmplatId" />
                                                 </span>
                                             </td>

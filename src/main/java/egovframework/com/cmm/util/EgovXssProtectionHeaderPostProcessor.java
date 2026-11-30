@@ -18,11 +18,7 @@ import org.springframework.security.web.header.writers.XXssProtectionHeaderWrite
  * <p>context-security.xml (egov-security:config 와 같은 Root Context) 에 빈으로 등록한다.</p>
  *
  * <pre>
- * << 개정이력(Modification Information) >>
- *
- *   수정일      수정자          수정내용
- *  -------    --------    ---------------------------
- *  2026.11.30  유지보수          최초 생성
+ * 2026.11.30 유지보수 최초 생성
  * </pre>
  */
 public class EgovXssProtectionHeaderPostProcessor implements BeanPostProcessor {

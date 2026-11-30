@@ -1,17 +1,4 @@
-<%--
-  Class Name : EgovQustnrRespondInfoManageList.jsp
-  Description : 설문조사(설문등록) 목록 페이지
-  Modification Information
- 
-      수정일         수정자                   수정내용
-    -------    --------    ---------------------------
-     2008.03.09    장동한          최초 생성
-     2011.08.31  JJY       경량환경 버전 생성
- 
-    author   : 공통서비스 개발팀 장동한
-    since    : 2009.03.09
-   
---%>
+<%-- EgovQustnrRespondInfoManageList.jsp : 설문조사(설문등록) 목록 페이지 (2009.03.09 장동한) --%>
 <%@ page contentType="text/html; charset=utf-8"%>
 <%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
 <%@ taglib prefix="ui" uri="http://egovframework.gov/ctl/ui"%>

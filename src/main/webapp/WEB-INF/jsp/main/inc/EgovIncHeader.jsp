@@ -1,17 +1,4 @@
-<%--
-  Class Name : EgovIncHeader.jsp
-  Description : 화면상단 Header(include)
-  Modification Information
-
-       수정일      수정자         수정내용
-    ----------  --------  ---------------------------
-    2011.08.31  JJY       경량환경 버전 생성
-    2021.08.12  신용호      신규 디자인 적용
-    2023.06.09  이택진      NSR 보안조치 (크로스사이트 스크립트 방지를 위한 출력 코드 수정)
-
-    author   : 실행환경개발팀 JJY
-    since    : 2011.08.31
---%>
+<%-- EgovIncHeader.jsp : 화면상단 Header(include) (2011.08.31 JJY) --%>
 <%@ page language="java" contentType="text/html; charset=UTF-8" pageEncoding="UTF-8"%>
 <%@ page import ="egovframework.com.cmm.LoginVO" %>
 <%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
@@ -198,7 +185,6 @@ $(document).ready(function(){
                             <li><a href="${ctx}/uss/olh/faq/admin/FaqListInqire.do">FAQ관리</a></li>
                             <li><a href="${ctx}/uss/olh/qna/admin/QnaListInqire.do">QnA관리</a></li>
                             <li><a href="${ctx}/uss/olh/qnm/QnaAnswerListInqire.do">QnA답변관리</a></li>
-<!--                             <li><a href="${ctx}/cop/com/selectTemplateInfs.do">게시판템플릿관리</a></li> -->
                             <li><a href="${ctx}/cop/bbs/SelectBBSMasterInfs.do">게시판생성관리</a></li>
                             <li><a href="${ctx}/cop/com/selectBBSUseInfs.do">게시판사용관리</a></li>
                             <li><a href="${ctx}/cop/bbs/admin/selectBoardList.do?bbsId=BBSMSTR_AAAAAAAAAAAA">공지사항관리</a></li>

@@ -1,16 +1,4 @@
-<%--
-  Class Name : EgovMberInsert.jsp
-  Description : 일반회원등록 JSP
-  Modification Information
- 
-      수정일         수정자                   수정내용
-    -------    --------    ---------------------------
-     2009.03.02  JJY          최초 생성
-     2011.08.31  JJY       경량환경 버전 생성
- 
-    author   : 공통서비스개발팀 JJY
-    since    : 2009.03.02    
---%>
+<%-- EgovMberInsert.jsp : 일반회원등록 JSP (2009.03.02 JJY) --%>
 <%@ page contentType="text/html; charset=utf-8" pageEncoding="utf-8"%>
 <%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
 <%@ taglib prefix="ui" uri="http://egovframework.gov/ctl/ui"%>

@@ -28,22 +28,15 @@ import javax.servlet.http.HttpServletRequest;
 import javax.validation.Valid;
 
 /**
- * 
  * 우편번호에 관한 요청을 받아 서비스 클래스로 요청을 전달하고 서비스클래스에서 처리한 결과를 웹 화면으로 전달을 위한 Controller를 정의한다
- * @author 공통서비스 개발팀 이중호
- * @since 2009.04.01
- * @version 1.0
- * @see
  *
  * <pre>
- * << 개정이력(Modification Information) >>
- *   
- *   수정일      수정자           수정내용
- *  -------    --------    ---------------------------
- *   2009.04.01  이중호          최초 생성
- *   2011.08.31  JJY            경량환경 템플릿 커스터마이징버전 생성
- *
+ * 2009.04.01 이중호 최초 생성
+ * 2011.08.31 JJY 경량환경 템플릿 커스터마이징버전 생성
  * </pre>
+ *
+ * @author 공통서비스 개발팀 이중호
+ * @since 2009.04.01
  */
 @Controller
 public class EgovCcmZipManageController {
@@ -56,7 +49,6 @@ public class EgovCcmZipManageController {
 	
 	/**
 	 * 우편번호 찾기 팝업 메인창을 호출한다.
-	 * @param model
 	 * @return "/cmm/sym/zip/EgovCcmZipSearchPopup"
 	 */
 	@RequestMapping(value="/sym/cmm/EgovCcmZipSearchPopup.do")
@@ -67,8 +59,6 @@ public class EgovCcmZipManageController {
     
     /**
 	 * 우편번호 찾기 목록을 조회한다.
-     * @param searchVO
-     * @param model
      * @return "/cmm/sym/zip/EgovCcmZipSearchList"
      */
     @RequestMapping(value="/sym/cmm/EgovCcmZipSearchList.do")
@@ -100,9 +90,6 @@ public class EgovCcmZipManageController {
 	
 	/**
 	 * 우편번호를 삭제한다.
-	 * @param loginVO
-	 * @param zip
-	 * @param model
 	 * @return "forward:/sym/ccm/zip/EgovCcmZipList.do"
 	 */
     @RequestMapping(value="/sym/ccm/zip/EgovCcmZipRemove.do")
@@ -116,10 +103,6 @@ public class EgovCcmZipManageController {
 
 	/**
 	 * 우편번호를 등록한다.
-	 * @param loginVO
-	 * @param zip
-	 * @param bindingResult
-	 * @param model
 	 * @return "/cmm/sym/zip/EgovCcmZipRegist"
 	 */
     @RequestMapping(value="/sym/ccm/zip/EgovCcmZipRegist.do")
@@ -145,10 +128,6 @@ public class EgovCcmZipManageController {
 
 	/**
 	 * 엑셀파일을 업로드하여 우편번호를 등록한다.
-	 * @param loginVO
-	 * @param request
-	 * @param commandMap
-	 * @param model
 	 * @return "/cmm/sym/zip/EgovCcmExcelZipRegist"
 	 */
 	@RequestMapping(value = "/sym/ccm/zip/EgovCcmExcelZipRegist.do")
@@ -193,9 +172,6 @@ public class EgovCcmZipManageController {
     
 	/**
 	 * 우편번호 상세항목을 조회한다.
-	 * @param loginVO
-	 * @param zip
-	 * @param model
 	 * @return "/cmm/sym/zip/EgovCcmZipDetail"
 	 */
 	@RequestMapping(value="/sym/ccm/zip/EgovCcmZipDetail.do")
@@ -211,9 +187,6 @@ public class EgovCcmZipManageController {
 
     /**
 	 * 우편번호 목록을 조회한다.
-     * @param loginVO
-     * @param searchVO
-     * @param model
      * @return "/cmm/sym/zip/EgovCcmZipList"
      */
     @RequestMapping(value="/sym/ccm/zip/EgovCcmZipList.do")
@@ -246,11 +219,6 @@ public class EgovCcmZipManageController {
 
 	/**
 	 * 우편번호를 수정한다.
-	 * @param loginVO
-	 * @param zip
-	 * @param bindingResult
-	 * @param commandMap
-	 * @param model
 	 * @return "/cmm/sym/zip/EgovCcmZipModify"
 	 */
     @RequestMapping(value="/sym/ccm/zip/EgovCcmZipModify.do")

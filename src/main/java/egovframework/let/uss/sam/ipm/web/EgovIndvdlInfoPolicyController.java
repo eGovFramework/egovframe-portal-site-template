@@ -24,18 +24,14 @@ import javax.validation.Valid;
 
 /**
  * 개인정보보호정책를 처리하는 Controller Class 구현
+ *
+ * <pre>
+ * 2009.07.03 장동한 최초 생성
+ * 2011.08.31 JJY 경량환경 템플릿 커스터마이징버전 생성
+ * </pre>
+ *
  * @author 공통서비스 장동한
  * @since 2009.07.03
- * @version 1.0
- * @see <pre>
- * &lt;&lt; 개정이력(Modification Information) &gt;&gt;
- *
- *   수정일      수정자           수정내용
- *  -------    --------    ---------------------------
- *   2009.07.03  장동한          최초 생성
- *   2011.08.31  JJY            경량환경 템플릿 커스터마이징버전 생성
- *
- * </pre>
  */
 @Controller
 public class EgovIndvdlInfoPolicyController {
@@ -54,10 +50,6 @@ public class EgovIndvdlInfoPolicyController {
 
     /**
      * 개인정보보호정책 목록을 조회한다.
-     * @param searchVO
-     * @param commandMap
-     * @param indvdlInfoPolicy
-     * @param model
      * @return "/uss/sam/ipm/EgovOnlinePollList"
      */
     @SuppressWarnings("unused")
@@ -95,11 +87,6 @@ public class EgovIndvdlInfoPolicyController {
 
     /**
      * 개인정보보호정책 목록을 상세조회 조회한다.
-     * @param searchVO
-     * @param indvdlInfoPolicy
-     * @param commandMap
-     * @param model
-     * @return
      *         "/uss/sam/ipm/EgovOnlinePollDetail"
      */
     @RequestMapping(value = "/uss/sam/ipm/detailIndvdlInfoPolicy.do")
@@ -129,12 +116,6 @@ public class EgovIndvdlInfoPolicyController {
 
     /**
      * 개인정보보호정책를 수정한다.
-     * @param searchVO
-     * @param commandMap
-     * @param indvdlInfoPolicy
-     * @param bindingResult
-     * @param model
-     * @return
      *         "/uss/sam/ipm/EgovOnlinePollUpdt"
      */
     @RequestMapping(value = "/uss/sam/ipm/updtIndvdlInfoPolicy.do")
@@ -187,12 +168,6 @@ public class EgovIndvdlInfoPolicyController {
 
     /**
      * 개인정보보호정책를 등록한다.
-     * @param searchVO
-     * @param commandMap
-     * @param indvdlInfoPolicy
-     * @param bindingResult
-     * @param model
-     * @return
      *         "/uss/sam/ipm/EgovOnlinePollRegist"
      */
     @RequestMapping(value = "/uss/sam/ipm/registIndvdlInfoPolicy.do")
@@ -239,7 +214,6 @@ public class EgovIndvdlInfoPolicyController {
 
     /**
      * 개인정보보호정책의 등록자 본인 여부를 검증한다.
-     * @param indvdlInfoPolicy
      */
     private void assertIndvdlInfoPolicyOwner(IndvdlInfoPolicy indvdlInfoPolicy) {
         IndvdlInfoPolicy existing = egovIndvdlInfoPolicyService.selectIndvdlInfoPolicyDetail(indvdlInfoPolicy);

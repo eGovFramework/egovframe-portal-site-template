@@ -1,17 +1,4 @@
-<%--
-  Class Name :
-  Description :
-  Modification Information
-
-       수정일              수정자             수정내용
-    ----------  ---------   ---------------------------
-    2009.03.19  이삼섭             최초 생성
-    2011.08.31  JJY         경량환경 버전 생성
-    2021.08.12  신용호              신규 디자인 적용
-
-    author   : 공통서비스 개발팀 이삼섭
-    since    : 2009.03.19
---%>
+<%-- EgovNoticeList.jsp (2009.03.19 이삼섭) --%>
 <%@ page language="java" contentType="text/html; charset=utf-8"
 	pageEncoding="utf-8"%>
 <%@ page import="egovframework.com.cmm.service.EgovProperties"%>

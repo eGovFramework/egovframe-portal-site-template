@@ -125,11 +125,11 @@
 	</welcome-file-list>
 
 	<session-config>
-		<session-timeout>60</session-timeout>
+		<session-timeout>30</session-timeout>
 		<cookie-config>
 			<http-only>true</http-only>
-			<!-- 로컬 HTTP 개발용 false, 운영(HTTPS)은 true 로 변경 -->
-			<secure>false</secure>
+			<!-- Secure 쿠키 : HTTPS(또는 localhost)에서만 세션이 유지되므로 운영은 반드시 HTTPS 로 서비스 -->
+			<secure>true</secure>
 		</cookie-config>
 		<tracking-mode>COOKIE</tracking-mode>
 	</session-config>
