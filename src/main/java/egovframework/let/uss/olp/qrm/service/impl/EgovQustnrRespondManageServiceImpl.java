@@ -14,20 +14,14 @@ import egovframework.let.uss.olp.qrm.service.QustnrRespondManageVO;
 import jakarta.annotation.Resource;
 /**
  * 설문응답자관리 ServiceImpl Class 구현
- * @author 공통서비스 장동한
- * @since 2009.03.20
- * @version 1.0
- * @see
  *
  * <pre>
- * << 개정이력(Modification Information) >>
- *
- *   수정일      수정자           수정내용
- *  -------    --------    ---------------------------
- *   2009.03.20  장동한          최초 생성
- *   2011.08.31  JJY            경량환경 템플릿 커스터마이징버전 생성
- *
+ * 2009.03.20 장동한 최초 생성
+ * 2011.08.31 JJY 경량환경 템플릿 커스터마이징버전 생성
  * </pre>
+ *
+ * @author 공통서비스 장동한
+ * @since 2009.03.20
  */
 @Service("egovQustnrRespondManageService")
 public class EgovQustnrRespondManageServiceImpl extends EgovAbstractServiceImpl implements EgovQustnrRespondManageService{
@@ -100,7 +94,6 @@ public class EgovQustnrRespondManageServiceImpl extends EgovAbstractServiceImpl 
     /**
 	 * 응답자정보를(을) 삭제한다.
 	 * @param qustnrRespondManageVO - 응답자정보 정보가 담긴 VO
-	 * @return
 	 */
 	@Override
 	public void deleteQustnrRespondManage(QustnrRespondManageVO qustnrRespondManageVO) {

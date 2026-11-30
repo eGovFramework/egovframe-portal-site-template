@@ -34,21 +34,14 @@ import jakarta.validation.Valid;
 
 /**
  * 설문조사 Controller Class 구현
- * 
+ *
+ * <pre>
+ * 2009.03.20 장동한 최초 생성
+ * 2011.08.31 JJY 경량환경 템플릿 커스터마이징버전 생성
+ * </pre>
+ *
  * @author 공통서비스 장동한
  * @since 2009.03.20
- * @version 1.0
- * @see
- *
- *      <pre>
- * << 개정이력(Modification Information) >>
- *
- *   수정일      수정자           수정내용
- *  -------    --------    ---------------------------
- *   2009.03.20  장동한          최초 생성
- *   2011.08.31  JJY            경량환경 템플릿 커스터마이징버전 생성
- *
- *      </pre>
  */
 @Controller
 public class EgovQustnrRespondInfoController {
@@ -75,10 +68,6 @@ public class EgovQustnrRespondInfoController {
 	/**
 	 * 설문템플릿을 적용한다.
 	 * 
-	 * @param searchVO
-	 * @param request
-	 * @param commandMap
-	 * @param model
 	 * @return "/uss/olp/mgt/template/template"
 	 */
 	@RequestMapping(value = "/uss/olp/qri/template/template.do")
@@ -127,10 +116,6 @@ public class EgovQustnrRespondInfoController {
 	/**
 	 * 설문조사 전체 통계를 조회한다.
 	 * 
-	 * @param searchVO
-	 * @param request
-	 * @param commandMap
-	 * @param model
 	 * @return "/uss/olp/qnn/EgovQustnrRespondInfoManageStatistics"
 	 */
 	@RequestMapping(value = "/uss/olp/qnn/EgovQustnrRespondInfoManageStatistics.do")
@@ -171,11 +156,6 @@ public class EgovQustnrRespondInfoController {
 	/**
 	 * 설문조사(설문등록) 목록을 조회한다.
 	 * 
-	 * @param searchVO
-	 * @param request
-	 * @param response
-	 * @param commandMap
-	 * @param model
 	 * @return "/uss/olp/qnn/EgovQustnrRespondInfoManageList"
 	 */
 	@RequestMapping(value = "/uss/olp/qnn/EgovQustnrRespondInfoManageList.do")
@@ -215,9 +195,6 @@ public class EgovQustnrRespondInfoController {
 	/**
 	 * 설문조사(설문등록)를 등록한다.
 	 * 
-	 * @param searchVO
-	 * @param commandMap
-	 * @param model
 	 * @return "/uss/olp/qnn/EgovQustnrRespondInfoManageRegist"
 	 */
 	@RequestMapping(value = "/uss/olp/qnn/EgovQustnrRespondInfoManageRegist.do")
@@ -388,11 +365,6 @@ public class EgovQustnrRespondInfoController {
 	/**
 	 * 응답자결과(설문조사) 목록을 조회한다.
 	 * 
-	 * @param searchVO
-	 * @param request
-	 * @param commandMap
-	 * @param qustnrRespondInfoVO
-	 * @param model
 	 * @return "/uss/olp/qri/EgovQustnrRespondInfoList"
 	 */
 	@RequestMapping(value = "/uss/olp/qri/EgovQustnrRespondInfoList.do")
@@ -452,12 +424,6 @@ public class EgovQustnrRespondInfoController {
 
 	/**
 	 * 응답자결과(설문조사) 목록을 상세조회 조회한다.
-	 * 
-	 * @param searchVO
-	 * @param qustnrRespondInfoVO
-	 * @param commandMap
-	 * @param model
-	 * @return
 	 */
 	@RequestMapping(value = "/uss/olp/qri/EgovQustnrRespondInfoDetail.do")
 	public String EgovQustnrRespondInfoDetail(@ModelAttribute("searchVO") ComDefaultVO searchVO,
@@ -478,9 +444,6 @@ public class EgovQustnrRespondInfoController {
 	/**
 	 * 응답자결과(설문조사)를 삭제한다.
 	 *
-	 * @param searchVO
-	 * @param qustnrRespondInfoVO
-	 * @param model
 	 * @return "redirect:/uss/olp/qri/EgovQustnrRespondInfoList.do"
 	 */
 	@PostMapping(value = "/uss/olp/qri/EgovQustnrRespondInfoDelete.do")
@@ -502,8 +465,6 @@ public class EgovQustnrRespondInfoController {
 
 	/**
 	 * 응답자결과(설문조사)의 소유자(또는 관리자)만 접근할 수 있도록 검증한다 (IDOR 방지).
-	 *
-	 * @param qustnrRespondInfoVO
 	 */
 	private void assertCanAccessRespondInfo(QustnrRespondInfoVO qustnrRespondInfoVO) {
 		String ownerId = egovQustnrRespondInfoService.selectFrstRegisterIdByRespondId(qustnrRespondInfoVO);
@@ -515,12 +476,6 @@ public class EgovQustnrRespondInfoController {
 	/**
 	 * 응답자결과(설문조사)를 수정한다.
 	 * 
-	 * @param searchVO
-	 * @param commandMap
-	 * @param request
-	 * @param qustnrRespondInfoVO
-	 * @param bindingResult
-	 * @param model
 	 * @return "/uss/olp/qri/EgovQustnrRespondInfoModify"
 	 */
 	@RequestMapping(value = "/uss/olp/qri/EgovQustnrRespondInfoModify.do")
@@ -578,12 +533,6 @@ public class EgovQustnrRespondInfoController {
 	/**
 	 * 응답자결과(설문조사)를 등록한다.
 	 * 
-	 * @param searchVO
-	 * @param commandMap
-	 * @param request
-	 * @param qustnrRespondInfoVO
-	 * @param bindingResult
-	 * @param model
 	 * @return "/uss/olp/qri/EgovQustnrRespondInfoRegist"
 	 */
 	@RequestMapping(value = "/uss/olp/qri/EgovQustnrRespondInfoRegist.do")

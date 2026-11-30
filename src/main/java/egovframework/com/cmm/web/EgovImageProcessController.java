@@ -32,20 +32,14 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 
 /**
- * @Class Name : EgovImageProcessController.java
- * @Description :
- * @Modification Information
+ * 2009. 4. 2.     이삼섭
  *
- *    수정일       수정자         수정내용
- *    -------        -------     -------------------
- *    2009. 4. 2.     이삼섭
- *    2011.08.31.     JJY        경량환경 템플릿 커스터마이징버전 생성
+ * <pre>
+ * 2011.08.31 JJY 경량환경 템플릿 커스터마이징버전 생성
+ * </pre>
  *
  * @author 공통 서비스 개발팀 이삼섭
  * @since 2009. 4. 2.
- * @version
- * @see
- *
  */
 @Controller
 public class EgovImageProcessController extends HttpServlet {
@@ -76,12 +70,6 @@ public class EgovImageProcessController extends HttpServlet {
 
 	/**
 	 * 첨부된 이미지에 대한 미리보기 기능을 제공한다.
-	 *
-	 * @param atchFileId
-	 * @param fileSn
-	 * @param sessionVO
-	 * @param model
-	 * @param response
 	 */
 	@RequestMapping("/cmm/fms/getImage.do")
 	public void getImageInf(SessionVO sessionVO, ModelMap model, @RequestParam Map<String, Object> commandMap, HttpServletRequest request, HttpServletResponse response) {
@@ -100,7 +88,7 @@ public class EgovImageProcessController extends HttpServlet {
 		param_atchFileId = param_atchFileId.replaceAll(" ", "+");
 		// 세션 바인딩 검증 - atchFileId 발급 당시의 세션ID와 현재 세션ID가 일치해야 한다.
 		EgovFileTokenUtil.DecodedFileToken token = EgovFileTokenUtil.decodeAndValidateSession(
-				param_atchFileId, request.getSession().getId(), cryptoService, ALGORITHM_KEY);
+				param_atchFileId, EgovWebUtil.sessionFingerprint(request), cryptoService, ALGORITHM_KEY);
 		String decodedFileId = token.getAtchFileId();
 		// 첨부파일 소유자(또는 관리자)만 조회할 수 있도록 검증한다 (IDOR 방지)
 		fileAuthService.assertFileAccess(decodedFileId);
@@ -113,6 +101,14 @@ public class EgovImageProcessController extends HttpServlet {
 		vo.setFileSn(fileSn);
 
 		FileVO fvo = fileService.selectFileInf(vo);
+		if (fvo == null) {
+			try {
+				response.sendError(HttpServletResponse.SC_NOT_FOUND);
+			} catch (IOException e) {
+				throw new BaseRuntimeException(e);
+			}
+			return;
+		}
 		
 		String fileStreCours = EgovWebUtil.filePathBlackList(fvo.getFileStreCours());
 		String streFileNm = EgovWebUtil.filePathBlackList(fvo.getStreFileNm());

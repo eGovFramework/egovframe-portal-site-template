@@ -1,17 +1,4 @@
-<%--
-  Class Name : EgovIdDplctCnfirm.jsp
-  Description : 아이디중복확인
-  Modification Information
- 
-      수정일         수정자                   수정내용
-    -------    --------    ---------------------------
-     2009.03.03  JJY       최초 생성
-     2011.08.31  JJY       경량환경 버전 생성
-     2023.06.09  이택진 	   NSR 보안조치 (크로스사이트 스크립트 방지를 위한 출력 코드 수정)
- 
-    author   : 공통서비스 개발팀 JJY
-    since    : 2009.03.03
---%>
+<%-- EgovIdDplctCnfirm.jsp : 아이디중복확인 (2009.03.03 JJY) --%>
 <%@ page contentType="text/html; charset=utf-8"%>
 <%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
 <%@ taglib prefix="spring" uri="http://www.springframework.org/tags"%>
@@ -27,10 +14,9 @@
 	<link rel="stylesheet" href="<c:url value='/css/layout.css'/>">
 	<link rel="stylesheet" href="<c:url value='/css/component.css'/>">
 	<link rel="stylesheet" href="<c:url value='/css/page.css'/>">
-	<script src="<c:url value='/js/jquery-1.11.2.min.js'/>"></script>
+	<script src="<c:url value='/js/jquery-3.7.1.min.js'/>"></script>
 	<script src="<c:url value='/js/ui.js'/>"></script>
-	<script src="<c:url value='/js/jquery.js'/>"></script>
-	<script src="<c:url value='/js/jqueryui.js'/>"></script>
+	<script src="<c:url value='/js/jquery-ui-1.14.1.min.js'/>"></script>
 	<link rel="stylesheet" href="<c:url value='/css/jqueryui.css'/>">
 
 <script type="text/javascript" src="<c:url value='/js/showModalDialogCallee.js'/>" ></script>

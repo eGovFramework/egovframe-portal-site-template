@@ -26,23 +26,16 @@ import jakarta.annotation.Resource;
 import jakarta.validation.Valid;
 
 /**
- *
  * Q&A를 처리하는 Controller 클래스
- * @author 공통서비스 개발팀 박정규
- * @since 2009.04.01
- * @version 1.0
- * @see
  *
  * <pre>
- * << 개정이력(Modification Information) >>
- *
- *   수정일      수정자           수정내용
- *  -------    --------    ---------------------------
- *   2009.04.01  박정규          최초 생성
- *   2011.08.31  JJY            경량환경 템플릿 커스터마이징버전 생성
- *   2026.08.19  유지보수        관리자 화면도 암호화된 qaId를 전송하므로 복호화 처리 추가
- *
+ * 2009.04.01 박정규 최초 생성
+ * 2011.08.31 JJY 경량환경 템플릿 커스터마이징버전 생성
+ * 2026.08.19 유지보수 관리자 화면도 암호화된 qaId를 전송하므로 복호화 처리 추가
  * </pre>
+ *
+ * @author 공통서비스 개발팀 박정규
+ * @since 2009.04.01
  */
 @Controller
 public class EgovQnaAdminManageController {
@@ -68,8 +61,6 @@ public class EgovQnaAdminManageController {
 	 * 화면에 노출되는 qaId는 암호화되어 있으므로(egovc:encrypt), 요청으로 들어온 값을
 	 * 실제 QA_ID로 복호화한다. 복호화에 실패하면 원본과 매칭되지 않는 값을 반환하여
 	 * (조회결과 없음으로 안전하게 실패 처리됨).
-	 *
-	 * @param qnaManageVO
 	 */
 	private static void decryptQaId(QnaManageVO qnaManageVO) {
 		qnaManageVO.setQaId(EgovFileMngController.decrypt(qnaManageVO.getQaId()));
@@ -84,7 +75,6 @@ public class EgovQnaAdminManageController {
 
 	/**
 	 * 개별 배포시 메인메뉴를 조회한다.
-	 * @param model
 	 * @return	"/uss/olh/qna/admin/"
 	 */
 	@RequireAdmin
@@ -95,7 +85,6 @@ public class EgovQnaAdminManageController {
 
 	/**
 	 * 메뉴를 조회한다.
-	 * @param model
 	 * @return	"/uss/olh/qna/admin/EgovLeft"
 	 */
 	@RequireAdmin
@@ -106,8 +95,6 @@ public class EgovQnaAdminManageController {
 
 	/**
 	 * Q&A정보 목록을 조회한다. (pageing)
-	 * @param searchVO
-	 * @param model
 	 * @return	"/uss/olh/qna/admin/EgovQnaListInqire"
 	 */
 	@RequireAdmin
@@ -152,9 +139,6 @@ public class EgovQnaAdminManageController {
 
 	/**
 	 * Q&A정보 목록에 대한 상세정보를 조회한다.
-	 * @param qnaManageVO
-	 * @param searchVO
-	 * @param model
 	 * @return	"/uss/olh/qna/admin/EgovQnaDetailInqire"
 	 */
 	@RequireAdmin
@@ -177,8 +161,6 @@ public class EgovQnaAdminManageController {
 
 	/**
 	 * Q&A 조회수를  수정처리한다.
-	 * @param qnaManageVO
-	 * @param searchVO
 	 * @return	"forward:/uss/olh/qna/admin/QnaDetailInqire.do"
 	 */
 	@RequireAdmin
@@ -194,9 +176,6 @@ public class EgovQnaAdminManageController {
 
 	/**
 	 * 로그인/실명확인 처리
-	 * @param qnaManageVO
-	 * @param searchVO
-	 * @param model
 	 * @return	/uss/olh/qna/admin/EgovLoginRealnmChoice
 	 */
 	@RequireAdmin
@@ -210,9 +189,6 @@ public class EgovQnaAdminManageController {
 
 	/**
 	 * Q&A정보를 등록하기 위한 전 처리(인증체크)
-	 * @param searchVO
-	 * @param qnaManageVO
-	 * @param model
 	 * @return	"/uss/olh/qna/admin/EgovQnaCnRegist"
 	 */
 	@RequireAdmin
@@ -246,9 +222,6 @@ public class EgovQnaAdminManageController {
 
 	/**
 	 * Q&A정보를 등록한다.
-	 * @param searchVO
-	 * @param qnaManageVO
-	 * @param bindingResult
 	 * @return	"forward:/uss/olh/qna/admin/QnaListInqire.do"
 	 */
 	@RequireAdmin
@@ -276,9 +249,6 @@ public class EgovQnaAdminManageController {
 
 	/**
 	 * Q&A정보를 수정하기 위한 전 처리(비밀번호 암호화)
-	 * @param qnaManageVO
-	 * @param searchVO
-	 * @param model
 	 * @return	"/uss/olh/qna/admin/EgovQnaCnUpdt
 	 */
 	@RequireAdmin
@@ -305,9 +275,6 @@ public class EgovQnaAdminManageController {
 
 	/**
 	 * Q&A정보를 수정처리한다.
-	 * @param searchVO
-	 * @param qnaManageVO
-	 * @param bindingResult
 	 * @return	"forward:/uss/olh/qna/admin/QnaListInqire.do"
 	 */
 	@RequireAdmin
@@ -350,8 +317,6 @@ public class EgovQnaAdminManageController {
 
 	/**
 	 * Q&A정보를 삭제처리한다.
-	 * @param qnaManageVO
-	 * @param searchVO
 	 * @return	"forward:/uss/olh/qna/admin/QnaListInqire.do"
 	 */
 	@RequireAdmin
@@ -378,8 +343,6 @@ public class EgovQnaAdminManageController {
 
 	/**
 	 * Q&A답변정보 목록을 조회한다. (pageing)
-	 * @param searchVO
-	 * @param model
 	 * @return	"/uss/olh/qna/admin/EgovQnaAnswerListInqire"
 	 */
 	@RequireAdmin
@@ -411,9 +374,6 @@ public class EgovQnaAdminManageController {
 
 	/**
 	 * Q&A답변정보 목록에 대한 상세정보를 조회한다.
-	 * @param qnaManageVO
-	 * @param searchVO
-	 * @param model
 	 * @return	"/uss/olh/qna/admin/EgovQnaAnswerDetailInqire"
 	 */
 	@RequireAdmin
@@ -430,9 +390,6 @@ public class EgovQnaAdminManageController {
 
 	/**
 	 * Q&A답변정보를 수정하기 위한 전 처리(공통코드 처리)
-	 * @param qnaManageVO
-	 * @param searchVO
-	 * @param model
 	 * @return	"/uss/olh/qna/admin/EgovQnaCnAnswerUpdt"
 	 */
 	@RequireAdmin
@@ -453,8 +410,6 @@ public class EgovQnaAdminManageController {
 
 	/**
 	 * Q&A답변정보를 수정처리한다.
-	 * @param qnaManageVO
-	 * @param searchVO
 	 * @return	"forward:/uss/olh/qnm/admin/QnaAnswerListInqire.do"
 	 */
 	@RequireAdmin

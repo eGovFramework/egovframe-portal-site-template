@@ -16,22 +16,15 @@ import jakarta.annotation.Resource;
 
 
 /**
- *
  * 약관내용을 처리하는 서비스 구현 클래스
- * @author 공통서비스 개발팀 박정규
- * @since 2009.04.01
- * @version 1.0
- * @see
  *
  * <pre>
- * << 개정이력(Modification Information) >>
- *
- *   수정일      수정자           수정내용
- *  -------    --------    ---------------------------
- *   2009.04.01  박정규          최초 생성
- *   2011.08.31  JJY            경량환경 템플릿 커스터마이징버전 생성
- *
+ * 2009.04.01 박정규 최초 생성
+ * 2011.08.31 JJY 경량환경 템플릿 커스터마이징버전 생성
  * </pre>
+ *
+ * @author 공통서비스 개발팀 박정규
+ * @since 2009.04.01
  */
 @Service("StplatManageService")
 public class EgovStplatManageServiceImpl extends EgovAbstractServiceImpl implements
@@ -47,7 +40,6 @@ public class EgovStplatManageServiceImpl extends EgovAbstractServiceImpl impleme
 
     /**
 	 * 글을 조회한다.
-	 * @param vo
 	 * @return 조회한 글
 	 */
     @Override
@@ -61,7 +53,6 @@ public class EgovStplatManageServiceImpl extends EgovAbstractServiceImpl impleme
 
     /**
 	 * 약관정보 글 목록을 조회한다.
-	 * @param searchVO
 	 * @return 글 목록
 	 */
 	@Override
@@ -71,7 +62,6 @@ public class EgovStplatManageServiceImpl extends EgovAbstractServiceImpl impleme
 
     /**
 	 * 약관정보 글 총 갯수를 조회한다.
-	 * @param searchVO
 	 * @return 글 총 갯수
 	 */
     @Override
@@ -81,7 +71,6 @@ public class EgovStplatManageServiceImpl extends EgovAbstractServiceImpl impleme
 
 	/**
 	 * 약관정보 글을 등록한다.
-	 * @param vo
 	 */
     @Override
 	public void insertStplatCn(StplatManageVO vo) {
@@ -100,7 +89,6 @@ public class EgovStplatManageServiceImpl extends EgovAbstractServiceImpl impleme
 
 	/**
 	 * 약관정보 글을 수정한다.
-	 * @param vo
 	 */
     @Override
 	public void updateStplatCn(StplatManageVO vo) {
@@ -110,7 +98,6 @@ public class EgovStplatManageServiceImpl extends EgovAbstractServiceImpl impleme
 
 	/**
 	 * 약관정보 글을 삭제한다.
-	 * @param vo
 	 */
     @Override
 	public void deleteStplatCn(StplatManageVO vo) {

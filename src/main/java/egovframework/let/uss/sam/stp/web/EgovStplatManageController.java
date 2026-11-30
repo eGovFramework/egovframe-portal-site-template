@@ -22,22 +22,14 @@ import jakarta.annotation.Resource;
 import jakarta.validation.Valid;
 
 /**
- *
  * 약관내용을 처리하는 비즈니스 구현 클래스
- * 
+ *
+ * <pre>
+ * 2009.04.01 박정규 최초 생성
+ * </pre>
+ *
  * @author 공통서비스 개발팀 박정규
  * @since 2009.04.01
- * @version 1.0
- * @see
- *
- *      <pre>
- * << 개정이력(Modification Information) >>
- *
- *   수정일      수정자           수정내용
- *  -------    --------    ---------------------------
- *   2009.04.01  박정규          최초 생성
- *
- *      </pre>
  */
 @Controller
 public class EgovStplatManageController {
@@ -56,7 +48,6 @@ public class EgovStplatManageController {
 	/**
 	 * 개별 배포시 메인메뉴를 조회한다.
 	 * 
-	 * @param model
 	 * @return "/uss/sam/stp/EgovMain"
 	 */
 	@RequireAdmin
@@ -68,7 +59,6 @@ public class EgovStplatManageController {
 	/**
 	 * 메뉴를 조회한다.
 	 * 
-	 * @param model
 	 * @return "/uss/sam/stp/EgovLeft"
 	 */
 	@RequireAdmin
@@ -80,8 +70,6 @@ public class EgovStplatManageController {
 	/**
 	 * 약관정보 목록을 조회한다.
 	 * 
-	 * @param searchVO
-	 * @param model
 	 * @return "/uss/sam/stp/EgovStplatListInqire"
 	 */
 	@RequireAdmin
@@ -114,9 +102,6 @@ public class EgovStplatManageController {
 	/**
 	 * 약관정보상세내용을 조회한다.
 	 * 
-	 * @param stplatManageVO
-	 * @param searchVO
-	 * @param model
 	 * @return "/uss/sam/stp/EgovStplatDetailInqire"
 	 */
 	@RequireAdmin
@@ -136,8 +121,6 @@ public class EgovStplatManageController {
 	/**
 	 * 약관정보를 등록하기 위한 전 처리
 	 * 
-	 * @param searchVO
-	 * @param model
 	 * @return "/uss/sam/stp/EgovStplatCnRegist"
 	 */
 	@RequireAdmin
@@ -153,9 +136,6 @@ public class EgovStplatManageController {
 	/**
 	 * 약관정보를 등록한다.
 	 * 
-	 * @param searchVO
-	 * @param stplatManageVO
-	 * @param bindingResult
 	 * @return "forward:/uss/sam/stp/StplatListInqire.do"
 	 */
 	@RequireAdmin
@@ -186,9 +166,6 @@ public class EgovStplatManageController {
 	/**
 	 * 약관정보를 수정하기 위한 전 처리
 	 * 
-	 * @param useStplatId
-	 * @param searchVO
-	 * @param model
 	 * @return "/uss/sam/stp/EgovStplatCnUpdt"
 	 */
 	@RequireAdmin
@@ -216,9 +193,6 @@ public class EgovStplatManageController {
 	/**
 	 * 약관정보를 수정 처리한다.
 	 * 
-	 * @param searchVO
-	 * @param stplatManageVO
-	 * @param bindingResult
 	 * @return "forward:/uss/sam/stp/StplatListInqire.do"
 	 */
 	@RequireAdmin
@@ -251,8 +225,6 @@ public class EgovStplatManageController {
 	/**
 	 * 약관정보를 삭제 처리한다.
 	 * 
-	 * @param stplatManageVO
-	 * @param searchVO
 	 * @return "forward:/uss/sam/stp/StplatListInqire.do"
 	 */
 	@RequireAdmin
@@ -270,8 +242,6 @@ public class EgovStplatManageController {
 
 	/**
 	 * 약관정보의 등록자 본인 여부를 검증한다.
-	 * 
-	 * @param stplatManageVO
 	 */
 	private void assertStplatOwner(StplatManageVO stplatManageVO) {
 		StplatManageVO existing = stplatManageService.selectStplatDetail(stplatManageVO);

@@ -1,15 +1,4 @@
-<%--
-  Class Name : Intro.jsp
-  Description : 샘플화면 - 구성설명(sample)
-  Modification Information
- 
-      수정일         수정자                   수정내용
-    -------    --------    ---------------------------
-     2011.08.31   JJY       경량환경 버전 생성
- 
-    author   : 실행환경개발팀 JJY
-    since    : 2011.08.31 
---%>
+<%-- Intro.jsp : 샘플화면 - 구성설명(sample) (2011.08.31 JJY) --%>
 <%@ page language="java" contentType="text/html; charset=utf-8" pageEncoding="utf-8"%>
 <%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
 <!DOCTYPE html PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN" "http://www.w3.org/TR/html4/loose.dtd">
@@ -22,7 +11,7 @@
 	<link rel="stylesheet" href="<c:url value='/css/layout.css'/>">
 	<link rel="stylesheet" href="<c:url value='/css/component.css'/>">
 	<link rel="stylesheet" href="<c:url value='/css/page.css'/>">
-	<script src="<c:url value='/js/jquery-1.11.2.min.js'/>"></script>
+	<script src="<c:url value='/js/jquery-3.7.1.min.js'/>"></script>
 	<script src="<c:url value='/js/ui.js'/>"></script>
 
 <title>표준프레임워크 경량환경 포탈사이트 템플릿 소개</title>
@@ -138,9 +127,6 @@ function fn_egov_cancel_popup() {
                     </div>
                 </div>
                 <p><img src="./images/img_POP_TEMPLATE_INTRO.png" alt=""></p>
-<!--                 <div class="btn_area al_c"> -->
-<!--                     <a href="https://www.egovframe.go.kr/wiki/doku.php?id=egovframework:let" class="btn btn_blue_46" target="_blank">경량환경 템플릿 위키가이드 보기</a> -->
-<!--                 </div> -->
             </div>
         </div>
     </div>

@@ -13,21 +13,14 @@ import egovframework.com.cmm.LoginVO;
 /**
  * mapRow 결과를 사용자 EgovUserDetails Object 에 정의한다.
  *
+ * <pre>
+ * 2009.03.10 ByungHun Woo    최초 생성
+ * 2009.03.20 이문준 UPDATE
+ * 2011.08.31 JJY 경량환경 템플릿 커스터마이징버전 생성
+ * </pre>
+ *
  * @author ByungHun Woo
  * @since 2009.06.01
- * @version 1.0
- * @see
- *
- * <pre>
- * << 개정이력(Modification Information) >>
- *
- *   수정일      수정자           수정내용
- *  -------    -------------    ----------------------
- *   2009.03.10  ByungHun Woo    최초 생성
- *   2009.03.20  이문준          UPDATE
- *   2011.08.31  JJY            경량환경 템플릿 커스터마이징버전 생성
- *
- * </pre>
  */
 
 public class EgovSessionMapping extends EgovUsersByUsernameMapping  {
@@ -46,7 +39,6 @@ public class EgovSessionMapping extends EgovUsersByUsernameMapping  {
 	 * @param rs ResultSet 결과
 	 * @param rownum row num
 	 * @return Object EgovUserDetails
-	 * @exception SQLException
 	 */
 	@Override
 	protected EgovUserDetails mapRow(ResultSet rs, int rownum) throws SQLException {

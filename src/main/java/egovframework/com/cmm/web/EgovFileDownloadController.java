@@ -16,7 +16,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Controller;
 import org.springframework.util.FileCopyUtils;
-import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 
 import egovframework.com.cmm.EgovWebUtil;
@@ -32,24 +32,16 @@ import jakarta.servlet.http.HttpServletResponse;
 
 /**
  * 파일 다운로드를 위한 컨트롤러 클래스
- * 
+ *
+ * <pre>
+ * 2009.03.25 이삼섭 최초 생성
+ * 2014.02.24 이기하 IE11 브라우저 한글 파일 다운로드시 에러 수정
+ * 2018.08.28 신용호 Safari, Chrome, Firefox, Opera 한글파일 다운로드 처리 수정 (macOS에서 확장자 exe붙는 문제 처리)
+ * 2022.12.02 윤창원 File ID 암호화 처리
+ * </pre>
+ *
  * @author 공통서비스개발팀 이삼섭
  * @since 2009.06.01
- * @version 1.0
- * @see
- *
- *      <pre>
- * << 개정이력(Modification Information) >>
- *
- *     수정일      	수정자           수정내용
- *  ------------   --------    ---------------------------
- *   2009.03.25  	이삼섭          최초 생성
- *   2014.02.24		이기하          IE11 브라우저 한글 파일 다운로드시 에러 수정
- *   2018.08.28		신용호          Safari, Chrome, Firefox, Opera 한글파일 다운로드 처리 수정 (macOS에서 확장자 exe붙는 문제 처리)
- *   2022.12.02     윤창원          File ID 암호화 처리
- *
- * Copyright (C) 2009 by MOPAS  All right reserved.
- *      </pre>
  */
 @Controller
 public class EgovFileDownloadController {
@@ -73,9 +65,6 @@ public class EgovFileDownloadController {
 
 	/**
 	 * 브라우저 구분 얻기.
-	 *
-	 * @param request
-	 * @return
 	 */
 	private String getBrowser(HttpServletRequest request) {
 		String header = request.getHeader("User-Agent");
@@ -96,10 +85,6 @@ public class EgovFileDownloadController {
 
 	/**
 	 * Disposition 지정하기.
-	 *
-	 * @param filename
-	 * @param request
-	 * @param response
 	 */
 	private void setDisposition(String filename, HttpServletRequest request, HttpServletResponse response) {
 		String browser = getBrowser(request);
@@ -159,11 +144,8 @@ public class EgovFileDownloadController {
 
 	/**
 	 * 첨부파일로 등록된 파일에 대하여 다운로드를 제공한다.
-	 *
-	 * @param commandMap
-	 * @param response
 	 */
-	@RequestMapping(value = "/cmm/fms/FileDown.do")
+	@PostMapping("/cmm/fms/FileDown.do")
 	public void cvplFileDownload(@RequestParam Map<String, Object> commandMap, HttpServletRequest request, HttpServletResponse response) {
 
 		if (!EgovUserDetailsHelper.isAuthenticated()) {
@@ -177,7 +159,7 @@ public class EgovFileDownloadController {
 
 		String param_atchFileId = (String) commandMap.get("atchFileId");
 		EgovFileTokenUtil.DecodedFileToken token = EgovFileTokenUtil.decodeAndValidateSession(
-				param_atchFileId, request.getSession().getId(), cryptoService, ALGORITHM_KEY);
+				param_atchFileId, EgovWebUtil.sessionFingerprint(request), cryptoService, ALGORITHM_KEY);
 		String decodedFileId = token.getAtchFileId();
 		fileAuthService.assertFileAccess(decodedFileId);
 		String fileSn = (String) commandMap.get("fileSn");
@@ -186,6 +168,14 @@ public class EgovFileDownloadController {
 		fileVO.setAtchFileId(decodedFileId);
 		fileVO.setFileSn(fileSn);
 		FileVO fvo = fileService.selectFileInf(fileVO);
+		if (fvo == null) {
+			try {
+				response.sendError(HttpServletResponse.SC_NOT_FOUND);
+			} catch (IOException e) {
+				throw new BaseRuntimeException(e);
+			}
+			return;
+		}
 
 		String fileStreCours = EgovWebUtil.filePathBlackList(fvo.getFileStreCours());
 		String streFileNm = EgovWebUtil.filePathBlackList(fvo.getStreFileNm());

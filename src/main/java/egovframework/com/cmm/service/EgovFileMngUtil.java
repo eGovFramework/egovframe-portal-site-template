@@ -20,18 +20,14 @@ import egovframework.let.utl.fcc.service.EgovStringUtil;
 import jakarta.annotation.Resource;
 
 /**
+ * 메시지 처리 관련 유틸리티
+ *
+ * <pre>
+ * 2009.02.13 이삼섭 최초 생성
+ * 2011.08.31 JJY 경량환경 템플릿 커스터마이징버전 생성
+ * </pre>
+ *
  * @author 공통 서비스 개발팀 이삼섭
- * @version 1.0
- * @Class Name  : EgovFileMngUtil.java
- * @Description : 메시지 처리 관련 유틸리티
- * @Modification Information
- *
- *     수정일         수정자                   수정내용
- *     -------          --------        ---------------------------
- *   2009.02.13       이삼섭                  최초 생성
- *   2011.08.31  JJY            경량환경 템플릿 커스터마이징버전 생성
- *
- * @see
  * @since 2009. 02. 13
  */
 @Component("EgovFileMngUtil")
@@ -47,9 +43,6 @@ public class EgovFileMngUtil {
 
     /**
      * 첨부파일에 대한 목록 정보를 취득한다.
-     *
-     * @param files
-     * @return
      */
     public List<FileVO> parseFileInf(Map<String, MultipartFile> files, String KeyStr, int fileKeyParam, String atchFileId, String storePath) {
     	int fileKey = fileKeyParam;

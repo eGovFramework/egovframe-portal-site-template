@@ -1,15 +1,4 @@
-<%--
-  Class Name : EgovServiceResult.jsp
-  Description : 샘플화면 - 민원신청결과확인화면(sample)
-  Modification Information
- 
-      수정일         수정자                   수정내용
-    -------    --------    ---------------------------
-     2011.08.31   JJY       경량환경 버전 생성
- 
-    author   : 실행환경개발팀 JJY
-    since    : 2011.08.31 
---%>
+<%-- EgovServiceResult.jsp : 샘플화면 - 민원신청결과확인화면(sample) (2011.08.31 JJY) --%>
 <%@ page language="java" contentType="text/html; charset=UTF-8" pageEncoding="UTF-8"%>
 <%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
 <!DOCTYPE html PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN" "http://www.w3.org/TR/html4/loose.dtd">
@@ -22,10 +11,9 @@
 	<link rel="stylesheet" href="<c:url value='/css/layout.css'/>">
 	<link rel="stylesheet" href="<c:url value='/css/component.css'/>">
 	<link rel="stylesheet" href="<c:url value='/css/page.css'/>">
-	<script src="<c:url value='/js/jquery-1.11.2.min.js'/>"></script>
+	<script src="<c:url value='/js/jquery-3.7.1.min.js'/>"></script>
 	<script src="<c:url value='/js/ui.js'/>"></script>
 <title>샘플 포털 > 민원광장 > 민원결과확인</title>
-<!-- <link href="css_old/default.css" rel="stylesheet" type="text/css" > -->
 <script type="text/javascript">
 /* 샘플화면 : 기간별 검색 기본값을 금주(일요일 ~ 토요일)로 설정 */
 function fn_egov_fill_select(sel, from, to, val) {

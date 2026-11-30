@@ -30,19 +30,13 @@ import jakarta.validation.Valid;
 
 /**
  * 일반회원관련 요청을  비지니스 클래스로 전달하고 처리된결과를  해당   웹 화면으로 전달하는  Controller를 정의한다
- * @author 공통서비스 개발팀 조재영
- * @since 2009.04.10
- * @version 1.0
- * @see
  *
  * <pre>
- * << 개정이력(Modification Information) >>
- *
- *   수정일      수정자           수정내용
- *  -------    --------    ---------------------------
- *   2009.04.10  조재영          최초 생성
- *
+ * 2009.04.10 조재영 최초 생성
  * </pre>
+ *
+ * @author 공통서비스 개발팀 조재영
+ * @since 2009.04.10
  */
 @Controller
 public class EgovMberManageController {
