@@ -30,20 +30,14 @@ import jakarta.validation.Valid;
 
 /**
  * 설문관리를 처리하는 Controller Class 구현
- * @author 공통서비스 장동한
- * @since 2009.03.20
- * @version 1.0
- * @see
  *
  * <pre>
- * << 개정이력(Modification Information) >>
- *
- *   수정일      수정자           수정내용
- *  -------    --------    ---------------------------
- *   2009.03.20  장동한          최초 생성
- *   2011.08.31  JJY            경량환경 템플릿 커스터마이징버전 생성
- *
+ * 2009.03.20 장동한 최초 생성
+ * 2011.08.31 JJY 경량환경 템플릿 커스터마이징버전 생성
  * </pre>
+ *
+ * @author 공통서비스 장동한
+ * @since 2009.03.20
  */
 @Controller
 public class EgovQustnrManageController {
@@ -66,10 +60,6 @@ public class EgovQustnrManageController {
 
 	/**
 	 * 설문관리 팝업 목록을 조회한다.
-	 * @param searchVO
-	 * @param commandMap
-	 * @param qustnrManageVO
-	 * @param model
 	 * @return "/uss/olp/qmc/EgovQustnrManageListPopup"
 	 */
 	@RequireAdmin
@@ -112,10 +102,6 @@ public class EgovQustnrManageController {
 
 	/**
 	 * 설문관리 목록을 조회한다.
-	 * @param searchVO
-	 * @param commandMap
-	 * @param qustnrManageVO
-	 * @param model
 	 * @return  "/uss/olp/qmc/EgovQustnrManageList"
 	 */
 	@RequireAdmin
@@ -161,10 +147,6 @@ public class EgovQustnrManageController {
 
 	/**
 	 * 설문관리 목록을 상세조회 조회한다.
-	 * @param searchVO
-	 * @param qustnrManageVO
-	 * @param commandMap
-	 * @param model
 	 * @return "/uss/olp/qmc/EgovQustnrManageDetail";
 	 */
 	@RequireAdmin
@@ -198,11 +180,6 @@ public class EgovQustnrManageController {
 
 	/**
 	 * 설문관리를 수정한다.
-	 * @param searchVO
-	 * @param commandMap
-	 * @param qustnrManageVO
-	 * @param bindingResult
-	 * @param model
 	 * @return "/uss/olp/qmc/EgovQustnrManageModify"
 	 */
 	@RequireAdmin
@@ -271,11 +248,6 @@ public class EgovQustnrManageController {
 
 	/**
 	 * 설문관리를 등록한다.
-	 * @param searchVO
-	 * @param commandMap
-	 * @param qustnrManageVO
-	 * @param bindingResult
-	 * @param model
 	 * @return "/uss/olp/qmc/EgovQustnrManageRegist"
 	 */
 	@RequireAdmin

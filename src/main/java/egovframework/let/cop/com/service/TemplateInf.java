@@ -9,20 +9,14 @@ import jakarta.validation.constraints.Size;
 
 /**
  * 템플릿 정보를 관리하기 위한 모델 클래스
- * @author 공통서비스개발팀 이삼섭
- * @since 2009.03.17
- * @version 1.0
- * @see
  *
  * <pre>
- * << 개정이력(Modification Information) >>
- *
- *   수정일      수정자           수정내용
- *  -------    --------    ---------------------------
- *   2009.03.17  이삼섭          최초 생성
- *   2011.08.31  JJY            경량환경 템플릿 커스터마이징버전 생성
- *
+ * 2009.03.17 이삼섭 최초 생성
+ * 2011.08.31 JJY 경량환경 템플릿 커스터마이징버전 생성
  * </pre>
+ *
+ * @author 공통서비스개발팀 이삼섭
+ * @since 2009.03.17
  */
 public class TemplateInf implements Serializable {
 
@@ -75,7 +69,6 @@ public class TemplateInf implements Serializable {
     /**
      * frstRegisterId attribute 값을 설정한다.
      *
-     * @param frstRegisterId
      *            the frstRegisterId to set
      */
     public void setFrstRegisterId(String frstRegisterId) {
@@ -94,7 +87,6 @@ public class TemplateInf implements Serializable {
     /**
      * frstRegisterPnttm attribute 값을 설정한다.
      *
-     * @param frstRegisterPnttm
      *            the frstRegisterPnttm to set
      */
     public void setFrstRegisterPnttm(String frstRegisterPnttm) {
@@ -113,7 +105,6 @@ public class TemplateInf implements Serializable {
     /**
      * lastUpdusrId attribute 값을 설정한다.
      *
-     * @param lastUpdusrId
      *            the lastUpdusrId to set
      */
     public void setLastUpdusrId(String lastUpdusrId) {
@@ -132,7 +123,6 @@ public class TemplateInf implements Serializable {
     /**
      * lastUpdusrPnttm attribute 값을 설정한다.
      *
-     * @param lastUpdusrPnttm
      *            the lastUpdusrPnttm to set
      */
     public void setLastUpdusrPnttm(String lastUpdusrPnttm) {
@@ -151,7 +141,6 @@ public class TemplateInf implements Serializable {
     /**
      * tmplatCours attribute 값을 설정한다.
      *
-     * @param tmplatCours
      *            the tmplatCours to set
      */
     public void setTmplatCours(String tmplatCours) {
@@ -170,7 +159,6 @@ public class TemplateInf implements Serializable {
     /**
      * tmplatId attribute 값을 설정한다.
      *
-     * @param tmplatId
      *            the tmplatId to set
      */
     public void setTmplatId(String tmplatId) {
@@ -189,7 +177,6 @@ public class TemplateInf implements Serializable {
     /**
      * tmplatNm attribute 값을 설정한다.
      *
-     * @param tmplatNm
      *            the tmplatNm to set
      */
     public void setTmplatNm(String tmplatNm) {
@@ -208,7 +195,6 @@ public class TemplateInf implements Serializable {
     /**
      * tmplatSeCode attribute 값을 설정한다.
      *
-     * @param tmplatSeCode
      *            the tmplatSeCode to set
      */
     public void setTmplatSeCode(String tmplatSeCode) {
@@ -227,7 +213,6 @@ public class TemplateInf implements Serializable {
     /**
      * useAt attribute 값을 설정한다.
      *
-     * @param useAt
      *            the useAt to set
      */
     public void setUseAt(String useAt) {

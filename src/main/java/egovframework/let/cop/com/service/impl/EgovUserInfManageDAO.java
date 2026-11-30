@@ -9,30 +9,21 @@ import egovframework.let.cop.com.service.UserInfVO;
 
 /**
  * 협업 활용 사용자 정보 조회를 위한 데이터 접근 클래스
- * @author 공통서비스개발팀 이삼섭
- * @since 2009.04.06
- * @version 1.0
- * @see
  *
  * <pre>
- * << 개정이력(Modification Information) >>
- *
- *   수정일      수정자           수정내용
- *  -------    --------    ---------------------------
- *   2009.04.06  이삼섭          최초 생성
- *   2011.08.31  JJY            경량환경 템플릿 커스터마이징버전 생성
- *   2026.06.20  이백행          [2026년 컨트리뷰션] 불필요한 예외 제거
- *
+ * 2009.04.06 이삼섭 최초 생성
+ * 2011.08.31 JJY 경량환경 템플릿 커스터마이징버전 생성
+ * 2026.06.20 이백행 [2026년 컨트리뷰션] 불필요한 예외 제거
  * </pre>
+ *
+ * @author 공통서비스개발팀 이삼섭
+ * @since 2009.04.06
  */
 @Repository("EgovUserInfManageDAO")
 public class EgovUserInfManageDAO extends EgovAbstractMapper {
 
     /**
      * 사용자 정보에 대한 목록을 조회한다.
-     *
-     * @param userVO
-     * @return
      */
     public List<UserInfVO> selectUserList(UserInfVO userVO) {
     	return selectList("EgovUserInfManageDAO.selectUserList", userVO);
@@ -40,9 +31,6 @@ public class EgovUserInfManageDAO extends EgovAbstractMapper {
 
     /**
      * 사용자 정보에 대한 목록 전체 건수를 조회한다.
-     *
-     * @param userVO
-     * @return
      */
     public int selectUserListCnt(UserInfVO userVO) {
     	return (Integer)selectOne("EgovUserInfManageDAO.selectUserListCnt", userVO);
@@ -50,9 +38,6 @@ public class EgovUserInfManageDAO extends EgovAbstractMapper {
 
     /**
      * 커뮤니티 사용자 목록을 조회한다.
-     *
-     * @param userVO
-     * @return
      */
     public List<UserInfVO> selectCmmntyUserList(UserInfVO userVO) {
     	return selectList("EgovUserInfManageDAO.selectCmmntyUserList", userVO);
@@ -60,9 +45,6 @@ public class EgovUserInfManageDAO extends EgovAbstractMapper {
 
     /**
      * 커뮤니티 사용자 목록에 대한 전체 건수를 조회한다.
-     *
-     * @param userVO
-     * @return
      */
     public int selectCmmntyUserListCnt(UserInfVO userVO) {
     	return (Integer)selectOne("EgovUserInfManageDAO.selectCmmntyUserListCnt", userVO);
@@ -70,9 +52,6 @@ public class EgovUserInfManageDAO extends EgovAbstractMapper {
 
     /**
      * 커뮤니티 관리자 목록을 조회한다.
-     *
-     * @param userVO
-     * @return
      */
     public List<UserInfVO> selectCmmntyMngrList(UserInfVO userVO) {
     	return selectList("EgovUserInfManageDAO.selectCmmntyMngrList", userVO);
@@ -80,9 +59,6 @@ public class EgovUserInfManageDAO extends EgovAbstractMapper {
 
     /**
      * 커뮤니티 관리자 목록에 대한 전체 건수를 조회한다.
-     *
-     * @param userVO
-     * @return
      */
     public int selectCmmntyMngrListCnt(UserInfVO userVO) {
     	return (Integer)selectOne("EgovUserInfManageDAO.selectCmmntyMngrListCnt", userVO);
@@ -90,9 +66,6 @@ public class EgovUserInfManageDAO extends EgovAbstractMapper {
 
     /**
      * 동호회 사용자 목록을 조회한다.
-     *
-     * @param userVO
-     * @return
      */
     public List<UserInfVO> selectClubUserList(UserInfVO userVO) {
     	return selectList("EgovUserInfManageDAO.selectClubUserList", userVO);
@@ -100,9 +73,6 @@ public class EgovUserInfManageDAO extends EgovAbstractMapper {
 
     /**
      * 동호회 사용자 목록에 대한 전체 건수를 조회한다.
-     *
-     * @param userVO
-     * @return
      */
     public int selectClubUserListCnt(UserInfVO userVO) {
     	return (Integer)selectOne("EgovUserInfManageDAO.selectClubUserListCnt", userVO);
@@ -110,9 +80,6 @@ public class EgovUserInfManageDAO extends EgovAbstractMapper {
 
     /**
      * 동호회 운영자 목록을 조회한다.
-     *
-     * @param userVO
-     * @return
      */
     public List<UserInfVO> selectClubOprtrList(UserInfVO userVO) {
     	return selectList("EgovUserInfManageDAO.selectClubOprtrList", userVO);
@@ -120,9 +87,6 @@ public class EgovUserInfManageDAO extends EgovAbstractMapper {
 
     /**
      * 동호회 운영자 목록에 대한 전체 건수를 조회한다.
-     *
-     * @param userVO
-     * @return
      */
     public int selectClubOprtrListCnt(UserInfVO userVO) {
     	return (Integer)selectOne("EgovUserInfManageDAO.selectClubOprtrListCnt", userVO);
@@ -130,9 +94,6 @@ public class EgovUserInfManageDAO extends EgovAbstractMapper {
 
     /**
      * 동호회에 대한 모든 사용자 목록을 조회한다.
-     *
-     * @param userVO
-     * @return
      */
     public List<UserInfVO> selectAllClubUser(UserInfVO userVO) {
     	return selectList("EgovUserInfManageDAO.selectAllClubUser", userVO);
@@ -140,9 +101,6 @@ public class EgovUserInfManageDAO extends EgovAbstractMapper {
 
     /**
      * 커뮤니티에 대한 모든 사용자 목록을 조회한다.
-     *
-     * @param userVO
-     * @return
      */
     public List<UserInfVO> selectAllCmmntyUser(UserInfVO userVO) {
     	return selectList("EgovUserInfManageDAO.selectAllCmmntyUser", userVO);

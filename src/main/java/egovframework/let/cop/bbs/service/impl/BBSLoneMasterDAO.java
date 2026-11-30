@@ -9,29 +9,21 @@ import egovframework.let.cop.bbs.service.BoardMasterVO;
 
 /**
  * 게시판 속성정보 관리를 위한 데이터 접근 클래스
- * @author 공통 서비스 개발팀 한성곤
- * @since 2009.08.25
- * @version 1.0
- * @see
  *
  * <pre>
- * << 개정이력(Modification Information) >>
+ * 2009.08.25 한성곤 최초 생성
+ * 2011.08.31 JJY 경량환경 템플릿 커스터마이징버전 생성
+ * 2026.06.20 이백행 [2026년 컨트리뷰션] 불필요한 예외 제거
+ * </pre>
  *
- *   수정일      수정자          수정내용
- *  -------    --------    ---------------------------
- *  2009.08.25  한성곤          최초 생성
- *  2011.08.31  JJY            경량환경 템플릿 커스터마이징버전 생성
- *  2026.06.20  이백행          [2026년 컨트리뷰션] 불필요한 예외 제거
- *
- *  </pre>
+ * @author 공통 서비스 개발팀 한성곤
+ * @since 2009.08.25
  */
 @Repository("BBSLoneMasterDAO")
 public class BBSLoneMasterDAO extends EgovAbstractMapper {
 
     /**
      * 등록된 게시판 속성정보를 삭제한다.
-     *
-     * @param BoardMaster
      */
     public void deleteMaster(BoardMaster boardMaster) {
     	update("BBSLoneMasterDAO.deleteMaster", boardMaster);
@@ -39,8 +31,6 @@ public class BBSLoneMasterDAO extends EgovAbstractMapper {
 
     /**
      * 신규 게시판 속성정보를 등록한다.
-     *
-     * @param BoardMaster
      */
     public int insertMaster(BoardMaster boardMaster) {
     	return insert("BBSLoneMasterDAO.insertMaster", boardMaster);
@@ -48,8 +38,6 @@ public class BBSLoneMasterDAO extends EgovAbstractMapper {
 
     /**
      * 게시판 속성정보 한 건을 상세조회 한다.
-     *
-     * @param BoardMasterVO
      */
     public BoardMasterVO selectMaster(BoardMaster vo) {
     	return (BoardMasterVO)selectOne("BBSLoneMasterDAO.selectMaster", vo);
@@ -57,8 +45,6 @@ public class BBSLoneMasterDAO extends EgovAbstractMapper {
 
     /**
      * 게시판 속성정보 목록을 조회한다.
-     *
-     * @param BoardMasterVO
      */
     public List<BoardMasterVO> selectMasterList(BoardMasterVO vo) {
     	return selectList("BBSLoneMasterDAO.selectMasterList", vo);
@@ -66,9 +52,6 @@ public class BBSLoneMasterDAO extends EgovAbstractMapper {
 
     /**
      * 게시판 속성정보 목록 숫자를 조회한다
-     *
-     * @param vo
-     * @return
      */
     public int selectMasterListCnt(BoardMasterVO vo) {
     	return (Integer)selectOne("BBSLoneMasterDAO.selectMasterListCnt", vo);
@@ -76,8 +59,6 @@ public class BBSLoneMasterDAO extends EgovAbstractMapper {
 
     /**
      * 게시판 속성정보를 수정한다.
-     *
-     * @param BoardMaster
      */
     public void updateMaster(BoardMaster boardMaster) {
     	update("BBSLoneMasterDAO.updateMaster", boardMaster);

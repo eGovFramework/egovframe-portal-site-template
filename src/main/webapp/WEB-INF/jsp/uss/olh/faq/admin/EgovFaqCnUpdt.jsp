@@ -1,18 +1,4 @@
-<%--
-  Class Name : 
-  Description : 
-  Modification Information
- 
-      수정일         수정자                   수정내용
-    -------    --------    ---------------------------
-     2009.02.01   박정규          최초 생성
-     2011.07.18 옥찬우     경로수정( Line 161 : /com/cmm/fms/selectFileInfs.do -> /cmm/fms/selectFileInfs.do )
-     2011.07.20 옥찬우     <Input> Tag id 속성추가( Line : 113 ) 파일 첨부 갯수 제한기능을 위한 내용추가 ( Line : 200 ~ 206 )
-     2011.08.31  JJY       경량환경 버전 생성
- 
-    author   : 공통서비스개발팀 박정규
-    since    : 2009.02.01
---%>
+<%-- EgovFaqCnUpdt.jsp (2009.02.01 박정규) --%>
 <!DOCTYPE html PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN" "http://www.w3.org/TR/html4/loose.dtd">
 
 <%@ page contentType="text/html; charset=utf-8"%>
@@ -33,7 +19,7 @@
 	<link rel="stylesheet" href="<c:url value='/css/layout.css'/>">
 	<link rel="stylesheet" href="<c:url value='/css/component.css'/>">
 	<link rel="stylesheet" href="<c:url value='/css/page.css'/>">
-	<script src="<c:url value='/js/jquery-1.11.2.min.js'/>"></script>
+	<script src="<c:url value='/js/jquery-3.7.1.min.js'/>"></script>
 	<script src="<c:url value='/js/ui.js'/>"></script>
 
 <script type="text/javascript" src="<c:url value='/js/EgovMultiFile.js'/>" ></script>
@@ -193,7 +179,7 @@ function fn_egov_check_file(flag) {
 	                                    				<c:forEach var="fileVO" items="${fileList}" varStatus="status">
 	                                    					<c:out value='${fileVO.orignlFileNm}'/>&nbsp;<span>[<c:out value='${fileVO.fileMg}'/>&nbsp;byte]</span>
 	                                    					<input type="button" value="삭제"
-	                                    						data-atch-file-id="<c:out value='${atchFileId}'/>"
+	                                    						data-atch-file-id="<c:out value='${fileVO.atchFileId}'/>"
 	                                    						data-file-sn="<c:out value='${fileVO.fileSn}'/>"
 	                                    						onclick="fn_egov_deleteFile(this.dataset.atchFileId, this.dataset.fileSn);">
 	                                    					<c:if test="${!status.last}"><br/></c:if>
@@ -222,6 +208,10 @@ function fn_egov_check_file(flag) {
                                     	        "fileSn": fileSn,
                                     	        "returnUrl": returnUrl
                                     	    };
+                                    	    // CSRF 토큰 (egov-security-config.properties 의 csrf = true)
+                                    	    <c:if test="${not empty _csrf}">
+                                    	    fields["<c:out value='${_csrf.parameterName}'/>"] = "<c:out value='${_csrf.token}'/>";
+                                    	    </c:if>
                                     
                                     	    for (var key in fields) {
                                     	        var input = document.createElement("input");

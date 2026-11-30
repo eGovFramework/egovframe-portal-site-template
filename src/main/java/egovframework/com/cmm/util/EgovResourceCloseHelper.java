@@ -12,24 +12,17 @@ import java.sql.Wrapper;
 
 /**
  * Utility class  to support to close resources
- * @author Vincent Han
- * @since 2014.09.18
- * @version 1.0
- * @see
  *
  * <pre>
- * << 개정이력(Modification Information) >>
- *   
- *   수정일        수정자       수정내용
- *  -------       --------    ---------------------------
- *   2014.09.18	표준프레임워크센터	최초 생성
- *
+ * 2014.09.18 표준프레임워크센터 최초 생성
  * </pre>
+ *
+ * @author Vincent Han
+ * @since 2014.09.18
  */
 public class EgovResourceCloseHelper {
 	/**
 	 * Resource close 처리.
-	 * @param resources
 	 */
 	public static void close(Closeable  ... resources) {
 		for (Closeable resource : resources) {
@@ -45,7 +38,6 @@ public class EgovResourceCloseHelper {
 	
 	/**
 	 * JDBC 관련 resource 객체 close 처리
-	 * @param objects
 	 */
 	public static void closeDBObjects(Wrapper ... objects) {
 		for (Object object : objects) {
@@ -77,7 +69,6 @@ public class EgovResourceCloseHelper {
 	
 	/**
 	 * Socket 관련 resource 객체 close 처리
-	 * @param objects
 	 */
 	public static void closeSocketObjects(Socket socket, ServerSocket server) {
 		if (socket != null) {
@@ -105,8 +96,6 @@ public class EgovResourceCloseHelper {
 	
 	/**
 	 *  Socket 관련 resource 객체 close 처리
-	 *  
-	 * @param sockets
 	 */
 	public static void closeSockets(Socket ... sockets) {
 		for (Socket socket : sockets) {

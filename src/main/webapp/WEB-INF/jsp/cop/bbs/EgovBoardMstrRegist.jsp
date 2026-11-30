@@ -1,17 +1,4 @@
-<%--
-  Class Name : EgovBoardMstrRegist.jsp
-  Description : 게시판 생성 화면
-  Modification Information
- 
-      수정일         수정자                   수정내용
-    -------    --------    ---------------------------
-     2009.03.12   이삼섭          최초 생성
-     2009.06.26   한성곤          2단계 기능 추가 (댓글관리, 만족도조사)
-     2011.08.31  JJY       경량환경 버전 생성
- 
-    author   : 공통서비스 개발팀 이삼섭
-    since    : 2009.03.12
---%>
+<%-- EgovBoardMstrRegist.jsp : 게시판 생성 화면 (2009.03.12 이삼섭) --%>
 <%@ page language="java" contentType="text/html; charset=utf-8" pageEncoding="utf-8"%>
 <%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core"%>
 <%@ taglib prefix="ui" uri="http://egovframework.gov/ctl/ui"%>
@@ -28,10 +15,9 @@
 	<link rel="stylesheet" href="<c:url value='/css/layout.css'/>">
 	<link rel="stylesheet" href="<c:url value='/css/component.css'/>">
 	<link rel="stylesheet" href="<c:url value='/css/page.css'/>">
-	<script src="<c:url value='/js/jquery-1.11.2.min.js'/>"></script>
+	<script src="<c:url value='/js/jquery-3.7.1.min.js'/>"></script>
 	<script src="<c:url value='/js/ui.js'/>"></script>
-	<script src="<c:url value='/js/jquery.js'/>"></script>
-	<script src="<c:url value='/js/jqueryui.js'/>"></script>
+	<script src="<c:url value='/js/jquery-ui-1.14.1.min.js'/>"></script>
 	<link rel="stylesheet" href="<c:url value='/css/jqueryui.css'/>">
 
 <script type="text/javascript" src="<c:url value='/js/EgovBBSMng.js' />"></script>
@@ -249,7 +235,6 @@
                                                 <span class="f_search2 w_500">
                                                     <form:input id="tmplatNm" path="tmplatNm" readonly="true" title="템플릿정보입력" value="게시판 기본템플릿" />
                                                     <form:hidden id="tmplatId" path="tmplatId" value="TMPLAT_BOARD_DEFAULT" />
-<!--                                                     <button type="button" class="btn" onclick="fn_egov_inqire_tmplatInqire(); return false;"></button> -->
                                                     <br /><form:errors path="tmplatId" />
                                                 </span>
                                             </td>

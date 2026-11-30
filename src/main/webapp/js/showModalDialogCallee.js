@@ -1,13 +1,4 @@
-/****************************************************************
- *
- * 파일명 : showModalDialogCallee.js
- * 설  명 : showModalDialog 기능을 대체하는 JavaScript
- *
- *    수정일      수정자     Version        Function 명
- * ------------    ---------   -------------  ----------------------------
- * 2014.09.25    Vincent Han       1.0             최초생성
- *
- */
+/* showModalDialogCallee.js : showModalDialog 기능을 대체하는 JavaScript (2014.09.25 Vincent Han) */
 
 //----------------------
 //popped up page

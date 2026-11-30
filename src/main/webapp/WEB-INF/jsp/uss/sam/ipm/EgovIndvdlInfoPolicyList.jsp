@@ -1,18 +1,4 @@
-<%--
-  Class Name : EgovIndvdlInfoPolicyList.jsp
-  Description : 개인정보보호정책 목록 페이지
-  Modification Information
- 
-      수정일         수정자                   수정내용
-    -------    --------    ---------------------------
-     2008.03.09  장동한          최초 생성
-     2011.08.31  JJY       	   경량환경 버전 생성
-     2023.06.09  김신해 		   NSR 보안조치 (개인정보보호관리 검색 크로스사이트 스크립트 방지)
- 
-    author   : 공통서비스 개발팀 장동한
-    since    : 2009.03.09
-    
---%>
+<%-- EgovIndvdlInfoPolicyList.jsp : 개인정보보호정책 목록 페이지 (2009.03.09 장동한) --%>
 <%@ page contentType="text/html; charset=utf-8"%>
 <%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
 <%@ taglib prefix="ui" uri="http://egovframework.gov/ctl/ui"%>
@@ -30,7 +16,7 @@
 	<link rel="stylesheet" href="<c:url value='/css/layout.css'/>">
 	<link rel="stylesheet" href="<c:url value='/css/component.css'/>">
 	<link rel="stylesheet" href="<c:url value='/css/page.css'/>">
-	<script src="<c:url value='/js/jquery-1.11.2.min.js'/>"></script>
+	<script src="<c:url value='/js/jquery-3.7.1.min.js'/>"></script>
 	<script src="<c:url value='/js/ui.js'/>"></script>
 
 <script type="text/javaScript">

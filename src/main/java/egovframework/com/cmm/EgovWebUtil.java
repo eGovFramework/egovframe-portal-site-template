@@ -1,22 +1,25 @@
 package egovframework.com.cmm;
 
 import java.io.File;
+import java.nio.charset.StandardCharsets;
+import java.security.MessageDigest;
+import java.security.NoSuchAlgorithmException;
+import java.util.Base64;
 import java.util.regex.Pattern;
+
+import org.egovframe.rte.fdl.cmmn.exception.BaseRuntimeException;
+
+import jakarta.servlet.http.HttpServletRequest;
 
 /**
  * 교차접속 스크립트 공격 취약성 방지(파라미터 문자열 교체)
  *
  * <pre>
- * << 개정이력(Modification Information) >>
- *
- *  수정일         수정자       수정내용
- *  ----------   --------   ---------------------------
- *  2011.10.10   한성곤       최초 생성
- *	2017-02-07   이정은       시큐어코딩(ES) - 시큐어코딩 경로 조작 및 자원 삽입[CWE-22, CWE-23, CWE-95, CWE-99]
- *  2018.08.17   신용호       filePathBlackList 수정
- *  2018.10.10   신용호       . => \\.으로 수정
- *  2024.12.04   신용호       filePathBlackList() basePath 파라미터 추가
- *  2026.07.23   EricSeokgon  성능: 상수 정규식 반복 컴파일 제거 / 정확성: clearXSSMaximum %00 replacement NULL 및 fileInjectPathReplaceAll 경로 제거 결함 수정
+ * 2011.10.10 한성곤 최초 생성 2017-02-07   이정은       시큐어코딩(ES) - 시큐어코딩 경로 조작 및 자원 삽입[CWE-22, CWE-23, CWE-95, CWE-99]
+ * 2018.08.17 신용호 filePathBlackList 수정
+ * 2018.10.10 신용호 . => \\.으로 수정
+ * 2024.12.04 신용호 filePathBlackList() basePath 파라미터 추가
+ * 2026.07.23 EricSeokgon 성능: 상수 정규식 반복 컴파일 제거 / 정확성: clearXSSMaximum %00 replacement NULL 및 fileInjectPathReplaceAll 경로 제거 결함 수정
  * </pre>
  */
 
@@ -82,7 +85,6 @@ public class EgovWebUtil {
 	 *
 	 * @param value 파일명
 	 * @param basePath 기본 경로
-	 * @return
 	 */
 	public static String filePathBlackList(String value, String basePath) {
 		if ( basePath == null || "".equals(basePath) )
@@ -94,9 +96,6 @@ public class EgovWebUtil {
 	
 	/**
 	 * 행안부 보안취약점 점검 조치 방안.
-	 *
-	 * @param value
-	 * @return
 	 */
 	public static String filePathReplaceAll(String value) {
 		String returnValue = value;
@@ -145,6 +144,23 @@ public class EgovWebUtil {
 
 	public static String removeOSCmdRisk(String parameter) {
 		return SPACE_PATTERN.matcher(parameter).replaceAll("").replace("*", "").replace("|", "").replace(";", "");
+	}
+
+	/**
+	 * 세션 ID 의 SHA-256 해시(Base64URL). 파일 ID 토큰 등 클라이언트에 전달되는 값에
+	 * 세션 ID 원문이 포함되지 않도록 세션 바인딩 값으로 사용한다.
+	 */
+	public static String sessionFingerprint(HttpServletRequest request) {
+		return sessionFingerprint(request.getSession().getId());
+	}
+
+	public static String sessionFingerprint(String sessionId) {
+		try {
+			byte[] hash = MessageDigest.getInstance("SHA-256").digest(sessionId.getBytes(StandardCharsets.UTF_8));
+			return Base64.getUrlEncoder().withoutPadding().encodeToString(hash);
+		} catch (NoSuchAlgorithmException e) {
+			throw new BaseRuntimeException(e);
+		}
 	}
 
 }

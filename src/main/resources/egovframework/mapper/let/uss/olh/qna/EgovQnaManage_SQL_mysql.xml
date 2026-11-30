@@ -241,12 +241,6 @@
 		
 	</update>
 	
-	<delete id="deleteQnaCnAnswer">
-		
-			DELETE FROM LETTNQAINFO 
-			WHERE  QA_ID=#{qaId}
-		
-	</delete>
 
 	
 </mapper>

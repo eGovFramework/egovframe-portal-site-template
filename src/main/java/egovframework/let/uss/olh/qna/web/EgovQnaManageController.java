@@ -30,23 +30,15 @@ import jakarta.servlet.http.HttpSession;
 import jakarta.validation.Valid;
 
 /**
- *
  * Q&A를 처리하는 Controller 클래스
- * 
+ *
+ * <pre>
+ * 2009.04.01 박정규 최초 생성
+ * 2011.08.31 JJY 경량환경 템플릿 커스터마이징버전 생성
+ * </pre>
+ *
  * @author 공통서비스 개발팀 박정규
  * @since 2009.04.01
- * @version 1.0
- * @see
- *
- *      <pre>
- * << 개정이력(Modification Information) >>
- *
- *   수정일      수정자           수정내용
- *  -------    --------    ---------------------------
- *   2009.04.01  박정규          최초 생성
- *   2011.08.31  JJY            경량환경 템플릿 커스터마이징버전 생성
- *
- *      </pre>
  */
 @Controller
 public class EgovQnaManageController {
@@ -72,8 +64,6 @@ public class EgovQnaManageController {
 	 * 화면에 노출되는 qaId는 암호화되어 있으므로(egovc:encrypt), 요청으로 들어온 값을
 	 * 실제 QA_ID로 복호화한다. 복호화에 실패하면 원본과 매칭되지 않는 값을 반환하여
 	 * (조회결과 없음으로 안전하게 실패 처리됨).
-	 *
-	 * @param qnaManageVO
 	 */
 	private static void decryptQaId(QnaManageVO qnaManageVO) {
 		qnaManageVO.setQaId(EgovFileMngController.decrypt(qnaManageVO.getQaId()));
@@ -82,7 +72,6 @@ public class EgovQnaManageController {
 	/**
 	 * 개별 배포시 메인메뉴를 조회한다.
 	 * 
-	 * @param model
 	 * @return "/uss/olh/qna/"
 	 */
 	@RequestMapping(value = "/uss/olh/qna/EgovMain.do")
@@ -93,7 +82,6 @@ public class EgovQnaManageController {
 	/**
 	 * 메뉴를 조회한다.
 	 * 
-	 * @param model
 	 * @return "/uss/olh/qna/EgovLeft"
 	 */
 	@RequestMapping(value = "/uss/olh/qna/EgovLeft.do")
@@ -104,8 +92,6 @@ public class EgovQnaManageController {
 	/**
 	 * Q&A정보 목록을 조회한다. (pageing)
 	 * 
-	 * @param searchVO
-	 * @param model
 	 * @return "/uss/olh/qna/EgovQnaListInqire"
 	 */
 	@RequestMapping(value = "/uss/olh/qna/QnaListInqire.do")
@@ -150,10 +136,6 @@ public class EgovQnaManageController {
 	/**
 	 * Q&A정보 목록에 대한 상세정보를 조회한다.
 	 * 
-	 * @param passwordConfirmAt
-	 * @param qnaManageVO
-	 * @param searchVO
-	 * @param model
 	 * @return "/uss/olh/qna/EgovQnaDetailInqire"
 	 */
 	@RequestMapping("/uss/olh/qna/QnaDetailInqire.do")
@@ -180,8 +162,6 @@ public class EgovQnaManageController {
 	/**
 	 * Q&A 조회수를 수정처리한다.
 	 * 
-	 * @param qnaManageVO
-	 * @param searchVO
 	 * @return "forward:/uss/olh/qna/QnaDetailInqire.do"
 	 */
 	@RequestMapping("/uss/olh/qna/QnaInqireCoUpdt.do")
@@ -197,9 +177,6 @@ public class EgovQnaManageController {
 	/**
 	 * 로그인/실명확인 처리
 	 * 
-	 * @param qnaManageVO
-	 * @param searchVO
-	 * @param model
 	 * @return /uss/olh/qna/EgovLoginRealnmChoice
 	 */
 	@RequestMapping("/uss/olh/qna/LoginRealnmChoice.do")
@@ -214,9 +191,6 @@ public class EgovQnaManageController {
 	/**
 	 * Q&A정보를 등록하기 위한 전 처리(인증체크)
 	 * 
-	 * @param searchVO
-	 * @param qnaManageVO
-	 * @param model
 	 * @return "/uss/olh/qna/EgovQnaCnRegist"
 	 */
 	@RequestMapping("/uss/olh/qna/QnaCnRegistView.do")
@@ -251,9 +225,6 @@ public class EgovQnaManageController {
 	/**
 	 * Q&A정보를 등록한다.
 	 * 
-	 * @param searchVO
-	 * @param qnaManageVO
-	 * @param bindingResult
 	 * @return "forward:/uss/olh/qna/QnaListInqire.do"
 	 */
 	@RequestMapping("/uss/olh/qna/QnaCnRegist.do")
@@ -282,9 +253,6 @@ public class EgovQnaManageController {
 	/**
 	 * 작성 비밀번호를 확인하기 위한 전 처리
 	 * 
-	 * @param qnaManageVO
-	 * @param searchVO
-	 * @param model
 	 * @return "/uss/olh/qna/EgovQnaPasswordConfirm"
 	 */
 	@RequestMapping("/uss/olh/qna/QnaPasswordConfirmView.do")
@@ -299,8 +267,6 @@ public class EgovQnaManageController {
 	/**
 	 * 작성 비밀번호를 확인한다.
 	 * 
-	 * @param qnaManageVO
-	 * @param searchVO
 	 * @return "forward:/uss/olh/qna/QnaDetailInqire.do"
 	 */
 	@RequestMapping("/uss/olh/qna/QnaPasswordConfirm.do")
@@ -328,9 +294,6 @@ public class EgovQnaManageController {
 	/**
 	 * Q&A정보를 수정하기 위한 전 처리(비밀번호 암호화)
 	 * 
-	 * @param qnaManageVO
-	 * @param searchVO
-	 * @param model
 	 * @return "/uss/olh/qna/EgovQnaCnUpdt
 	 */
 	@RequestMapping("/uss/olh/qna/QnaCnUpdtView.do")
@@ -351,9 +314,6 @@ public class EgovQnaManageController {
 	/**
 	 * Q&A정보를 수정처리한다.
 	 * 
-	 * @param searchVO
-	 * @param qnaManageVO
-	 * @param bindingResult
 	 * @return "forward:/uss/olh/qna/QnaListInqire.do"
 	 */
 	@RequestMapping("/uss/olh/qna/QnaCnUpdt.do")
@@ -391,8 +351,6 @@ public class EgovQnaManageController {
 	/**
 	 * Q&A정보를 삭제처리한다.
 	 * 
-	 * @param qnaManageVO
-	 * @param searchVO
 	 * @return "forward:/uss/olh/qna/QnaListInqire.do"
 	 */
 	@RequestMapping("/uss/olh/qna/QnaCnDelete.do")
@@ -418,8 +376,6 @@ public class EgovQnaManageController {
 	/**
 	 * Q&A답변정보 목록을 조회한다. (pageing)
 	 * 
-	 * @param searchVO
-	 * @param model
 	 * @return "/uss/olh/qna/EgovQnaAnswerListInqire"
 	 */
 	@RequestMapping(value = "/uss/olh/qnm/QnaAnswerListInqire.do")
@@ -451,9 +407,6 @@ public class EgovQnaManageController {
 	/**
 	 * Q&A답변정보 목록에 대한 상세정보를 조회한다.
 	 * 
-	 * @param qnaManageVO
-	 * @param searchVO
-	 * @param model
 	 * @return "/uss/olh/qna/EgovQnaAnswerDetailInqire"
 	 */
 	@RequestMapping("/uss/olh/qnm/QnaAnswerDetailInqire.do")
@@ -473,9 +426,6 @@ public class EgovQnaManageController {
 	/**
 	 * Q&A답변정보를 수정하기 위한 전 처리(공통코드 처리)
 	 * 
-	 * @param qnaManageVO
-	 * @param searchVO
-	 * @param model
 	 * @return "/uss/olh/qna/EgovQnaCnAnswerUpdt"
 	 */
 	// 답변 작성·수정은 관리자 전용
@@ -499,8 +449,6 @@ public class EgovQnaManageController {
 	/**
 	 * Q&A답변정보를 수정처리한다.
 	 * 
-	 * @param qnaManageVO
-	 * @param searchVO
 	 * @return "forward:/uss/olh/qnm/QnaAnswerListInqire.do"
 	 */
 	// 답변 작성·수정은 관리자 전용
@@ -538,9 +486,6 @@ public class EgovQnaManageController {
 
 	/**
 	 * Q&A답변 저장 항목(답변내용, 처리상태)을 검증한다.
-	 * 
-	 * @param qnaManageVO
-	 * @param bindingResult
 	 */
 	private void validateQnaAnswer(QnaManageVO qnaManageVO, BindingResult bindingResult) {
 

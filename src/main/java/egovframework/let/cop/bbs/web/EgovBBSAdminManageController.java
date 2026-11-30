@@ -36,21 +36,15 @@ import jakarta.validation.Valid;
 
 /**
  * 게시물 관리를 위한 컨트롤러 클래스
- * @author 공통 서비스 개발팀 이삼섭
- * @since 2009.03.19
- * @version 1.0
- * @see
  *
  * <pre>
- * << 개정이력(Modification Information) >>
+ * 2009.03.19 이삼섭 최초 생성
+ * 2009.06.29 한성곤 2단계 기능 추가 (댓글관리, 만족도조사)
+ * 2011.08.31 JJY 경량환경 템플릿 커스터마이징버전 생성
+ * </pre>
  *
- *   수정일      수정자          수정내용
- *  -------    --------    ---------------------------
- *  2009.03.19  이삼섭          최초 생성
- *  2009.06.29  한성곤	       2단계 기능 추가 (댓글관리, 만족도조사)
- *  2011.08.31  JJY            경량환경 템플릿 커스터마이징버전 생성
- *
- *  </pre>
+ * @author 공통 서비스 개발팀 이삼섭
+ * @since 2009.03.19
  */
 @Controller
 public class EgovBBSAdminManageController {
@@ -75,9 +69,6 @@ public class EgovBBSAdminManageController {
 
 	/**
 	 * XSS 방지 처리.
-	 *
-	 * @param data
-	 * @return
 	 */
 	protected String unscript(String data) {
 		if (data == null || data.trim().equals("")) {
@@ -106,11 +97,6 @@ public class EgovBBSAdminManageController {
 
 	/**
 	 * 게시물에 대한 목록을 조회한다.
-	 *
-	 * @param boardVO
-	 * @param sessionVO
-	 * @param model
-	 * @return
 	 */
 	@RequireAdmin
 	@GetMapping("/cop/bbs/admin/selectBoardList.do")
@@ -177,11 +163,6 @@ public class EgovBBSAdminManageController {
 
 	/**
 	 * 게시물에 대한 상세 정보를 조회한다.
-	 *
-	 * @param boardVO
-	 * @param sessionVO
-	 * @param model
-	 * @return
 	 */
 	@RequireAdmin
 	@GetMapping("/cop/bbs/admin/selectBoardArticle.do")
@@ -224,11 +205,6 @@ public class EgovBBSAdminManageController {
 
 	/**
 	 * 게시물 등록을 위한 등록페이지로 이동한다.
-	 *
-	 * @param boardVO
-	 * @param sessionVO
-	 * @param model
-	 * @return
 	 */
 	@RequireAdmin
 	@GetMapping("/cop/bbs/admin/addBoardArticle.do")
@@ -263,12 +239,6 @@ public class EgovBBSAdminManageController {
 
 	/**
 	 * 게시물을 등록한다.
-	 *
-	 * @param boardVO
-	 * @param board
-	 * @param sessionVO
-	 * @param model
-	 * @return
 	 */
 	@RequireAdmin
 	@PostMapping("/cop/bbs/admin/insertBoardArticle.do")
@@ -333,11 +303,6 @@ public class EgovBBSAdminManageController {
 
 	/**
 	 * 게시물에 대한 답변 등록을 위한 등록페이지로 이동한다.
-	 *
-	 * @param boardVO
-	 * @param sessionVO
-	 * @param model
-	 * @return
 	 */
 	@RequireAdmin
 	@GetMapping("/cop/bbs/admin/addReplyBoardArticle.do")
@@ -373,12 +338,6 @@ public class EgovBBSAdminManageController {
 
 	/**
 	 * 게시물에 대한 답변을 등록한다.
-	 *
-	 * @param boardVO
-	 * @param board
-	 * @param sessionVO
-	 * @param model
-	 * @return
 	 */
 	@RequireAdmin
 	@PostMapping("/cop/bbs/admin/replyBoardArticle.do")
@@ -448,12 +407,6 @@ public class EgovBBSAdminManageController {
 
 	/**
 	 * 게시물 수정을 위한 수정페이지로 이동한다.
-	 *
-	 * @param boardVO
-	 * @param vo
-	 * @param sessionVO
-	 * @param model
-	 * @return
 	 */
 	@RequireAdmin
 	@GetMapping("/cop/bbs/admin/forUpdateBoardArticle.do")
@@ -497,12 +450,6 @@ public class EgovBBSAdminManageController {
 
 	/**
 	 * 게시물에 대한 내용을 수정한다.
-	 *
-	 * @param boardVO
-	 * @param board
-	 * @param sessionVO
-	 * @param model
-	 * @return
 	 */
 	@RequireAdmin
 	@PostMapping("/cop/bbs/admin/updateBoardArticle.do")
@@ -587,12 +534,6 @@ public class EgovBBSAdminManageController {
 
 	/**
 	 * 게시물에 대한 내용을 삭제한다.
-	 *
-	 * @param boardVO
-	 * @param board
-	 * @param sessionVO
-	 * @param model
-	 * @return
 	 */
 	@RequireAdmin
 	@PostMapping("/cop/bbs/admin/deleteBoardArticle.do")

@@ -1,16 +1,4 @@
-<%--
-  Class Name : EgovFileList.jsp
-  Description : 파일 목록화면(include)
-  Modification Information
- 
-      수정일         수정자                   수정내용
-    -------    --------    ---------------------------
-     2009.03.26   이삼섭          최초 생성
-     2011.08.31   JJY       경량환경 버전 생성
- 
-    author   : 공통서비스 개발팀 이삼섭
-    since    : 2009.03.26 
---%>
+<%-- EgovFileList.jsp : 파일 목록화면(include) (2009.03.26 이삼섭) --%>
 <%@ page language="java" contentType="text/html; charset=utf-8" pageEncoding="utf-8"%>
 <%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
 <%@ taglib prefix="ui" uri="http://egovframework.gov/ctl/ui"%>
@@ -20,8 +8,43 @@
 <script type="text/javascript">
 <!--
     function fn_egov_downFile(atchFileId, fileSn){
-        var downloadUrl = "<c:url value='/cmm/fms/FileDown.do'/>";
-        window.open(downloadUrl + "?atchFileId=" + encodeURIComponent(atchFileId) + "&fileSn=" + encodeURIComponent(fileSn));
+        // 파일 토큰이 URL(브라우저 기록·Referer·접근 로그)에 남지 않도록 POST 로 요청한다.
+        var form = document.createElement("form");
+        form.method = "POST";
+        form.action = "<c:url value='/cmm/fms/FileDown.do'/>";
+        // 새 창 대신 숨은 iframe 으로 받는다 : 팝업 차단의 영향을 받지 않고 빈 창이 남지 않는다.
+        var frameName = "egovFileDownFrame";
+        if (!document.getElementById(frameName)) {
+            var frame = document.createElement("iframe");
+            frame.id = frameName;
+            frame.name = frameName;
+            frame.title = "파일 다운로드";
+            frame.style.display = "none";
+            document.body.appendChild(frame);
+        }
+        form.target = frameName;
+        form.style.display = "none";
+
+        var fields = {
+            "atchFileId": atchFileId,
+            "fileSn": fileSn
+        };
+        // CSRF 토큰 (egov-security-config.properties 의 csrf = true)
+        <c:if test="${not empty _csrf}">
+        fields["<c:out value='${_csrf.parameterName}'/>"] = "<c:out value='${_csrf.token}'/>";
+        </c:if>
+
+        for (var key in fields) {
+            var input = document.createElement("input");
+            input.type = "hidden";
+            input.name = key;
+            input.value = fields[key];
+            form.appendChild(input);
+        }
+
+        document.body.appendChild(form);
+        form.submit();
+        document.body.removeChild(form);
     }   
     
     function fn_egov_deleteFile(atchFileId, fileSn) {
@@ -71,7 +94,7 @@
 		<c:when test="${updateFlag=='Y'}">
 			<c:out value='${fileVO.orignlFileNm}'/>&nbsp;<span>[<c:out value='${fileVO.fileMg}'/>&nbsp;byte]</span>
 			<input type="button" value="삭제"
-				data-atch-file-id="<c:out value='${atchFileId}'/>"
+				data-atch-file-id="<c:out value='${fileVO.atchFileId}'/>"
 				data-file-sn="<c:out value='${fileVO.fileSn}'/>"
 				onclick="fn_egov_deleteFile(this.dataset.atchFileId, this.dataset.fileSn);">
 		</c:when>

@@ -9,18 +9,12 @@ import jakarta.servlet.ServletContext;
 /**
  * ImagePaginationRenderer.java 클래스
  *
+ * <pre>
+ * 2011.9.16 서준식 이미지 경로에 ContextPath추가
+ * </pre>
+ *
  * @author 서준식
  * @since 2011. 9. 16.
- * @version 1.0
- * @see
- *
- * <pre>
- * << 개정이력(Modification Information) >>
- *
- *   수정일      수정자           수정내용
- *  -------    -------------    ----------------------
- *   2011. 9. 16.   서준식       이미지 경로에 ContextPath추가
- * </pre>
  */
 public class ImagePaginationRenderer extends AbstractPaginationRenderer implements ServletContextAware{
 	

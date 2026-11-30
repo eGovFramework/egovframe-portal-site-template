@@ -81,6 +81,6 @@
 	</bean>
 
 	<!-- 멀티파트(파일 업로드) 리졸버 -->
-	<bean id="local.MultiCommonsMultipartResolver" class="egovframework.com.cmm.web.EgovMultipartResolver" />
+	<bean id="multipartResolver" class="egovframework.com.cmm.web.EgovMultipartResolver" />
 
 </beans>
