@@ -2,6 +2,7 @@ package egovframework.let.uss.olp.qri.web;
 
 import java.util.List;
 import java.util.Map;
+import java.util.regex.Pattern;
 
 import org.egovframe.rte.fdl.property.EgovPropertyService;
 import org.egovframe.rte.fdl.security.userdetails.util.EgovUserDetailsHelper;
@@ -74,7 +75,7 @@ public class EgovQustnrRespondInfoController {
 	public String EgovQustnrRespondInfoManageTemplate(@ModelAttribute("searchVO") ComDefaultVO searchVO,
 			HttpServletRequest request, @RequestParam Map<String, Object> commandMap, ModelMap model) {
 
-		// templateUrl 은 설문템플릿 뷰 네임스페이스 값만 허용 (forward:/redirect: 우회 방지)
+		// templateUrl 은 설문템플릿 뷰 네임스페이스의 허용 형식과 일치하는 값만 사용 (경로 조작·뷰 접두사 우회 방지)
 		String sTemplateUrl = (String) commandMap.get("templateUrl");
 		if (!isSafeTemplateView(sTemplateUrl)) {
 			sTemplateUrl = DEFAULT_TEMPLATE_VIEW;
@@ -585,21 +586,23 @@ public class EgovQustnrRespondInfoController {
 	private static final String DEFAULT_TEMPLATE_VIEW = "/uss/olp/qri/template/template";
 
 	/**
-	 * templateUrl이 forward:/redirect: 등 뷰 접두사나 콜론(스킴), 상위 경로 이동 없이
-	 * 설문템플릿 뷰 네임스페이스 내부를 가리키는 값인지 검증한다.
+	 * 허용하는 설문템플릿 뷰 이름 형식.
+	 * 설문템플릿 뷰 네임스페이스 아래에서 영문자·숫자·밑줄·하이픈으로만 이루어진 경로 조각만 허용한다.
+	 * 점(.), 퍼센트(%), 물음표(?), 샵(#), 세미콜론(;), 역슬래시, 콜론(:) 등은 허용 문자에 없으므로
+	 * 상위 경로 이동(.., %2e%2e), 뷰 접두사(forward:/redirect:), 접미사(.jsp) 무력화(?)가 모두 차단된다.
+	 */
+	private static final Pattern SAFE_TEMPLATE_VIEW = Pattern
+			.compile("^/uss/olp/(?:qri|mgt)/template/[A-Za-z0-9_-]+(?:/[A-Za-z0-9_-]+)*$");
+
+	/**
+	 * templateUrl이 설문템플릿 뷰 네임스페이스 내부의 JSP 뷰를 가리키는 값인지 검증한다.
+	 * 금지 문자를 찾는 방식이 아니라 허용 형식과 전체가 일치할 때만 통과시킨다.
 	 *
 	 * @param viewName 검증할 뷰 이름
 	 * @return 안전한 내부 템플릿 뷰이면 true
 	 */
-	private boolean isSafeTemplateView(String viewName) {
-		if (viewName == null) {
-			return false;
-		}
-		String trimmed = viewName.trim();
-		if (trimmed.isEmpty() || trimmed.contains(":") || trimmed.contains("..")) {
-			return false;
-		}
-		return trimmed.startsWith("/uss/olp/qri/template/") || trimmed.startsWith("/uss/olp/mgt/template/");
+	static boolean isSafeTemplateView(String viewName) {
+		return viewName != null && SAFE_TEMPLATE_VIEW.matcher(viewName).matches();
 	}
 
 	/**

@@ -51,13 +51,19 @@ public class EgovBBSManageServiceImpl extends EgovAbstractServiceImpl implements
 	prepareManagerFlag(board);
 	FileVO fvo = new FileVO();
 
-	fvo.setAtchFileId(board.getAtchFileId());
+	// 첨부파일 ID는 요청 값이 아니라 저장된 게시물에서 조회한다.
+	// (요청 값을 쓰면 삭제된 게시물의 첨부가 정리되지 않고 남거나, 다른 게시물의 첨부가 사용중지될 수 있다)
+	BoardVO key = new BoardVO();
+	key.setBbsId(board.getBbsId());
+	key.setNttId(board.getNttId());
+	BoardVO stored = bbsMngDAO.selectBoardArticle(key);
+	fvo.setAtchFileId(stored == null ? null : stored.getAtchFileId());
 
 	board.setNttSj("이 글은 작성자에 의해서 삭제되었습니다.");
 
 	bbsMngDAO.deleteBoardArticle(board);
 
-	if (!"".equals(fvo.getAtchFileId()) || fvo.getAtchFileId() != null) {
+	if (fvo.getAtchFileId() != null && !fvo.getAtchFileId().trim().isEmpty()) {
 	    fileService.deleteAllFileInf(fvo);
 	}
     }
