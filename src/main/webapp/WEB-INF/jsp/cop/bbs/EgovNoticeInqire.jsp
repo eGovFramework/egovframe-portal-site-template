@@ -46,6 +46,11 @@
 		if (confirm('<spring:message code="common.delete.msg" />')) {
 			document.frm.action = "<c:url value='/cop/bbs${prefix}/deleteBoardArticle.do'/>";
 			document.frm.method = 'post';
+			<c:if test="${not empty _csrf}">
+			document.frm.addEventListener('formdata', function (event) {
+				event.formData.set("<c:out value='${_csrf.parameterName}'/>", "<c:out value='${_csrf.token}'/>");
+			}, { once: true });
+			</c:if>
 			document.frm.submit();
 		}	
 	}
