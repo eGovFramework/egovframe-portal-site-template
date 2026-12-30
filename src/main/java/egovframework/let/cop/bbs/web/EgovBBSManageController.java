@@ -26,6 +26,7 @@ import egovframework.com.cmm.LoginVO;
 import egovframework.com.cmm.service.EgovFileMngService;
 import egovframework.com.cmm.service.EgovFileMngUtil;
 import egovframework.com.cmm.service.FileVO;
+import egovframework.com.sec.security.EgovFileAuthorizer;
 import egovframework.let.cop.bbs.service.Board;
 import egovframework.let.cop.bbs.util.EgovBBSAuthUtil;
 import egovframework.let.cop.bbs.service.BoardMaster;
@@ -65,6 +66,9 @@ public class EgovBBSManageController {
 
 	@Resource(name = "EgovFileMngUtil")
 	private EgovFileMngUtil fileUtil;
+
+	@Resource(name = "egovFileAuth")
+	private EgovFileAuthorizer fileAuthorizer;
 
 	@Resource(name = "propertiesService")
 	protected EgovPropertyService propertyService;
@@ -196,6 +200,11 @@ public class EgovBBSManageController {
 		return "cop/bbs/EgovNoticeList";
 	}
 
+	private boolean canShowAttachments(BoardVO article) {
+		String fileId = article == null ? null : article.getAtchFileId();
+		return fileId != null && !fileId.isBlank() && fileAuthorizer.canAccess(fileId);
+	}
+
 	/**
 	 * 게시물에 대한 상세 정보를 조회한다.
 	 */
@@ -218,6 +227,7 @@ public class EgovBBSManageController {
 		model.addAttribute("result", vo);
 
 		model.addAttribute("sessionUniqId", user.getUniqId());
+		model.addAttribute("showAttachments", canShowAttachments(vo));
 		// 관리자는 무조건 수정/삭제 버튼 노출
 		model.addAttribute("modifyAt", EgovBBSAuthUtil.canShowModifyButtons(vo, user) ? "Y" : "N");
 		// template 처리 (기본 BBS template 지정  포함)
@@ -1047,6 +1057,7 @@ public class EgovBBSManageController {
 		////-----------------------------
 
 		model.addAttribute("anonymous", "true");
+		model.addAttribute("showAttachments", canShowAttachments(vo));
 
 		return "cop/bbs/EgovNoticeInqire";
 	}
