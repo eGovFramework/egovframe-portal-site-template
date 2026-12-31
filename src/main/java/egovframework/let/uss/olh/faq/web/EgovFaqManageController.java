@@ -242,8 +242,7 @@ public class EgovFaqManageController {
             }
         }
 
-        // 리턴받은 첨부파일ID를 셋팅한다.. (첨부 없으면 NULL : '' 는 LETTNFILE FK 위반)
-        faqManageVO.setAtchFileId(_atchFileId.isEmpty() ? null : _atchFileId); // 첨부파일 ID
+        faqManageVO.setAtchFileId(_atchFileId);
 
         // 로그인VO에서 사용자 정보 가져오기
         LoginVO loginVO = (LoginVO) EgovUserDetailsHelper.getAuthenticatedUser();
@@ -342,12 +341,6 @@ public class EgovFaqManageController {
 			}
 		}
 		// 첨부파일 관련 ID 생성 end...
-
-		// 첨부 없으면 NULL : 폼의 빈 atchFileId('')는 LETTNFILE FK 위반
-		if (faqManageVO.getAtchFileId() != null && faqManageVO.getAtchFileId().isEmpty()) {
-			faqManageVO.setAtchFileId(null);
-		}
-
 
     	// 로그인VO에서  사용자 정보 가져오기
     	LoginVO	loginVO = (LoginVO)EgovUserDetailsHelper.getAuthenticatedUser();
