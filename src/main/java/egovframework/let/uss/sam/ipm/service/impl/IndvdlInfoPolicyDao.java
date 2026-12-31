@@ -38,7 +38,7 @@ public class IndvdlInfoPolicyDao extends EgovAbstractMapper {
      * @return int
      */
     public int selectIndvdlInfoPolicyListCnt(ComDefaultVO searchVO) {
-        return (Integer)selectOne("IndvdlInfoPolicy.selectIndvdlInfoPolicyCnt");
+        return selectOne("IndvdlInfoPolicy.selectIndvdlInfoPolicyCnt", searchVO);
     }
 
     /**
