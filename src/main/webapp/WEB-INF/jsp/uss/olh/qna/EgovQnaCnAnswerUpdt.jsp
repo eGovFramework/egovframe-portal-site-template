@@ -182,7 +182,7 @@ function fn_egov_pop_mailform() {
                                                 <span class="req">필수</span>
                                             </td>
                                             <td>
-                                                <textarea id="qestnCn" class="f_txtar w_full h_200" name="qestnCn" class="textarea" cols="30" rows="10" readonly="readonly" title="질문내용"><c:out value="${result.qestnCn}"/></textarea>
+                                                <textarea id="qestnCn" class="f_txtar w_full h_200" name="qestnCn" class="textarea" cols="30" rows="10" readonly="readonly" title="질문내용">&#10;<c:out value="${result.qestnCn}"/></textarea>
                                             </td>
                                         </tr>
                                         <tr>

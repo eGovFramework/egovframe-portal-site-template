@@ -165,8 +165,7 @@ function fn_egov_updt_qnacn(qaId){
                                                 <label for="qestnCn">질문내용</label>
                                             </td>
                                             <td>
-                                                <textarea id="qestnCn" class="f_txtar w_full h_200" name="qestnCn" cols="30" rows="10" readonly title="질문내용"><c:out value="${result.qestnCn}"/>
-                                                </textarea>
+                                                <textarea id="qestnCn" class="f_txtar w_full h_200" name="qestnCn" cols="30" rows="10" readonly title="질문내용">&#10;<c:out value="${result.qestnCn}"/></textarea>
                                             </td>
                                         </tr>
                                         
@@ -177,8 +176,7 @@ function fn_egov_updt_qnacn(qaId){
 	                                                <label for="">답변내용</label>
 	                                            </td>
 	                                            <td>
-	                                                <textarea class="f_txtar w_full h_200" name="answerCn" cols="30" rows="10" readonly="readonly" title="답변내용"><c:out value="${result.answerCn}"/>
-	                                                </textarea>
+	                                                <textarea class="f_txtar w_full h_200" name="answerCn" cols="30" rows="10" readonly="readonly" title="답변내용">&#10;<c:out value="${result.answerCn}"/></textarea>
 	                                            </td>
 	                                        </tr>
 	                                        <tr>
