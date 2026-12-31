@@ -90,8 +90,8 @@ public class EgovFaqManageServiceImpl extends EgovAbstractServiceImpl implements
 		}
 
 		vo.setFaqId(newsId);
-
-    	faqManageDAO.insertFaqCn(vo);
+		normalizeAttachmentId(vo);
+		faqManageDAO.insertFaqCn(vo);
     }
 
 	/**
@@ -99,9 +99,16 @@ public class EgovFaqManageServiceImpl extends EgovAbstractServiceImpl implements
 	 */
     @Override
 	public void updateFaqCn(FaqManageVO vo) {
+		normalizeAttachmentId(vo);
+		faqManageDAO.updateFaqCn(vo);
+	}
 
-    	faqManageDAO.updateFaqCn(vo);
-    }
+	// 첨부파일이 없는 폼의 빈 값은 LETTNFILE을 참조하지 않도록 NULL로 저장합니다.
+	private static void normalizeAttachmentId(FaqManageVO vo) {
+		if ("".equals(vo.getAtchFileId())) {
+			vo.setAtchFileId(null);
+		}
+	}
 
 	/**
 	 * FAQ 글을 삭제한다.
