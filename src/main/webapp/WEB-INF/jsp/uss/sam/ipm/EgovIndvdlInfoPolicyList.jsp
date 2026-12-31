@@ -38,16 +38,6 @@ function fn_egov_detail_IndvdlInfoPolicy(indvdlInfoId){
 	vFrom.action = "<c:url value='/uss/sam/ipm/detailIndvdlInfoPolicy.do'/>"; 
 	vFrom.submit();
 }
-
-/* ********************************************************
- * 검색 함수
- ******************************************************** */
-function fn_egov_search_IndvdlInfoPolicy(){
-	var vFrom = document.listForm;
-
-	vFrom.action = "<c:url value='/uss/sam/ipm/listIndvdlInfoPolicy.do'/>";
-	vFrom.submit();
-}
 //-->
 </script>
 </head>
@@ -108,7 +98,7 @@ function fn_egov_search_IndvdlInfoPolicy(){
 
                                     <span class="item f_search">
                                         <input id="searchKeyword" class="f_input w_500" name="searchKeyword" title="검색어" type="text" maxlength="35" value="<c:out value='${searchVO.searchKeyword}'/>">
-                                        <button class="btn" type="submit" onclick="fn_egov_search_IndvdlInfoPolicy(); return false;"><spring:message code="button.inquire" /></button><!-- 조회 -->
+                                        <button class="btn" type="submit" onclick="linkPage(1); return false;"><spring:message code="button.inquire" /></button><!-- 조회 -->
                                     </span>
 
                                     <a href="<c:url value='/uss/sam/ipm/registIndvdlInfoPolicy.do'/>" class="item btn btn_blue_46 w_100"><spring:message code="button.create" /></a><!-- 등록 -->
