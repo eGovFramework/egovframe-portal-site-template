@@ -28,30 +28,14 @@
 	</select>
 	
 	<select id="selectFaqList" parameterType="egovframework.let.uss.olh.faq.service.FaqManageDefaultVO" resultType="egovMap">
-		
-			SELECT FAQ_ID, QESTN_SJ, QESTN_CN, ANSWER_CN, RDCNT AS INQIRE_CO, ATCH_FILE_ID,  
-				   FRST_REGIST_PNTTM	  , FRST_REGISTER_ID, 
-				   LAST_UPDT_PNTTM	  , LAST_UPDUSR_ID		
-			FROM
-				   (
-				   SELECT  ROWNUM RNUM,FAQ.*
-				   FROM
-				   	   	  (
-						  SELECT  FAQ_ID, QESTN_SJ, QESTN_CN, ANSWER_CN, RDCNT, ATCH_FILE_ID,  
-						  		  FRST_REGIST_PNTTM	  , FRST_REGISTER_ID, 
-								  LAST_UPDT_PNTTM	  , LAST_UPDUSR_ID			 
-						   FROM	  LETTNFAQINFO
-						   WHERE   1=1   			
-							
-			<if test="searchCondition == &quot;qestnSj&quot;">AND
-				QESTN_SJ LIKE '%' || #{searchKeyword} || '%'
-			</if>
-					
-						  ORDER BY FAQ_ID DESC								   
-						  ) FAQ
-				   ) Z
-			WHERE ROWNUM &lt;= #{recordCountPerPage} and RNUM &gt; #{firstIndex}						
-					
+		SELECT FAQ_ID, QESTN_SJ, QESTN_CN, ANSWER_CN, RDCNT AS INQIRE_CO, ATCH_FILE_ID,
+			   FRST_REGIST_PNTTM, FRST_REGISTER_ID, LAST_UPDT_PNTTM, LAST_UPDUSR_ID
+		FROM LETTNFAQINFO
+		<if test="searchCondition == &quot;qestnSj&quot;">
+			WHERE QESTN_SJ LIKE '%' || #{searchKeyword} || '%'
+		</if>
+		ORDER BY FAQ_ID DESC
+		LIMIT #{recordCountPerPage} OFFSET #{firstIndex}
 	</select>
 	
 	<select id="selectFaqListTotCnt" parameterType="egovframework.let.uss.olh.faq.service.FaqManageDefaultVO" resultType="int">
