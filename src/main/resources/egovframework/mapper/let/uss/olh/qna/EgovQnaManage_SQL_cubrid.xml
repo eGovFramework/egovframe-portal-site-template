@@ -50,40 +50,28 @@
 		
 	</select>
 	
+	<sql id="qnaListColumns">
+		A.QA_ID, A.QESTN_SJ, A.QESTN_CN, A.WRITNG_PASSWORD, A.AREA_NO, A.MIDDLE_TELNO, A.END_TELNO,
+		A.EMAIL_ADRES, A.EMAIL_ANSWER_AT, A.WRTER_NM, A.WRITNG_DE, A.ANSWER_CN, A.ANSWER_DE, A.RDCNT,
+		A.QNA_PROCESS_STTUS_CODE, B.CODE_NM AS QNA_PROCESS_STTUS_CODE_NM,
+		A.FRST_REGIST_PNTTM, A.FRST_REGISTER_ID, A.LAST_UPDT_PNTTM, A.LAST_UPDUSR_ID
+	</sql>
+
 	<select id="selectQnaList" parameterType="egovframework.let.uss.olh.qna.service.QnaManageDefaultVO" resultType="egovMap">
-		
-			SELECT QA_ID, QESTN_SJ, QESTN_CN, WRITNG_PASSWORD, AREA_NO, MIDDLE_TELNO, END_TELNO,  
-				   EMAIL_ADRES, EMAIL_ANSWER_AT, WRTER_NM, WRITNG_DE, ANSWER_CN, ANSWER_DE, RDCNT, 
-				   QNA_PROCESS_STTUS_CODE, QNA_PROCESS_STTUS_CODE_NM,  					      					     
-				   FRST_REGIST_PNTTM , FRST_REGISTER_ID, 
-				   LAST_UPDT_PNTTM   ,LAST_UPDUSR_ID	
-			FROM
-				   (
-				   SELECT  ROWNUM RNUM,QNA.*
-				   FROM
-				   	   	  (
-				   		   SELECT 	QA_ID, QESTN_SJ, QESTN_CN, WRITNG_PASSWORD, AREA_NO, MIDDLE_TELNO, END_TELNO,  
-						   			EMAIL_ADRES, EMAIL_ANSWER_AT, WRTER_NM, WRITNG_DE, ANSWER_CN, ANSWER_DE, RDCNT, 
-									QNA_PROCESS_STTUS_CODE, B.CODE_NM QNA_PROCESS_STTUS_CODE_NM,  					      					     
-									A.FRST_REGIST_PNTTM , A.FRST_REGISTER_ID, 
-									A.LAST_UPDT_PNTTM   , A.LAST_UPDUSR_ID			 			 
-						   FROM 	LETTNQAINFO A
-						   LEFT OUTER JOIN LETTCCMMNDETAILCODE B
-						   ON		B.CODE_ID ='COM028' AND A.QNA_PROCESS_STTUS_CODE = B.CODE                               						                               			
-						   WHERE	1=1   			
-							
-			<if test="searchCondition == &quot;wrterNm&quot;">AND
-				WRTER_NM LIKE '%' || #{searchKeyword} || '%'
+		SELECT <include refid="qnaListColumns"/>
+		FROM LETTNQAINFO A
+		LEFT OUTER JOIN LETTCCMMNDETAILCODE B
+			ON B.CODE_ID = 'COM028' AND A.QNA_PROCESS_STTUS_CODE = B.CODE
+		<where>
+			<if test="searchCondition == &quot;wrterNm&quot;">
+				AND A.WRTER_NM LIKE '%' || #{searchKeyword} || '%'
 			</if>
-			<if test="searchCondition == &quot;qestnSj&quot;">AND
-				QESTN_SJ LIKE '%' || #{searchKeyword} || '%'
+			<if test="searchCondition == &quot;qestnSj&quot;">
+				AND A.QESTN_SJ LIKE '%' || #{searchKeyword} || '%'
 			</if>
-			
-							ORDER BY QA_ID DESC								   
-						  ) QNA
-				   ) Z
-			WHERE ROWNUM &lt;= #{recordCountPerPage} and RNUM &gt; #{firstIndex}			
-					
+		</where>
+		ORDER BY A.QA_ID DESC
+		LIMIT #{recordCountPerPage} OFFSET #{firstIndex}
 	</select>
 	
 	<select id="selectQnaListTotCnt" parameterType="egovframework.let.uss.olh.qna.service.QnaManageDefaultVO" resultType="int">
@@ -210,28 +198,10 @@
 	</sql>
 
 	<select id="selectQnaAnswerList" parameterType="egovframework.let.uss.olh.qna.service.QnaManageDefaultVO" resultType="egovMap">
-		
-			SELECT QA_ID, QESTN_SJ, QESTN_CN, WRITNG_PASSWORD, AREA_NO, MIDDLE_TELNO, END_TELNO,  
-				   EMAIL_ADRES, EMAIL_ANSWER_AT, WRTER_NM, WRITNG_DE, ANSWER_CN, ANSWER_DE, RDCNT, 
-				   QNA_PROCESS_STTUS_CODE, QNA_PROCESS_STTUS_CODE_NM,  					      					     
-				   FRST_REGIST_PNTTM , FRST_REGISTER_ID, 
-				   LAST_UPDT_PNTTM   ,LAST_UPDUSR_ID	
-			FROM
-				   (
-				   SELECT  ROWNUM RNUM,QNA.*
-				   FROM
-				   	   	  (
-				   		   SELECT 	QA_ID, QESTN_SJ, QESTN_CN, WRITNG_PASSWORD, AREA_NO, MIDDLE_TELNO, END_TELNO,  
-						   			EMAIL_ADRES, EMAIL_ANSWER_AT, WRTER_NM, WRITNG_DE, ANSWER_CN, ANSWER_DE, RDCNT, 
-									QNA_PROCESS_STTUS_CODE, B.CODE_NM QNA_PROCESS_STTUS_CODE_NM,  					      					     
-									A.FRST_REGIST_PNTTM , A.FRST_REGISTER_ID, 
-									A.LAST_UPDT_PNTTM   , A.LAST_UPDUSR_ID			 			 
-						   <include refid="qnaAnswerSearch"/>
-							ORDER BY QA_ID DESC
-						  ) QNA
-				   ) Z
-			WHERE ROWNUM &lt;= #{recordCountPerPage} and RNUM &gt; #{firstIndex}			
-						
+		SELECT <include refid="qnaListColumns"/>
+		<include refid="qnaAnswerSearch"/>
+		ORDER BY A.QA_ID DESC
+		LIMIT #{recordCountPerPage} OFFSET #{firstIndex}
 	</select>
 	
 	<select id="selectQnaAnswerListTotCnt" parameterType="egovframework.let.uss.olh.qna.service.QnaManageDefaultVO" resultType="int">

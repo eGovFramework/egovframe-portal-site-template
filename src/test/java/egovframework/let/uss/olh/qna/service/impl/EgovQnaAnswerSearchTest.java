@@ -2,6 +2,9 @@ package egovframework.let.uss.olh.qna.service.impl;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
+import java.util.List;
+import java.util.Map;
+
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.ComponentScan;
@@ -32,13 +35,30 @@ class EgovQnaAnswerSearchTest extends EgovTestAbstractSpring {
 		return query;
 	}
 
+	private String onlyQuestionId(List<?> page) {
+		assertEquals(1, page.size());
+		return ((Map<?, ?>) page.get(0)).get("qaId").toString().trim();
+	}
+
+	@Test
+	void returnsRemainingQuestionOnLastPage() {
+		QnaManageDefaultVO query = search("wrterNm", "이용자");
+		query.setRecordCountPerPage(1);
+		assertEquals("QA_TEST_2", onlyQuestionId(service.selectQnaList(query)));
+		query.setFirstIndex(1);
+		assertEquals("QA_TEST_1", onlyQuestionId(service.selectQnaList(query)));
+		query.setFirstIndex(2);
+		assertEquals(0, service.selectQnaList(query).size());
+	}
+
 	@Test
 	void countsMatchingStatusesAcrossPages() {
 		QnaManageDefaultVO query = search("qnaProcessSttusCodeNm", "접수");
 		query.setRecordCountPerPage(1);
 		assertEquals(2, service.selectQnaAnswerListTotCnt(query));
+		assertEquals("QA_TEST_2", onlyQuestionId(service.selectQnaAnswerList(query)));
 		query.setFirstIndex(1);
-		assertEquals(1, service.selectQnaAnswerList(query).size());
+		assertEquals("QA_TEST_1", onlyQuestionId(service.selectQnaAnswerList(query)));
 		query.setFirstIndex(2);
 		assertEquals(0, service.selectQnaAnswerList(query).size());
 	}
