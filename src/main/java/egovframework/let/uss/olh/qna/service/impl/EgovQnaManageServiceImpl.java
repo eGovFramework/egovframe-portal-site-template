@@ -179,8 +179,16 @@ public class EgovQnaManageServiceImpl extends EgovAbstractServiceImpl implements
 	 */
     @Override
 	public void updateQnaCnAnswer(QnaManageVO vo) {
-
-    	qnaManageDAO.updateQnaCnAnswer(vo);
+		// 줄바꿈 표현만 달라진 경우 기존 답변의 줄바꿈 형식을 유지합니다.
+		String answer = vo.getAnswerCn();
+		if (answer != null && answer.indexOf('\n') >= 0) {
+			String stored = selectQnaListDetail(vo).getAnswerCn();
+			if (stored != null && stored.indexOf('\r') >= 0
+					&& answer.equals(stored.replace("\r\n", "\n").replace('\r', '\n'))) {
+				vo.setAnswerCn(stored);
+			}
+		}
+		qnaManageDAO.updateQnaCnAnswer(vo);
     }
 
 }

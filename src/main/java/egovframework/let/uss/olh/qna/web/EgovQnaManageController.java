@@ -440,8 +440,10 @@ public class EgovQnaManageController {
 
 		model.addAttribute("resultList", cmmUseService.selectCmmCodeDetail(vo));
 
-		// 변수명은 CoC 에 따라
-		model.addAttribute(selectQnaAnswerListDetail(qnaManageVO, searchVO, model));
+		decryptQaId(qnaManageVO);
+		QnaManageVO stored = qnaManageService.selectQnaListDetail(qnaManageVO);
+		model.addAttribute("result", stored);
+		model.addAttribute("qnaManageVO", stored);
 
 		return "/uss/olh/qna/EgovQnaCnAnswerUpdt";
 	}
