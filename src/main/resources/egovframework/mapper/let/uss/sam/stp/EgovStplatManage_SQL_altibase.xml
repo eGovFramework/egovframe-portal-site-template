@@ -25,6 +25,18 @@
 		
 	</select>
 	
+	<sql id="stplatSearch">
+		FROM LETTNSTPLATINFO
+		<where>
+			<if test="searchCondition == &quot;useStplatNm&quot;">
+				AND USE_STPLAT_NM LIKE '%' || #{searchKeyword} || '%'
+			</if>
+			<if test="searchCondition == &quot;useStplatCn&quot;">
+				AND USE_STPLAT_CN LIKE '%' || #{searchKeyword} || '%'
+			</if>
+		</where>
+	</sql>
+
 	<select id="selectStplatList" parameterType="egovframework.let.uss.sam.stp.service.StplatManageDefaultVO" resultMap="StplatManage">
 		
 			SELECT USE_STPLAT_ID, 
@@ -45,35 +57,17 @@
 						   		    INFO_PROVD_AGRE_CN,  
 						   			FRST_REGIST_PNTTM	  , FRST_REGISTER_ID, 
 									LAST_UPDT_PNTTM	  , LAST_UPDUSR_ID			 
-						   FROM		LETTNSTPLATINFO                               			
-						   WHERE	1=1   			
-							
-			<if test="searchCondition == &quot;useStplatNm&quot;">AND
-				USE_STPLAT_NM LIKE '%' || #{searchKeyword} || '%'
-			</if>
-			<if test="searchCondition == &quot;useStplatCn&quot;">AND
-				USE_STPLAT_CN LIKE '%' || #{searchKeyword} || '%'
-			</if>		
-				
-							ORDER BY USE_STPLAT_NM DESC								   
+						   <include refid="stplatSearch"/>
+						   ORDER BY USE_STPLAT_NM DESC, USE_STPLAT_ID DESC
 						  ) STP
 				   ) 
 			WHERE ROWNUM &lt;= #{recordCountPerPage} and RNUM &gt; #{firstIndex}	
 						
 	</select>
-	
+
 	<select id="selectStplatListTotCnt" parameterType="egovframework.let.uss.sam.stp.service.StplatManageDefaultVO" resultType="int">
-		
-			SELECT 	COUNT(*) totcnt
-			FROM 	LETTNSTPLATINFO
-			WHERE 	1=1
-					
-			<if test="searchCondition == &quot;siteNm&quot;">AND
-				RECOMEND_SITE_NM LIKE '%' || #{searchKeyword} || '%'
-			</if>
-			<if test="searchCondition == &quot;siteUrl&quot;">AND
-				RECOMEND_SITE_URL  LIKE '%' || #{searchKeyword} || '%'
-			</if>
+		SELECT COUNT(*) totcnt
+		<include refid="stplatSearch"/>
 	</select>
 	
 	
