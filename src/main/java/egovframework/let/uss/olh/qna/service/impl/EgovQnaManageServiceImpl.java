@@ -171,7 +171,7 @@ public class EgovQnaManageServiceImpl extends EgovAbstractServiceImpl implements
 	 */
     @Override
 	public int selectQnaAnswerListTotCnt(QnaManageDefaultVO searchVO) {
-		return qnaManageDAO.selectQnaListTotCnt(searchVO);
+		return qnaManageDAO.selectQnaAnswerListTotCnt(searchVO);
 	}
 
 	/**
