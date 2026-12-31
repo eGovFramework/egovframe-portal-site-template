@@ -181,7 +181,7 @@ function fn_egov_inquire_faqlistdetail(faqId) {
                                                 	</a>
                                                 </td>
                                                 <td><c:out value="${resultInfo.inqireCo}"/></td>
-                                                <td><c:out value="${resultInfo.lastUpdtPnttm}"/></td>
+                                                <td><c:out value="${fn:substring(resultInfo.frstRegistPnttm, 0, 10)}"/></td>
                                             </tr>
                                             </c:forEach>
                                             

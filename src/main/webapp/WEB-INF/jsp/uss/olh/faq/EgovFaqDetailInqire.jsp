@@ -89,7 +89,7 @@ function fn_egov_inqire_faqlist() {
                                         <div class="info">
                                             <dl>
                                                 <dt>등록일자</dt>
-                                                <dd><c:out value="${result.lastUpdusrPnttm}"/></dd>
+                                                <dd><c:out value="${result.frstRegisterPnttm}"/></dd>
                                             </dl>
                                             <dl>
                                                 <dt>조회수</dt>
