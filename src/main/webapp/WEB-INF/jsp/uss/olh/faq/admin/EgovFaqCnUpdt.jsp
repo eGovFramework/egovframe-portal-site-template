@@ -244,28 +244,10 @@ function fn_egov_check_file(flag) {
                                         <!-- 첨부파일 업로드 가능화일 설정(Update) Start..-->
 										<script type="text/javascript">
 										<!--
-											var existFileNum = null;
-											var maxFileNum = null;
-											if (document.faqManageVO.fileListCnt != null) {
-												existFileNum = document.faqManageVO.fileListCnt.value;
-											}
-											if (document.getElementById('posblAtchFileNumber') != null) {
-												maxFileNum = document.getElementById('posblAtchFileNumber').value;
-											}
-											if (existFileNum == "undefined" || existFileNum == null) {
-												existFileNum = 0;
-											}
-	
-											if (maxFileNum == "undefined" || maxFileNum == null) {
-												maxFileNum = 0;
-											}
-	
+											var maxFileNum = document.getElementById('posblAtchFileNumber').value;
+											var existFileNum = Number("<c:out value='${fileListCnt}'/>");
 											var uploadableFileNum = maxFileNum - existFileNum;
-	
-											if (uploadableFileNum < 0) {
-												uploadableFileNum = 0;
-											}
-											if (uploadableFileNum != 0) {
+											if (uploadableFileNum > 0) {
 												fn_egov_check_file('Y');
 												var multi_selector = new MultiSelector(document.getElementById('egovComFileList'), uploadableFileNum);
 												multi_selector.addElement(document.getElementById('egovComFileUploader'));
@@ -276,7 +258,6 @@ function fn_egov_check_file(flag) {
 										</script>
 										<!-- 첨부파일 업로드 가능화일 설정(Update) End.-->
 										<c:if test="${result.atchFileId == null}">
-											<input type="hidden" name="fileListCnt" id="fileListCnt" value="0">
 											<input name="atchFileAt" id="atchFileAt" type="hidden" value="N">
 										</c:if>
 										<c:if test="${result.atchFileId != null}">
